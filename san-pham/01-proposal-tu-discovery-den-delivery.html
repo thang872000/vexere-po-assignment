@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vexere Flight · Nhập thông tin hành khách · Proposal từ discovery tới delivery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f4ef; --card:#ffffff; --ink:#1b2230; --muted:#586273; --rule:#d9d3c5;
+  --accent:#1f3a5f; --accent-soft:#e8eef5; --accent-line:#9fb3cc;
+  --warn:#8f4511; --warn-soft:#f8ece1; --warn-line:#e0b48e;
+  --ok:#2e5a39; --ok-soft:#e8f1ea;
+  --sans:"Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --serif:"Source Serif 4", "Noto Serif", Georgia, serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.7 var(--sans);text-wrap:pretty}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;max-width:1240px;margin:0 auto;padding:0 32px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:40px 0 24px;font-size:13.5px;line-height:1.5}
+nav.toc p{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;color:var(--muted);margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:t}
+nav.toc li{margin:0 0 7px}
+nav.toc a{color:var(--muted);text-decoration:none;display:block;padding-left:10px;border-left:2px solid transparent}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc .tools{margin-top:18px;display:flex;gap:6px;flex-wrap:wrap}
+button.btn{font:600 12px/1 var(--sans);padding:7px 10px;border:1px solid var(--rule);background:var(--card);border-radius:6px;cursor:pointer;color:var(--ink)}
+button.btn:hover{border-color:var(--accent-line)}
+main{padding:40px 0 80px;min-width:0}
+section{padding-top:28px;margin-top:28px;border-top:1px solid var(--rule)}
+section:first-of-type{border-top:0}
+h1,h2,h3,h4{font-family:var(--serif);line-height:1.28;color:var(--ink)}
+h1{font-size:40px;margin:8px 0 14px;max-width:24ch;letter-spacing:-.01em}
+h2{font-size:28px;margin:0 0 6px;display:flex;gap:14px;align-items:baseline}
+h2 .n{font-size:15px;font-family:var(--sans);font-weight:700;color:var(--accent);letter-spacing:.04em}
+h3{font-size:20px;margin:30px 0 8px}
+h4{font-size:16.5px;margin:20px 0 6px}
+p,li{max-width:76ch}
+.eyebrow{font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+.lede{font-size:18px;color:#2b3445;max-width:66ch}
+.meta{color:var(--muted);font-size:14px;margin:4px 0}
+.disc{font-size:13px;color:var(--muted);border:1px dashed var(--rule);padding:8px 12px;border-radius:6px;display:inline-block;margin:10px 0 0}
+.sub{color:var(--muted);margin:0 0 14px}
+.t{display:inline-block;font:600 10.5px/1.25 var(--sans);letter-spacing:.02em;padding:2px 6px;border-radius:4px;border:1px solid;vertical-align:1px;white-space:nowrap}
+.t.f{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.t.a{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}
+.t.d{color:var(--ok);border-color:#a9c4ae;background:var(--ok-soft)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5;margin:10px 0 6px;background:var(--card)}
+th,td{border:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#efebe2;font-weight:600;font-size:13px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.pick td{background:#f3f6fa}
+tr.pick td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.scroll{overflow-x:auto}
+.note{font-size:13.5px;color:var(--muted)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:14px 0}
+.box.anchor{border-color:var(--accent-line);background:#fbfcfe}
+.box.anchor p{font-family:var(--serif);font-size:17.5px;line-height:1.6;max-width:none;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+/* Motif: khối Hành khách */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:30px 0 6px}
+.phone{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:16px 14px 14px}
+.phone .cap{font:700 12px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+.pax{border:1px solid var(--rule);border-radius:10px;padding:9px 11px;margin:0 0 8px;background:#fff}
+.pax .h{font:600 13.5px/1.35 var(--sans);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pax .ln{height:8px;border-radius:4px;background:#ece8df;margin:7px 0 0}
+.pax .ln.s{width:60%}
+.pax.blank .h{color:#3a4252}
+.pax.lab{border-color:var(--accent-line)}
+.pax.lab .h b{color:var(--accent)}
+.pax .tkt{font:600 12.5px/1.3 ui-monospace,Consolas,monospace;color:var(--ink);background:var(--accent-soft);border-radius:4px;padding:3px 6px;margin-top:6px;display:inline-block}
+.pax .src{font-size:11.5px;color:var(--muted);font-weight:500}
+.pax.err{border-color:var(--warn-line);background:#fffaf5}
+.pax .msg{font-size:12.5px;color:var(--warn);margin-top:6px;line-height:1.4}
+.inputs{display:flex;gap:6px;margin:0 0 10px}
+.inputs span{flex:1;text-align:center;font:600 12px/1 var(--sans);padding:8px 4px;border-radius:7px;border:1px solid var(--accent-line);color:var(--accent);background:var(--accent-soft)}
+.modal{border:1px solid var(--warn-line);background:var(--warn-soft);border-radius:10px;padding:9px 11px;font-size:12.5px;color:#4a2a10;line-height:1.45}
+/* Luồng */
+.flow{display:flex;flex-wrap:wrap;gap:8px 6px;list-style:none;padding:0;margin:12px 0;max-width:none}
+.flow li{max-width:none;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;font-size:13.5px;line-height:1.35;position:relative;margin-right:18px}
+.flow li::after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.flow li:last-child::after{content:""}
+.flow li.bad{border-color:var(--warn-line);background:var(--warn-soft)}
+.flow li.good{border-color:var(--accent-line);background:var(--accent-soft)}
+.flow li small{display:block;color:var(--muted);font-size:11.5px}
+.timeline{border-left:2px solid var(--rule);margin:12px 0 12px 6px;padding-left:18px}
+.timeline div{position:relative;margin:0 0 9px;font-size:14px}
+.timeline div::before{content:"";position:absolute;left:-24px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--muted)}
+.timeline div.x::before{border-color:var(--warn);background:var(--warn-soft)}
+.timeline b{font-variant-numeric:tabular-nums;display:inline-block;min-width:150px}
+/* Thẻ giải pháp */
+details.sol{background:var(--card);border:1px solid var(--rule);border-radius:10px;margin:10px 0;overflow:hidden}
+details.sol[open]{border-color:#c5bfb0}
+details.sol summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary .code{font:700 14px/1 var(--sans);color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:7px 0;text-align:center}
+details.sol summary .name{font-weight:600;line-height:1.4}
+details.sol summary .name small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+details.sol summary .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{font:600 11.5px/1 var(--sans);padding:5px 7px;border-radius:5px;background:#f0ede6;color:#3a4252;white-space:nowrap}
+.chip.v-pick{background:var(--accent);color:#fff}
+.chip.v-out{background:#ece6e6;color:#6b3b3b}
+.chip.v-later{background:#efece3;color:#5a5240}
+details.sol .body{padding:2px 18px 16px;border-top:1px solid #eee8dc}
+details.sol .body h5{font:700 12px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 4px}
+details.sol .body ul{margin:4px 0;padding-left:18px}
+details.sol .body li{margin:3px 0}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.res{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;margin-top:8px;padding-top:10px;border-top:1px dashed #e3ddd0}
+.res span b{font-variant-numeric:tabular-nums}
+/* Hội thoại */
+.chat{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;max-width:620px}
+.chat p{margin:6px 0;padding:8px 11px;border-radius:10px;font-size:14px;line-height:1.5;max-width:88%}
+.chat .ai{background:var(--accent-soft)}
+.chat .u{background:#f0ede6;margin-left:auto}
+.chat .lbl{font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:2px;text-transform:uppercase;letter-spacing:.05em}
+.arch{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.arch div{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.arch div b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:4px}
+code{font:13px/1.4 ui-monospace,Consolas,monospace;background:#efebe2;padding:1px 5px;border-radius:4px}
+pre.tree{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 16px;font:13px/1.6 ui-monospace,Consolas,monospace;overflow:auto}
+footer{margin-top:50px;padding-top:16px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr;padding:0 18px}
+  nav.toc{position:static;max-height:none;padding:20px 0 0}
+  nav.toc ol{columns:2}
+  .hero,.grid2,.grid3,.pc{grid-template-columns:1fr}
+  .arch{grid-template-columns:1fr}
+  h1{font-size:31px}
+  details.sol summary{grid-template-columns:52px 1fr}
+  details.sol summary .chips{grid-column:1 / -1;justify-content:flex-start}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  nav.toc{display:none}
+  .layout{display:block;padding:0}
+  section{break-inside:auto}
+  details.sol{break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+}
+@media print{
+  body{font-size:10.5pt;line-height:1.55}
+  p,li{max-width:none}
+  .lede{max-width:none}
+  h1{font-size:26pt;max-width:none}
+  h2{font-size:18pt}
+  h3{font-size:13.5pt;margin:18px 0 6px}
+  h4{font-size:11.5pt}
+  section{padding-top:14px;margin-top:14px}
+  .hero,.grid2,.pc{grid-template-columns:1fr 1fr}
+  .grid3{grid-template-columns:repeat(3,1fr)}
+  .arch{grid-template-columns:repeat(5,1fr);gap:6px}
+  .arch div{font-size:9pt;padding:7px 8px}
+  details.sol{break-inside:auto}
+  details.sol summary{grid-template-columns:52px 1fr auto;break-after:avoid;break-inside:avoid}
+  details.sol summary .chips{grid-column:auto;justify-content:flex-end}
+  details.sol .body h5{break-after:avoid}
+  table{font-size:9.5pt}
+  th{font-size:9pt}
+  th,td{padding:5px 7px}
+  .box{padding:10px 12px;margin:10px 0}
+  .hero,.grid2,.grid3,.pc,.arch,table tr,.phone,.chat,.res{break-inside:avoid}
+  h2,h3,h4{break-after:avoid}
+}
+@media print{
+  tr:first-child{break-after:avoid}
+  .chat{break-inside:auto}
+  .chat p{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc" aria-label="Mục lục">
+  <p>Mục lục</p>
+  <ol>
+    <li><a href="#tom-tat">0 · Tóm tắt</a></li>
+    <li><a href="#de-bai">1 · Đề bài và ràng buộc</a></li>
+    <li><a href="#discovery">2 · Discovery</a></li>
+    <li><a href="#nguyen-nhan">3 · Nguyên nhân gốc</a></li>
+    <li><a href="#giai-phap">4 · Tất cả giải pháp</a></li>
+    <li><a href="#uu-tien">5 · Ưu tiên</a></li>
+    <li><a href="#tinh-nang">6 · Tính năng chọn</a></li>
+    <li><a href="#do-luong">7 · Đo lường và thí nghiệm</a></li>
+    <li><a href="#delivery">8 · Delivery</a></li>
+    <li><a href="#gia-dinh">9 · Giả định và câu hỏi mở</a></li>
+    <li><a href="#phu-luc">Phụ lục · Mã và nguồn</a></li>
+  </ol>
+  <div class="tools">
+    <button class="btn" type="button" id="openAll">Mở mọi thẻ</button>
+    <button class="btn" type="button" id="closeAll">Đóng</button>
+  </div>
+</nav>
+
+<main>
+<header>
+  <p class="eyebrow">Bài take-home · Vexere Flight · Product Manager</p>
+  <h1>Nhập thông tin hành khách: form biết từng khối là ai, và hai cách điền bằng AI</h1>
+  <p class="lede">Proposal trình bày toàn bộ bài làm, từ discovery tới delivery, cho câu hỏi của đề: làm sao để nhiều người đi qua bước Nhập thông tin hành khách hơn, mà dữ liệu gửi hãng không kém chính xác đi.</p>
+  <p class="meta">Thang Ho · Bản 2 · 21/12/2026 · khớp PRD bản 1.3.5</p>
+  <p class="disc">Tài liệu của ứng viên cho bài take-home, không phải tài liệu của Vexere. Bài không có dữ liệu nội bộ Vexere: mọi số ước lượng đều ghi là giả định minh hoạ, kèm mức thấp, giữa, cao.</p>
+
+  <div class="hero" aria-label="So sánh form hiện tại và form đề xuất">
+    <div class="phone">
+      <p class="cap"><span>Hiện tại · 2 người lớn, 1 trẻ em, 1 em bé</span><span class="t f">FACT · R-10, RA-48, RA-52</span></p>
+      <div class="pax blank"><div class="h">Hành khách 1</div><div class="ln"></div><div class="ln s"></div></div>
+      <div class="pax blank"><div class="h">Hành khách 2</div><div class="ln"></div><div class="ln s"></div></div>
+      <div class="pax blank"><div class="h">Hành khách 3</div><div class="ln"></div><div class="ln s"></div></div>
+      <div class="pax blank"><div class="h">Hành khách 4</div><div class="ln"></div><div class="ln s"></div></div>
+      <div class="modal"><b>Bấm Tiếp tục:</b> hộp "Bạn có thay đổi hành khách ?" không nói khối nào lệch, chỉ có "Trở lại" và "Tìm vé mới". Tên sai chỉ bị phát hiện khi giữ chỗ ở bước 3.</div>
+    </div>
+    <div class="phone">
+      <p class="cap"><span>Đề xuất · cùng đơn</span><span class="t d">Thiết kế đề xuất</span></p>
+      <div class="inputs"><span>Gõ</span><span>Quét giấy tờ</span><span>Nói để điền</span></div>
+      <div class="pax lab"><div class="h"><span>Hành khách 1 · <b>Người lớn từ 12 tuổi</b></span><span class="src">quét CCCD</span></div><span class="tkt">Tên in trên vé: NGUYEN / VAN MAU</span></div>
+      <div class="pax lab"><div class="h"><span>Hành khách 2 · <b>Người lớn từ 12 tuổi</b></span><span class="src">nói, đã đọc lại</span></div><span class="tkt">Tên in trên vé: TRAN / THI MAU</span></div>
+      <div class="pax lab err"><div class="h"><span>Hành khách 3 · <b>Trẻ em 2–11 tuổi</b></span><span class="src">gõ</span></div><div class="msg">Ngày sinh này ứng với 14 tuổi vào ngày bay. Khối này dành cho Trẻ em 2–11 tuổi. Kiểm tra lại ngày sinh, hoặc tìm vé mới nếu cơ cấu khách đã đổi.</div></div>
+      <div class="pax lab"><div class="h"><span>Hành khách 4 · <b>Em bé dưới 2 tuổi</b></span><span class="src">đi cùng Hành khách 1</span></div><div class="ln s"></div></div>
+    </div>
+  </div>
+  <p class="note">Sơ đồ, không phải giao diện Vexere. Dữ liệu mẫu là giả.</p>
+</header>
+
+<!-- 0 -->
+<section id="tom-tat">
+  <h2><span class="n">00</span>Tóm tắt</h2>
+  <div class="scroll"><table>
+    <tr><th style="width:150px">Mục</th><th>Nội dung</th></tr>
+    <tr><td>Vấn đề</td><td>50% người vào bước Nhập thông tin không sang bước tiếp theo <span class="t f">FACT · ĐỀ</span>. Người đặt cho cả nhà điền 4 khối "Hành khách N" giống nhau, 19 ô gõ <span class="t f">FACT · R-10, RA-35</span>. Lệch loại khách chỉ báo khi bấm Tiếp tục và không nói khối nào <span class="t f">FACT · RA-48</span>. Tên sai chỉ lộ ra khi giữ chỗ ở bước 3, lúc đó phải tìm lại chuyến và gõ lại cả 4 khách <span class="t f">FACT · RA-52, Q-H9</span>.</td></tr>
+    <tr><td>Nguyên nhân gốc</td><td>6 nguyên nhân, chấm điểm. Trọng tâm: form không cho biết khối nào là ai và cần nhập gì (RC-1); công sức gõ lặp, dữ liệu sẵn có chưa được dùng (RC-3); kiểm tên đến muộn (RC-2). Đây là giả thuyết: chưa có dữ liệu để biết nguyên nhân nào chiếm bao nhiêu trong 50% <span class="t a">ASSUMPTION</span>.</td></tr>
+    <tr><td>Tính năng chọn</td><td><b>Điền thông tin hành khách bằng AI.</b> Nền là form ghi loại khách trên từng khối và kiểm ngay tại ô (C1). Trên nền đó có hai cách điền: <b>quét giấy tờ</b> (quét mã QR trên thẻ, giải mã ngay trên máy; hoặc tác tử AI đọc một ảnh thẻ, hộ chiếu, giấy khai sinh, giấy ghi sẵn thông tin cả đoàn; xử lý trong nước) và <b>trợ lý giọng nói có tính cách</b> (nói để điền cả đoàn, trợ lý đọc lại để người dùng xác nhận; tính cách mặc định "tận tình kiểu tiếp viên" ở mức vừa, PO đổi được; có chế độ nghiêm túc; giọng vùng miền cho bộ vui tính thử riêng ở TN-VM sau TN-3, M2-16). AI chỉ điền vào ô trống; ô đã có giá trị chỉ đổi khi người dùng chủ động thay (GBR-PAX-23, GBR-PAX-35). Mọi trường AI điền đi qua cùng bộ kiểm của C1 và bước soát trước khi sang bước sau.</td></tr>
+    <tr><td>Đo</td><td>Chỉ số chính: tỷ lệ người vào bước sang được Tiện ích. Thắng khi tăng có ý nghĩa thống kê và giữ đủ 3 điều kiện: tỷ lệ vé xuất không giảm quá 1 điểm % <span class="t a">ASSUMPTION</span>; chỉ số độ chính xác không xấu đi; lỗi giữ chỗ không tăng quá 0,5 điểm % <span class="t a">ASSUMPTION</span>.</td></tr>
+    <tr><td>Delivery</td><td>Trước Tết (06/02/2027): 13 sửa nhỏ, gắn event đo, dựng C1 sau cờ tắt; người bản xứ duyệt câu vùng miền và bài chọn giọng (M2-16). Quý MVP (khoảng 02 → 04/2027): A/B C1, ra mắt quét giấy tờ theo nấc, trợ lý giọng nói chạy nội bộ. Sau MVP: A/B nút quét (TN-2), trợ lý giọng nói ra người dùng theo nấc (TN-3), rồi thí nghiệm giọng vùng miền (TN-VM). Ước lượng 69,5 tuần-người: <b>Dev 43,5 · QC 13</b> · khác 13 <span class="t a">ASSUMPTION · G-04</span>; phần giọng vùng miền chưa ước lượng, không nằm trong số này.</td></tr>
+    <tr><td>Đánh đổi đã biết</td><td>Theo RICE, C1 đứng riêng có điểm cao nhất (22,5 ở mức giữa). Gói đã chọn được 3,9 vì công sức gấp khoảng 5,2 lần và Confidence thấp hơn (35% so với 50%). Lý do vẫn chọn ở <a href="#vi-sao">mục 6.1</a>.</td></tr>
+  </table></div>
+  <p class="note"><b>Cách đọc nhãn.</b> <span class="t f">FACT</span> có bằng chứng: đề bài, quan sát trên web và app (ảnh chụp ngày 17/12/2026), văn bản pháp luật, nguồn công khai đã lưu. <span class="t a">ASSUMPTION</span> là suy luận hoặc giả định chưa kiểm chứng. <span class="t d">Thiết kế đề xuất</span> là phần mô tả giải pháp, không phải phát biểu về thực tế. Mã sau nhãn trỏ tới sổ bằng chứng ở <a href="#phu-luc">phụ lục</a>.</p>
+</section>
+
+<!-- 1 -->
+<section id="de-bai">
+  <h2><span class="n">01</span>Đề bài, cách hiểu và ràng buộc</h2>
+  <p>Đề cho biết 100 người vào bước Nhập thông tin hành khách thì 50 người đi tiếp, và yêu cầu ba việc: tìm nguyên nhân rời bỏ, đề xuất giải pháp giảm ma sát, và không đánh đổi chất lượng, độ chính xác của dữ liệu thu được. Sản phẩm nộp gồm PRD, Mockup solution và Launching document <span class="t f">FACT · ĐỀ</span>.</p>
+  <div class="grid2">
+    <div class="box">
+      <h4 style="margin-top:0">Cách hiểu con số 50%</h4>
+      <p>Tỷ lệ người dùng sang được bước Tiện ích trên số người dùng vào bước, gộp mọi kênh <span class="t a">ASSUMPTION · Q-D1</span>. Đề không nói đếm theo người hay theo phiên, có bỏ trùng, bỏ bot không. Đây là câu đầu tiên cần đội dữ liệu xác nhận.</p>
+      <p>Theo cách hiểu này, lỗi giữ chỗ ở bước 3 nằm <b>ngoài</b> con số 50%, nhưng vẫn trong phạm vi vì nó làm mất vé.</p>
+    </div>
+    <div class="box">
+      <h4 style="margin-top:0">Ràng buộc</h4>
+      <ul>
+        <li>Giữ ba trường họ tên, ngày sinh, số giấy tờ ở bước 1. Phụ lục IX Thông tư 14/2026/TT-BCA yêu cầu ba trường này khi mua vé nội địa, áp dụng từ 03/02/2026 <span class="t f">FACT · REG-06, REG-34</span>, còn hiệu lực ngày 19/12/2026 <span class="t f">FACT · REG-33</span>.</li>
+        <li>Vé máy bay nội địa; ưu tiên mobile (app, mobile web), desktop vẫn chạy.</li>
+        <li>MVP trong 1 quý. Sửa nhỏ trước Tết, thí nghiệm sau Tết. Ngày code freeze trước Tết chưa biết <span class="t a">ASSUMPTION · A-20</span>.</li>
+        <li>Không hứa mức tăng bằng một con số; mức tăng nhỏ nhất muốn phát hiện (MDE) là tham số thiết kế thí nghiệm.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="discovery">
+  <h2><span class="n">02</span>Discovery</h2>
+  <p class="sub">Không có dữ liệu nội bộ, test người dùng hay CSKH. Discovery dựa vào quan sát trực tiếp trên sản phẩm và nguồn công khai.</p>
+
+  <h3>2.1 Nguồn bằng chứng</h3>
+  <div class="scroll"><table>
+    <tr><th>Nguồn</th><th>Phạm vi</th><th>Mã</th></tr>
+    <tr><td>Khảo sát web, 17/12/2026</td><td>HAN → SGN, ngày bay 07/01/2027, Vietjet; 1 người lớn (desktop, mobile giả lập) và 2 người lớn + 1 trẻ em + 1 em bé (desktop)</td><td>R-01 → R-25</td></tr>
+    <tr><td>App iOS, 17/12/2026, 114 ảnh</td><td>SGN ⇄ HAN khứ hồi, 2 người lớn + 1 trẻ em + 1 em bé, Vietjet; dữ liệu thử, có cố ý thử lỗi; không thanh toán</td><td>RA-01 → RA-65</td></tr>
+    <tr><td>Văn bản và nguồn công khai</td><td>Thông tư 14/2026/TT-BCA và Phụ lục IX (đối chiếu bản Công báo), quy định hãng bay, trang hỗ trợ của Vexere, nghiên cứu UX về form, nghiên cứu về quét giấy tờ, nhận dạng giọng nói, VNeID</td><td>REG, VEX, UX, OC, VO, VN</td></tr>
+    <tr><td>Tín hiệu khách hàng</td><td>500 đánh giá iOS gần nhất; 18 câu FAQ đặt vé máy bay</td><td>VEX-12, VEX-21</td></tr>
+  </table></div>
+  <p class="note">Giới hạn: một thiết bị iOS, một hãng, một cơ cấu khách. Lỗi gõ trên ảnh app là cố ý thử, nên chúng cho biết app kiểm gì và không kiểm gì, không cho biết người dùng thật gõ sai bao nhiêu. 11 ảnh app đã che thông tin riêng, được duyệt ngày 20/12/2026 (P8-1), nằm ở <code>image UI/App-da-che/</code> và được dùng ở phụ lục bằng chứng, mục 10.</p>
+
+  <h3>2.2 Luồng hiện tại</h3>
+  <ol class="flow">
+    <li>Tìm chuyến<small>chọn số khách theo loại; cơ cấu chốt ở đây</small></li>
+    <li>Chọn vé</li>
+    <li>Bước 1 · Nhập thông tin<small>4 khối giống nhau, khối liên hệ</small></li>
+    <li class="bad">Hộp lệch cơ cấu<small>chỉ khi bấm Tiếp tục</small></li>
+    <li>Hộp xác nhận<small>họ tên, ngày sinh</small></li>
+    <li>Bước 2 · Tiện ích<small>hết con số 50%</small></li>
+    <li class="bad">Bước 3 · Giữ chỗ<small>tên bị từ chối ở đây</small></li>
+    <li>Thanh toán, vé xuất</li>
+  </ol>
+  <p class="note">Cơ cấu khách chốt từ ô tìm kiếm <span class="t f">FACT · R-06</span>; giữ chỗ chỉ tạo khi vào bước 3, tối đa 15 phút <span class="t f">FACT · RA-54</span>; lỗi tên ở bước 3 <span class="t f">FACT · RA-52</span>.</p>
+
+  <h3>2.3 Lần đặt thử trên app</h3>
+  <p class="note">Giờ theo dữ liệu EXIF của ảnh <span class="t f">FACT · XN-01</span>. Các thao tác không có ảnh (về app sau khi đọc bài hướng dẫn, tự dò khối lệch, tìm lại vé và gõ lại cả 4 khách) theo lời tác giả <span class="t f">FACT · QS-tác giả, Q-H14, Q-H10, Q-H9</span>. Có thời gian cố ý thử lỗi, nên không dùng làm số đo hành vi.</p>
+  <div class="timeline">
+    <div><b>11:49</b>Vào bước 1. Danh sách "Chọn nhanh (0/4)" trống.</div>
+    <div><b>11:49:54 → 11:50:18</b>Mở bài hướng dẫn điền tên trong trình duyệt ngoài app, qua bảng cookie, quay lại.</div>
+    <div><b>11:50 → 11:55</b>Điền 4 khối; lỗi đỏ hiện khi rời từng ô.</div>
+    <div class="x"><b>11:56:40 và 11:59:11</b>Hai lần hộp "Bạn có thay đổi hành khách ?"; bấm "Trở lại" và tự dò khối lệch.</div>
+    <div><b>12:01</b>Hộp xác nhận, sang Tiện ích.</div>
+    <div class="x"><b>12:01:40</b>Bước 3: "Không thể kết nối với hãng bay", câu tiếng Anh báo tên không hợp lệ. Chỉ có "Về trang chủ" và "Tìm lại vé".</div>
+    <div class="x"><b>12:01:40 → 12:04:16</b>Tìm lại vé, chọn lại chuyến, gõ lại cả 4 khách.</div>
+  </div>
+
+  <h3>2.4 Ma sát chính</h3>
+  <p class="note">Mức 0–4 theo thang Nielsen, do người phân tích chấm <span class="t a">ASSUMPTION</span>: 4 là chặn hoàn tất hoặc để dữ liệu sai đi tới lúc giữ chỗ; 3 là buộc sửa nhiều lần, tìm lại chuyến hoặc mất chuyến.</p>
+  <div class="scroll"><table>
+    <tr><th>Mã</th><th>Ma sát</th><th class="num">Mức</th><th>Bằng chứng</th></tr>
+    <tr><td>M-04</td><td>Tên không hợp lệ chỉ bị phát hiện khi giữ chỗ ở bước 3; câu lỗi tiếng Anh, không nói khối nào; phải chọn lại chuyến và gõ lại cả đoàn</td><td class="num">4</td><td><span class="t f">FACT · RA-52, Q-H9</span></td></tr>
+    <tr><td>M-05</td><td>Bước 1 không chặn tên 1 ký tự, họ lặp sang ô "Tên đệm và tên", số giấy tờ sai định dạng (7 chữ cái, 11 chữ số)</td><td class="num">4</td><td><span class="t f">FACT · RA-42, RA-44, RA-46</span></td></tr>
+    <tr><td>M-01</td><td>Khối "Hành khách N" không ghi người lớn, trẻ em hay em bé; loại khách chỉ hiện ở hộp xác nhận cuối bước</td><td class="num">3</td><td><span class="t f">FACT · R-10, RA-32, RA-50</span></td></tr>
+    <tr><td>M-02</td><td>Quy ước "tuổi tính vào ngày khởi hành" chỉ hiện sau khi đã lệch; hộp lệch không nói khối nào</td><td class="num">3</td><td><span class="t f">FACT · RA-48, Q-H10</span></td></tr>
+    <tr><td>M-03</td><td>Cơ cấu khách không đổi được ở bước 1, chỉ có "Tìm vé mới"</td><td class="num">3</td><td><span class="t f">FACT · R-06, RA-48</span></td></tr>
+    <tr><td>M-09</td><td>Ô giấy tờ còn chữ "CMND" (hết hiệu lực từ 01/01/2025), không nói giấy nào cho trẻ em, không nói vì sao cần</td><td class="num">3</td><td><span class="t f">FACT · R-08, RA-44, REG-05</span></td></tr>
+    <tr><td>M-18</td><td>Banner "Tải app" trên mobile web: mở app thì qua 4 màn giới thiệu xe khách và mất chuyến đã chọn</td><td class="num">3</td><td><span class="t f">FACT · R-14, RA-01 → RA-05, Q-H3</span></td></tr>
+    <tr><td>M-11</td><td>4 ô gõ mỗi khách, 19 ô với 4 khách; khi bàn phím mở, phần form nhìn thấy còn khoảng 30–33% màn</td><td class="num">2</td><td><span class="t f">FACT · R-10, RA-35, RA-45</span></td></tr>
+    <tr><td>M-12</td><td>Người liên hệ phải gõ lại họ tên, không có lựa chọn "người liên hệ là hành khách 1"</td><td class="num">2</td><td><span class="t f">FACT · R-09, RA-37</span></td></tr>
+    <tr><td>M-13</td><td>Web thiếu thuộc tính tự điền</td><td class="num">2</td><td><span class="t f">FACT · R-13</span></td></tr>
+    <tr><td>M-14</td><td>App có hành khách đã lưu nhưng lần đầu trống; web chưa đăng nhập không có</td><td class="num">2</td><td><span class="t f">FACT · RA-29, R-12</span></td></tr>
+    <tr><td>M-15</td><td>Hướng dẫn điền tên đầy đủ nằm ở trang web mở ngoài app</td><td class="num">2</td><td><span class="t f">FACT · RA-30, RA-31</span></td></tr>
+  </table></div>
+
+  <h3>2.5 Kiểm toán trường</h3>
+  <p>Không trường nào bỏ được. Họ tên, ngày sinh, số giấy tờ do quy định đòi <span class="t f">FACT · REG-06</span>; giới tính hãng dùng cho danh xưng <span class="t f">FACT · RA-51</span>; thông tin liên hệ được Vexere dùng để gửi vé điện tử và xác nhận đặt chỗ, hoàn tiền hoặc đổi lịch <span class="t f">FACT · R-09, RA-37</span>. Công sức chỉ giảm được bằng <b>điền sẵn</b> và <b>đổi cách nhập</b>; lỗi chỉ giảm được bằng <b>kiểm sớm theo đúng quy tắc mà bước giữ chỗ dùng</b>.</p>
+
+  <h3>2.6 Tín hiệu khách hàng</h3>
+  <ul>
+    <li>Trong 500 đánh giá iOS gần nhất (09/2023 → 12/2026), 1 đánh giá nói rõ về vé bay; không đánh giá nào chê form dài <span class="t f">FACT · VEX-21</span>. Phản hồi công khai gần như không nói về bước này; đó không phải bằng chứng bước này không có vấn đề.</li>
+    <li>Vexere có bài riêng hướng dẫn điền tên (02/07/2026), ghi tên đơn danh cần liên hệ trước khi thanh toán và sửa tên "không phải lúc nào cũng được hỗ trợ" <span class="t f">FACT · VEX-06</span>. 3/18 câu FAQ đặt vé máy bay nói về thông tin hành khách <span class="t f">FACT · VEX-12</span>.</li>
+    <li>Sửa tên có phí: Vietnam Airlines thu 50.000đ mỗi lần <span class="t f">FACT · REG-13</span>.</li>
+  </ul>
+
+  <h3>2.7 Phân khúc và Journey Map</h3>
+  <div class="scroll"><table>
+    <tr><th>Phân khúc</th><th>Tình huống</th><th>Ma sát gặp</th><th>Cường độ</th></tr>
+    <tr><td>S-A · Tự đặt 1 vé</td><td>Công tác, về quê</td><td>M-09, M-12</td><td>Thấp: 7 ô gõ, biết sẵn thông tin</td></tr>
+    <tr class="pick"><td>S-B1 · Đặt cho gia đình có trẻ em, em bé</td><td>Nghỉ hè, Tết, thăm quê</td><td>M-01 → M-05, M-09, M-11</td><td>Cao: lệch cơ cấu thì phải tìm lại vé; lỗi tên ở bước 3 thì làm lại cả đơn</td></tr>
+    <tr class="pick"><td>S-B2 · Đặt hộ, người đặt không đi</td><td>Con đặt cho bố mẹ, đặt gấp</td><td>M-12; có thể thiếu thông tin người đi (RC-4)</td><td>Cao nếu phải rời trang để hỏi; tần suất chưa biết (A-18)</td></tr>
+  </table></div>
+  <p class="note">Cả bảng là giả định, dựng từ cơ chế của form <span class="t a">ASSUMPTION · A-05, A-18</span>.</p>
+  <p>Phân khúc mục tiêu là <b>S-B, người đặt cho người khác</b> <span class="t a">ASSUMPTION · M1-2</span>. Cơ sở: các ma sát mức 3, 4 trong nhóm M-01 → M-05 chỉ xuất hiện khi đơn có nhiều loại khách hoặc nhiều người <span class="t a">ASSUMPTION · I-43</span> (đồng ý ở M1-3). Chưa có số liệu về tỷ lệ đơn nhiều khách <span class="t a">ASSUMPTION · A-05</span>.</p>
+  <p>Journey Map của nhánh S-B1 có hai điểm gãy. Điểm #6, hộp lệch cơ cấu, nằm trong con số 50%. Điểm #9, tên bị từ chối ở bước 3, nằm ngoài. Hai điểm có chung một gốc: <b>kiểm tra đến sau khi người dùng đã nhập xong, và không nói sai ở đâu</b>.</p>
+
+  <h3>2.8 Pain Anchor</h3>
+  <div class="box anchor"><p>Người đặt vé cho người khác trên điện thoại, nhất là cho gia đình có trẻ em hoặc em bé <span class="t a">ASSUMPTION · M1-2</span> bị form đòi họ tên, ngày sinh, giấy tờ của từng người trong các khối "Hành khách N" giống nhau, không ghi khối nào là ai, và chỉ báo tên không hợp lệ khi đã giữ chỗ ở bước 3 <span class="t f">FACT · R-10, RA-32, RA-48, RA-52</span> (bên từ chối là hãng hay Vexere chưa biết <span class="t a">ASSUMPTION · I-28</span>, OQ-PAX-03) gây ra việc phải tự dò khối lệch, sửa nhiều lần hoặc tìm lại chuyến và gõ lại cả 4 khách <span class="t f">FACT · Q-H9, Q-H10, QS-tác giả</span>, trong bối cảnh 50% người vào bước không sang được Tiện ích <span class="t f">FACT · ĐỀ</span> và cơ cấu khách đã bị chốt từ ô tìm kiếm <span class="t f">FACT · R-06</span>.</p></div>
+  <p class="note">Vế hậu quả ("tìm lại chuyến và gõ lại cả 4 khách") dựa trên một lần người làm bài tự đặt thử trên app (Q-H9, Q-H10), không suy rộng thành hành vi chung của phân khúc.</p>
+</section>
+
+<!-- 3 -->
+<section id="nguyen-nhan">
+  <h2><span class="n">03</span>Nguyên nhân gốc</h2>
+  <p class="sub">Điểm = Phạm vi × Nghiêm trọng × Tin cậy × Giải được. Mọi tham số do người phân tích chấm <span class="t a">ASSUMPTION</span>. Trục "gây rời bỏ" của mọi nguyên nhân tối đa ở mức Yếu, vì không có dữ liệu hành vi.</p>
+  <div class="scroll"><table>
+    <tr><th>#</th><th>Nguyên nhân gốc</th><th class="num">Điểm</th><th>Tác động chính</th></tr>
+    <tr class="pick"><td>RC-1</td><td>Form không cho biết mỗi khối là ai và cần nhập gì: không ghi loại khách, quy ước tuổi chỉ hiện sau khi lệch, ô giấy tờ không nói giấy nào cho trẻ em, cách viết tên nằm ngoài form</td><td class="num">54</td><td>Tỷ lệ qua bước; độ chính xác</td></tr>
+    <tr class="pick"><td>RC-3</td><td>Công sức nhập lặp lại tăng theo số khách, dữ liệu sẵn có chưa được dùng: 19 ô gõ cho 4 khách, liên hệ gõ lại tên, web thiếu tự điền, hành khách đã lưu lần đầu trống</td><td class="num">54</td><td>Tỷ lệ qua bước</td></tr>
+    <tr class="pick"><td>RC-2</td><td>Kiểm tra chia hai lớp và lớp quyết định chạy muộn: bước 1 không chặn tên 1 ký tự, họ lặp, số giấy tờ sai định dạng; tên bị từ chối khi giữ chỗ</td><td class="num">48</td><td>Tỷ lệ vé xuất; độ chính xác (phần lớn ngoài 50%)</td></tr>
+    <tr><td>RC-6</td><td>Chuyển từ mobile web sang app làm mất chuyến đã chọn</td><td class="num">36</td><td>Tỷ lệ qua bước ở mobile web</td></tr>
+    <tr><td>RC-5</td><td>Tín hiệu tin cậy và lối hỗ trợ lệch với vé bay (cam kết của xe khách, hotline lệch giờ, khung hỗ trợ che ô)</td><td class="num">36</td><td>Tỷ lệ qua bước (nhỏ, khó đo riêng)</td></tr>
+    <tr><td>RC-4</td><td>Người đặt thiếu ngày sinh, số giấy tờ của người đi cùng; form không có lối quay lại</td><td class="num">18</td><td>Chưa có bằng chứng tồn tại</td></tr>
+  </table></div>
+  <h3>Micro-funnel: rơi ở đâu</h3>
+  <ol class="flow">
+    <li>Vào bước 1</li><li>Chạm ô đầu</li><li>Điền đủ các ô</li><li>Bấm Tiếp tục</li><li>Qua hộp lệch</li><li>Qua hộp xác nhận</li><li class="good">Sang Tiện ích<small>hết con số 50%</small></li><li>Giữ chỗ thành công</li><li>Vé xuất</li>
+  </ol>
+  <div class="grid3">
+    <div class="box"><h4 style="margin-top:0">K1 · Rơi trước khi chạm ô</h4><p class="note">Nặng ký: chưa định mua, banner sang app, đếm trùng. Sửa form ít tác dụng; ưu tiên đo lại 50% và lối sang app.</p></div>
+    <div class="box"><h4 style="margin-top:0">K2 · Rơi khi đang điền</h4><p class="note">Nặng ký: RC-3, RC-1, RC-4. Ưu tiên điền sẵn, giảm gõ, cho biết khối là ai.</p></div>
+    <div class="box"><h4 style="margin-top:0">K3 · Rơi sau khi bấm Tiếp tục</h4><p class="note">Nặng ký: RC-1. Ưu tiên kiểm tuổi ngay khi nhập.</p></div>
+  </div>
+  <p>Chưa biết đang ở kịch bản nào. Event đo trong 4 tuần đầu (mục 7) trả lời câu này. RC-1 có mặt ở K2 và K3, RC-3 ở K2: đó là lý do hai nguyên nhân này đứng đầu dù chưa có số.</p>
+</section>
+
+<!-- 4 -->
+<section id="giai-phap">
+  <h2><span class="n">04</span>Tất cả giải pháp</h2>
+  <p class="sub">12 ứng viên, rút từ cây cơ hội 6 nhánh (mỗi nhánh là một nguyên nhân gốc), cộng ba đề xuất ban đầu về VNeID, quét giấy tờ và giọng nói. Bấm vào từng thẻ để xem mô tả, ưu điểm, nhược điểm.</p>
+  <p class="note"><b>Nguồn lực</b> tính bằng tuần-người: <b>Dev</b> gồm app (iOS, Android), web, backend; <b>QC</b> là kiểm thử; <b>khác</b> gồm thiết kế, nội dung, pháp chế, bộ dữ liệu thử. Năng lực và công nghệ của đội Vexere chưa biết <span class="t a">ASSUMPTION · A-12, G-04</span>, nên số này chỉ dùng để so các ứng viên với nhau. <b>RICE</b> chấm trên tỷ lệ qua bước 1, ghi mức giữa; đủ ba mức ở mục 5.</p>
+
+  <div class="scroll"><table>
+    <tr><th>Mã</th><th>Giải pháp</th><th>Giải nguyên nhân</th><th class="num">Dev · QC · khác</th><th class="num">RICE (giữa)</th><th>Độ chính xác</th><th>Vị trí</th></tr>
+    <tr><td>C0</td><td>Vệ sinh form: 13 sửa nhỏ và event đo</td><td>RC-1, RC-3, RC-5 (một phần)</td><td class="num">4 · 1 · 1</td><td class="num">—</td><td>+</td><td>Trước Tết</td></tr>
+    <tr class="pick"><td>C1</td><td>Form biết từng khối là ai, kiểm ngay tại ô</td><td>RC-1, RC-2 (quy tắc chung), RC-3</td><td class="num">6 · 1,5 · 2,5</td><td class="num">22,5</td><td>+</td><td>Nền của tính năng chọn</td></tr>
+    <tr><td>C1b</td><td>Lưới an toàn quanh bước giữ chỗ</td><td>RC-2</td><td class="num">5,5 · 1,5 · 1</td><td class="num">0,63</td><td>++</td><td>Quý MVP</td></tr>
+    <tr><td>C2</td><td>Hành khách đã lưu, bản cải tiến</td><td>RC-3 (khách quay lại)</td><td class="num">6,5 · 1,5 · 2</td><td class="num">2,6</td><td>+ / −</td><td>Rà pháp lý ở quý MVP; dựng sau</td></tr>
+    <tr><td>C3</td><td>Gửi link cho người đi cùng tự điền</td><td>RC-4</td><td class="num">6,5 · 1,5 · 1,5</td><td class="num">—</td><td>+</td><td>Sau khi xác nhận RC-4</td></tr>
+    <tr><td>C4</td><td>Banner "Mở app" mở đúng chuyến đã chọn</td><td>RC-6</td><td class="num">2,5 · 1 · 0,5</td><td class="num">7,5</td><td>0</td><td>Việc riêng với Growth</td></tr>
+    <tr><td>U1</td><td>VNeID: lấy thông tin của người đi cùng</td><td>RC-3</td><td class="num">—</td><td class="num">—</td><td>+</td><td>Ý tưởng sau này, khi chính sách cho phép</td></tr>
+    <tr><td>U1b</td><td>"Điền bằng VNeID" cho chính người đặt</td><td>RC-3 (một người)</td><td class="num">5 · 1,5 · 2</td><td class="num">—</td><td>+</td><td>Sau 01/07/2027</td></tr>
+    <tr class="pick"><td>U2</td><td>Quét giấy tờ bằng AI, xử lý trong nước</td><td>RC-3</td><td class="num">12 · 3,5 · 3,5</td><td class="num">1,6</td><td>+ (có soát)</td><td>Tính năng chọn: cách điền 1</td></tr>
+    <tr><td>U2b</td><td>Chỉ quét mã QR trên thẻ căn cước</td><td>RC-3</td><td class="num">4,5 · 2 · 3,5</td><td class="num">2,5</td><td>+</td><td>Gộp vào U2</td></tr>
+    <tr class="pick"><td>U3</td><td>Trợ lý giọng nói AI đầy đủ</td><td>RC-3</td><td class="num">13,5 · 4,5 · 4,5</td><td class="num">0,5</td><td>− nếu không đọc lại</td><td>Tính năng chọn: cách điền 2</td></tr>
+    <tr><td>U3b</td><td>Nút mic ở từng ô</td><td>RC-3</td><td class="num">2 · 1 · 0,5</td><td class="num">—</td><td>−</td><td>Gộp vào U3</td></tr>
+  </table></div>
+
+  <!-- Thẻ chi tiết -->
+  <details class="sol">
+    <summary><span class="code">C0</span><span class="name">Vệ sinh form<small>13 sửa nhỏ về chữ, hiển thị, thuộc tính và event, không cần A/B</small></span><span class="chips"><span class="chip">Dev 4 · QC 1</span><span class="chip v-later">Trước Tết</span></span></summary>
+    <div class="body">
+      <h5>Mô tả</h5>
+      <ul>
+        <li>Ô giấy tờ: bỏ chữ "CMND", nhãn chung "Số định danh (CCCD) hoặc hộ chiếu"; dòng gợi ý "Trẻ em: số định danh in trên giấy khai sinh (thường có từ 2016)"; một câu nói vì sao cần số giấy tờ (quy định áp dụng từ 03/02/2026).</li>
+        <li>App: hộp hướng dẫn tên ghi in hoa, không dấu, theo giấy tờ, có ví dụ, không mở trình duyệt ngoài; sửa tín hiệu lỗi (lỗi tắt khi ô đã hợp lệ, viền đỏ ở ô lỗi); khung hỗ trợ không tự bật che ô.</li>
+        <li>Web: sửa placeholder là khoá dịch thô; thêm <code>autocomplete</code>, <code>name</code>, <code>type="tel"</code>, <code>inputmode</code>; header riêng cho vé bay, hotline 8:00–22:00; chuyển dòng "Bằng việc thanh toán…" xuống bước Thanh toán.</li>
+        <li>App và web: câu lỗi tiếng Việt khi tên bị từ chối ở bước 3, chỉ làm nếu lỗi trả về có mã ổn định.</li>
+        <li>CSKH: sửa FAQ giấy tờ (bỏ bằng lái xe, CMND; thêm giấy tờ của trẻ em).</li>
+        <li>Event đo bước 1 và dashboard: điều kiện để có baseline 4 tuần trước thí nghiệm.</li>
+      </ul>
+      <div class="pc">
+        <div><h5>Ưu điểm</h5><ul><li>Nhỏ, ít rủi ro, kịp trước Tết.</li><li>Event là điều kiện để đo mọi giải pháp sau.</li><li>Sửa các chữ đang sai quy định hiện hành (CMND hết hiệu lực từ 01/01/2025 <span class="t f">FACT · REG-05</span>).</li></ul></div>
+        <div><h5>Nhược điểm</h5><ul><li>Không đổi cấu trúc form: không giải lệch cơ cấu và lỗi tên muộn.</li><li>Không A/B, nên không đo riêng được tác động.</li></ul></div>
+      </div>
+      <div class="res"><span>Nguồn lực: <b>Dev 4 · QC 1 · khác 1</b></span><span>RICE: không chấm</span><span>Vị trí: trước Tết, đã duyệt</span></div>
+    </div>
+  </details>
+
+  <details class="sol">
+    <summary><span class="code">C1</span><span class="name">Form biết từng khối là ai, kiểm ngay tại ô<small>Nền của tính năng chọn</small></span><span class="chips"><span class="chip">Dev 6 · QC 1,5</span><span class="chip">RICE 22,5</span><span class="chip v-pick">Chọn làm nền</span></span></summary>
+    <div class="body">
+      <h5>Mô tả</h5>
+      <ul>
+        <li>Tiêu đề khối ghi loại khách và khoảng tuổi theo cơ cấu đã chọn ("Hành khách 3 · Trẻ em 2–11 tuổi"); khối em bé ghi người lớn đi kèm.</li>
+        <li>Kiểm ngày sinh với loại khách ngay khi rời ô, báo tại khối, nói rõ "tuổi tính vào ngày bay"; thay cho hộp lệch không nói khối nào. Còn khối lệch thì <code>Tiếp tục</code> không sang Tiện ích (DL-PAX-03).</li>
+        <li>Ô giấy tờ theo tuổi: người lớn "Số định danh (CCCD) hoặc số hộ chiếu"; trẻ em và em bé "Số định danh của trẻ", gợi ý "Thường in trên giấy khai sinh cấp từ năm 2016, hoặc trên thẻ căn cước của trẻ" (GBR-PAX-15).</li>
+        <li>Cảnh báo mềm: tên 1 ký tự, họ lặp sang ô "Tên đệm và tên", ký tự ngoài A–Z. Vẫn cho đi tiếp.</li>
+        <li>Dòng "Tên in trên vé: NGUYEN / VAN MAU" ngay dưới hai ô tên.</li>
+        <li>Số căn cước: kiểm đủ 12 chữ số; câu báo là "kiểm tra lại có gõ nhầm không", không báo "số sai", vì số lệch năm sinh, giới tính vẫn hợp lệ <span class="t f">FACT · OC-24</span>.</li>
+        <li>"Người liên hệ là Hành khách 1", mặc định không chọn (GBR-PAX-17). Khi người dùng rời một khối đủ trường bắt buộc, không lỗi, không cảnh báo, không còn trường chưa xác nhận, khối đó gấp thành một dòng tóm tắt (GBR-PAX-18).</li>
+      </ul>
+      <div class="pc">
+        <div><h5>Ưu điểm</h5><ul><li>Giải vế "khối nào là ai" của Pain Anchor và một phần vế "kiểm tên muộn".</li><li>Không phụ thuộc hãng hay đối tác.</li><li>RICE cao nhất ở cả ba mức.</li><li>Tăng độ chính xác: bắt lỗi trước khi giữ chỗ.</li></ul></div>
+        <div><h5>Nhược điểm</h5><ul><li>Không giảm số ô phải gõ.</li><li>Thêm cảnh báo trong lúc điền có thể làm chậm và làm tỷ lệ qua bước giảm trong khi vé xuất tăng: phải đọc ba chỉ số cùng lúc.</li><li>Quy tắc tên chung chưa phải bộ quy tắc của từng hãng; chưa biết bước 3 từ chối theo quy tắc của hãng hay của Vexere <span class="t a">ASSUMPTION · I-28</span> (OQ-PAX-03).</li></ul></div>
+      </div>
+      <div class="res"><span>Nguồn lực: <b>Dev 6 · QC 1,5 · khác 2,5</b></span><span>RICE: 15 / 22,5 / 30</span><span>Vị trí: nền của tính năng chọn</span></div>
+    </div>
+  </details>
+
+  <details class="sol">
+    <summary><span class="code">C1b</span><span class="name">Lưới an toàn quanh bước giữ chỗ<small>Hộp xác nhận đánh dấu bất thường; tên bị từ chối thì quay về đúng khối</small></span><span class="chips"><span class="chip">Dev 5,5 · QC 1,5</span><span class="chip">RICE 0,63</span><span class="chip v-later">Quý MVP</span></span></summary>
+    <div class="body">
+      <h5>Mô tả</h5>
+      <ul>
+        <li>Hộp xác nhận hiện cả số giấy tờ, đúng thứ tự khối, đánh dấu dòng bất thường (chỉ đánh dấu, không chặn).</li>
+        <li>Khi tên bị từ chối lúc giữ chỗ: quay về bước 1, giữ dữ liệu đã nhập, chỉ đúng khối bị lỗi, câu lỗi tiếng Việt, giữ chỗ lại cùng chuyến.</li>
+        <li>Mở rộng (sau): kiểm ở bước 1 đúng bộ quy tắc mà bước 3 dùng để từ chối.</li>
+      </ul>
+      <div class="pc">
+        <div><h5>Ưu điểm</h5><ul><li>Mạnh nhất cho tỷ lệ vé xuất và độ chính xác.</li><li>Bỏ việc tìm lại chuyến và gõ lại cả đoàn.</li></ul></div>
+        <div><h5>Nhược điểm</h5><ul><li>Lỗi giữ chỗ xảy ra sau Tiện ích, nên gần như không đổi con số 50%.</li><li>Chưa biết lỗi trả về có nói khách nào, trường nào không; giá có thể đổi khi giữ chỗ lại <span class="t a">ASSUMPTION · A-21</span>.</li></ul></div>
+      </div>
+      <div class="res"><span>Nguồn lực: <b>Dev 5,5 · QC 1,5 · khác 1</b></span><span>RICE: 0,25 / 0,63 / 1,25 (chấm theo vé xuất: 2 / 5 / 10)</span><span>Vị trí: quý MVP</span></div>
+    </div>
+  </details>
+
+  <details class="sol">
+    <summary><span class="code">C2</span><span class="name">Hành khách đã lưu, bản cải tiến<small>Đưa danh sách lên chỗ dễ thấy, kiểm lại dữ liệu cũ, có trên web</small></span><span class="chips"><span class="chip">Dev 6,5 · QC 1,5</span><span class="chip">RICE 2,6</span><span class="chip v-later">Sau MVP</span></span></summary>
+    <div class="body">
+      <h5>Mô tả</h5>
+      <ul>
+        <li>Danh sách hành khách đã lưu đặt ở đầu khối, có câu giải thích.</li>
+        <li>Khi chọn lại một người: kiểm loại khách theo ngày bay, kiểm hộ chiếu hết hạn.</li>
+        <li>Ô đồng ý lưu tách theo mục đích, không chọn sẵn; có trên web khi đăng nhập.</li>
+      </ul>
+      <div class="pc">
+        <div><h5>Ưu điểm</h5><ul><li>Bớt gõ cho khách quay lại.</li><li>Dữ liệu đã từng xuất vé thành công.</li></ul></div>
+        <div><h5>Nhược điểm</h5><ul><li>Chỉ giúp từ lần đặt thứ hai <span class="t a">ASSUMPTION · I-42</span>.</li><li>Dữ liệu cũ có thể sai (tuổi đổi loại khách, hộ chiếu hết hạn).</li><li>App đang tự lưu danh sách hành khách đã nhập, kể cả khi không đăng nhập, và không thấy hỏi đồng ý <span class="t f">FACT · Q-B3, Q-E5</span> (quan sát của tác giả, chưa có ảnh). Đây là điểm cần pháp chế rà (I-22), không kết luận là vi phạm.</li></ul></div>
+      </div>
+      <div class="res"><span>Nguồn lực: <b>Dev 6,5 · QC 1,5 · khác 2</b></span><span>RICE: 0,9 / 2,6 / 5,3</span><span>Vị trí: quý MVP chỉ rà pháp lý; dựng sau MVP</span></div>
+    </div>
+  </details>
+
+  <details class="sol">
+    <summary><span class="code">C3</span><span class="name">Gửi link cho người đi cùng tự điền<small>Người đi tự nhập hoặc tự quét giấy tờ của mình</small></span><span class="chips"><span class="chip">Dev 6,5 · QC 1,5</span><span class="chip v-later">Chờ RC-4</span></span></summary>
+    <div class="body">
+      <h5>Mô tả</h5>
+      <ul><li>Người đặt gửi link cho từng người đi cùng; người đó tự điền hoặc tự quét giấy tờ trên máy mình; form của người đặt cập nhật khi người đi gửi lại.</li></ul>
+      <div class="pc">
+        <div><h5>Ưu điểm</h5><ul><li>Người đi tự nhập giấy tờ của mình nên dữ liệu đúng hơn.</li><li>Giải RC-4 nếu nguyên nhân này có thật.</li></ul></div>
+        <div><h5>Nhược điểm</h5><ul><li>RC-4 chưa có bằng chứng tồn tại.</li><li>Giá chưa được giữ trong lúc chờ, vì giữ chỗ chỉ tạo ở bước 3 <span class="t f">FACT · RA-54</span>; Vietnam Airlines có dịch vụ "Giữ giá tốt" trả phí, chỉ dùng được trên website, app của Vietnam Airlines <span class="t f">FACT · REG-32</span>.</li></ul></div>
+      </div>
+      <div class="res"><span>Nguồn lực: <b>Dev 6,5 · QC 1,5 · khác 1,5</b></span><span>RICE: không chấm (nguyên nhân chưa có bằng chứng)</span><span>Vị trí: sau khi event tuần đầu xác nhận RC-4</span></div>
+    </div>
+  </details>
+
+  <details class="sol">
+    <summary><span class="code">C4</span><span class="name">Banner "Mở app" mở đúng chuyến đã chọn<small>Deep link; bỏ 4 màn giới thiệu xe khách khi mở từ vé bay</small></span><span class="chips"><span class="chip">Dev 2,5 · QC 1</span><span class="chip">RICE 7,5</span><span class="chip v-later">Cần Growth</span></span></summary>
+    <div class="body">
+      <h5>Mô tả</h5>
+      <ul><li>Banner trên mobile web mở app đúng chuyến và bước đang làm; bỏ 4 màn giới thiệu khi mở từ vé bay; không hiện banner ở bước 1 khi giá web đã bằng giá app.</li></ul>
+      <div class="pc">
+        <div><h5>Ưu điểm</h5><ul><li>Công sức nhỏ, RICE tham khảo khá cao.</li><li>Người bấm banner hiện mất chuyến đã chọn <span class="t f">FACT · Q-H3</span>; deep link giữ chuyến.</li></ul></div>
+        <div><h5>Nhược điểm</h5><ul><li>Không thuộc Pain Anchor (phân khúc mobile web, RC-6).</li><li>Đụng chiến lược kênh, cần Growth đồng ý.</li></ul></div>
+      </div>
+      <div class="res"><span>Nguồn lực: <b>Dev 2,5 · QC 1 · khác 0,5</b></span><span>RICE: 3 / 7,5 / 15</span><span>Vị trí: quý MVP nếu Growth đồng ý</span></div>
+    </div>
+  </details>
+
+  <details class="sol">
+    <summary><span class="code">U1</span><span class="name">VNeID: lấy thông tin của người đi cùng<small>Ý tưởng cho sau này, làm khi chính sách nhà nước cho phép</small></span><span class="chips"><span class="chip v-later">Ý tưởng sau này</span></span></summary>
+    <div class="body">
+      <h5>Mô tả</h5>
+      <ul>
+        <li>Đề xuất ban đầu: người đặt nhập họ tên và số điện thoại của người đi cùng; Vexere hỏi VNeID để lấy ngày sinh, số giấy tờ và điền vào form.</li>
+        <li>Dạng làm được khi chính sách cho phép: mỗi người đi cùng tự đồng ý chia sẻ trên VNeID của mình (hoặc người đại diện với trẻ dưới 14 tuổi), Vexere nhận họ tên, ngày sinh, số định danh và điền vào đúng khối.</li>
+      </ul>
+      <div class="pc">
+        <div><h5>Ưu điểm</h5><ul><li>Nhắm đúng việc người đặt không nhớ ngày sinh, số giấy tờ của người thân.</li><li>Dữ liệu lấy từ nguồn chính thức.</li></ul></div>
+        <div><h5>Nhược điểm và điều kiện</h5><ul><li>Ngày 19/12/2026 chưa làm được: tổ chức ngoài nhà nước chỉ xác thực qua tổ chức cung cấp dịch vụ xác thực, mỗi lần có đồng ý của chính chủ thể <span class="t f">FACT · VN-01, NĐ 69/2024 Điều 19 khoản 3</span>; khai thác thông tin của người khác cần người đó đồng ý <span class="t f">FACT · VN-02</span>.</li><li>Xử lý dữ liệu cá nhân khi không có đồng ý: phạt tổ chức tối đa 3 tỷ đồng <span class="t f">FACT · VN-26, Luật 91/2025</span>.</li><li>Văn bản cần theo dõi: Đề án VNeID 2026–2030 có Mini App cho bên thứ ba <span class="t f">FACT · VN-22, QĐ 940/QĐ-TTg</span>; Luật Định danh và xác thực điện tử 43/2026 hiệu lực 01/07/2027, vẫn giữ nguyên tắc đồng ý <span class="t a">ASSUMPTION · VN-23, theo báo, chưa đọc toàn văn</span>.</li></ul></div>
+      </div>
+      <div class="res"><span>Nguồn lực: không ước lượng</span><span>RICE: không chấm</span><span>Vị trí: danh sách ý tưởng cho sau này; xem lại khi có văn bản cho phép tổ chức ngoài nhà nước nhận thông tin của người đi cùng qua VNeID với đồng ý của chính người đó</span></div>
+    </div>
+  </details>
+
+  <details class="sol">
+    <summary><span class="code">U1b</span><span class="name">"Điền bằng VNeID" cho chính người đặt<small>Người đặt đồng ý trên VNeID, app điền thông tin của chính họ</small></span><span class="chips"><span class="chip">Dev 5 · QC 1,5</span><span class="chip v-later">Sau 01/07/2027</span></span></summary>
+    <div class="body">
+      <h5>Mô tả</h5>
+      <ul><li>Nút "Điền bằng VNeID" ở khối của người đặt; người đặt đồng ý trên VNeID; app nhận họ tên, ngày sinh, số định danh.</li></ul>
+      <div class="pc">
+        <div><h5>Ưu điểm</h5><ul><li>Dữ liệu chính thức.</li><li>Đã có hãng bán vé trong VNeID (Vietnam Airlines, Vietjet) <span class="t f">FACT · VN-11</span>.</li></ul></div>
+        <div><h5>Nhược điểm</h5><ul><li>Chỉ điền được một người, trong khi phân khúc mục tiêu nhập thông tin của người khác.</li><li>Cần hợp đồng với tổ chức cung cấp dịch vụ xác thực và quy trình được duyệt <span class="t f">FACT · VN-06, NĐ 69/2024 Điều 33</span>; chưa biết phí, thời gian ký.</li></ul></div>
+      </div>
+      <div class="res"><span>Nguồn lực: <b>Dev 5 · QC 1,5 · khác 2</b>, chưa tính thời gian ký hợp đồng</span><span>RICE: không chấm</span><span>Vị trí: khám phá sau khi Luật Định danh và xác thực điện tử có hiệu lực (01/07/2027, theo báo) <span class="t a">ASSUMPTION · VN-23</span></span></div>
+    </div>
+  </details>
+
+  <details class="sol" open>
+    <summary><span class="code">U2</span><span class="name">Quét giấy tờ bằng AI, xử lý trong nước<small>Cách điền thứ nhất của tính năng chọn, gồm hai trường hợp</small></span><span class="chips"><span class="chip">Dev 12 · QC 3,5</span><span class="chip">RICE 1,6</span><span class="chip v-pick">Chọn</span></span></summary>
+    <div class="body">
+      <h5>Mô tả</h5>
+      <ul>
+        <li><b>Trường hợp A · Quét mã QR.</b> Nút "Quét giấy tờ" ở từng khối; khi trường hợp B chưa bật, nút mở thẳng camera, khi đã bật thì người dùng chọn quét mã, chụp ảnh hoặc chọn ảnh (BR-SCN-02). Camera đọc mã QR trên CCCD gắn chip mẫu 2021 (mặt trước) hoặc thẻ căn cước mẫu 2024 (mặt sau), giải mã ngay trên máy, điền khối đó.</li>
+        <li><b>Trường hợp B · Đọc từ ảnh.</b> Người dùng chụp mới hoặc chọn một ảnh có sẵn: ảnh CCCD, thẻ căn cước, hộ chiếu, giấy khai sinh, hoặc giấy, ghi chú viết sẵn thông tin của một hay nhiều hành khách. Một tác tử AI chuyên đọc giấy tờ (chạy trên máy chủ đặt tại Việt Nam) nhận loại giấy, trả mỗi người một bản ghi kèm độ tin cậy từng trường (BR-SCN-13, BR-SCN-16); hệ thống gán bản ghi vào khối (BR-SCN-28); giá trị chỉ vào khối sau khi người dùng đã xem trên màn soát: bấm Xác nhận thì giá trị ở trạng thái đã xác nhận, chọn "Điền trước, kiểm sau" thì ở trạng thái chưa xác nhận (BR-SCN-35, BR-SCN-36).</li>
+        <li>Tác tử: ngày sinh trả về dạng DD/MM/YYYY; số giấy tờ bỏ khoảng trắng, dấu chấm, gạch nối; trường không có trong ảnh hoặc có độ tin cậy dưới ngưỡng thì để trống, không tính ngày sinh từ số tuổi, không suy giới tính từ tên (BR-SCN-17 → BR-SCN-19). Hệ thống: tách họ theo danh sách họ kép, giữ cách tách khi giấy có ô họ riêng (BR-SCN-23, BR-SCN-25); gán bản ghi có ngày sinh vào khối trống cùng loại khách, khối đã bấm quét xét trước rồi tới khối số nhỏ nhất (BR-SCN-28); bản ghi CMND (hết hiệu lực từ 01/01/2025 <span class="t f">FACT · REG-05</span>) không được gán (BR-SCN-21). Form: chuẩn hoá tên (in hoa, bỏ dấu, đổi Đ thành D) và chạy cùng bộ kiểm như giá trị gõ tay (GBR-PAX-10, GBR-PAX-22).</li>
+        <li>Màn soát bắt buộc: liệt kê từng người đọc được kèm khối được gán, cho đổi khối, bỏ người thừa; trường đọc chưa chắc hoặc có họ 2 chữ được viền cam; người dùng chạm vào để chọn "Đúng" hoặc "Bỏ giá trị này, tôi tự nhập", và nút xác nhận chỉ hoạt động khi đã chọn hết các trường gắn cờ (BR-SCN-24, BR-SCN-33, BR-SCN-34); có nút "Quét lại" (BR-SCN-39); khi không còn bản ghi nào được gán, nút chính là "Nhập tay" (WF-SCN E15). Chọn "Điền trước, kiểm sau" thì giá trị vào khối ở trạng thái chưa xác nhận; người dùng mở lại màn soát bằng "Kiểm tra thông tin đã quét" trước khi đi tiếp (BR-SCN-36, BR-SCN-42, M2-19).</li>
+        <li>Ô đồng ý không chọn sẵn. Với trường hợp B, màn đồng ý nói rõ ảnh thẻ là dữ liệu cá nhân nhạy cảm và ảnh có thể chứa dữ liệu của người khác; người dùng xác nhận đã được họ đồng ý. Ảnh và khung hình xoá ngay sau khi đọc; các trường không dùng tới (nơi cư trú, ngày cấp, số CMND cũ, họ tên cha mẹ) bỏ ngay. Trường hợp B có cờ riêng để bật sau trường hợp A nếu pháp chế cần thêm thời gian.</li>
+      </ul>
+      <div class="pc">
+        <div><h5>Ưu điểm</h5><ul><li>Phủ nhiều loại giấy và cả lần đặt đầu, rộng hơn hành khách đã lưu (chỉ khách quay lại) và U2b (chỉ thẻ có mã).</li><li>Trường hợp B điền được cả đoàn từ một ảnh, kể cả khi người đặt không cầm thẻ của người đi cùng.</li><li>Số đọc từ mã QR là dữ liệu in trên giấy tờ chính thức: mã QR có số định danh, họ tên, ngày sinh, giới tính <span class="t f">FACT · OC-01, OC-02</span>.</li><li>Cơ quan, tổ chức, cá nhân được quét mã QR trên thẻ căn cước để dùng số CMND 9 số và số định danh đã huỷ trong thủ tục hành chính, dịch vụ công, giao dịch <span class="t f">FACT · OC-04, NĐ 70/2024 Điều 12 (bản thay bởi NĐ 58/2026)</span>; điều này không nói riêng về họ tên, ngày sinh, căn cứ xử lý các trường đó chờ pháp chế (OQ-SCN-02).</li></ul></div>
+        <div><h5>Nhược điểm</h5><ul><li>Ảnh thẻ căn cước, CCCD là dữ liệu cá nhân nhạy cảm <span class="t f">FACT · OC-18, NĐ 356/2025 Điều 4</span>; gửi tới nền tảng ở nước ngoài để xử lý là chuyển dữ liệu xuyên biên giới <span class="t f">FACT · OC-19</span>. Cần pháp chế duyệt trước khi bật.</li><li>Ảnh trong máy thường là ảnh của người khác do người thân gửi; Bộ Công an khuyên không chia sẻ ảnh CMND, CCCD trên mạng xã hội <span class="t f">FACT · OC-21</span>. Xác nhận của người đặt có đủ thay đồng ý của người trong ảnh không: câu hỏi cho pháp chế.</li><li>Mô hình đọc ảnh có thể bịa khi ảnh kém <span class="t f">FACT · OC-17</span>; số đo độ đúng của OCR trong nước là lời nhà cung cấp, chưa kiểm chứng <span class="t a">ASSUMPTION · OC-16</span>.</li><li>Ảnh giấy tờ và ghi chú thông tin hành khách (viết tay hay đánh máy) thường có định dạng cố định, dễ nhận biết <span class="t a">ASSUMPTION · M2-8, CA-SCN-05</span>; đo ở nấc 0 bằng tỷ lệ đọc thành công và tỷ lệ trường sai mà không gắn cờ, theo loại ảnh.</li><li>Định dạng chuỗi QR của CCCD mẫu 2021 và thẻ căn cước mẫu 2024 chưa kiểm chứng <span class="t a">ASSUMPTION · CA-SCN-02, OC-03</span> (OQ-SCN-01): phải thử bằng thẻ thật.</li></ul></div>
+      </div>
+      <div class="res"><span>Nguồn lực: <b>Dev 12 · QC 3,5 · khác 3,5</b> (Dev: quét QR trên máy 3; chụp hoặc chọn ảnh 1; tác tử đọc ảnh 3; màn soát nhiều người, gán khối 2; mobile web 1,5; backend 1,5)</span><span>RICE: 0,6 / 1,6 / 2,8</span><span>Vị trí: tính năng chọn, cách điền 1</span></div>
+    </div>
+  </details>
+
+  <details class="sol">
+    <summary><span class="code">U2b</span><span class="name">Chỉ quét mã QR trên thẻ căn cước<small>Không dùng AI đọc ảnh</small></span><span class="chips"><span class="chip">Dev 4,5 · QC 2</span><span class="chip">RICE 2,5</span><span class="chip v-later">Gộp vào U2</span></span></summary>
+    <div class="body">
+      <h5>Mô tả</h5>
+      <ul><li>Quét mã QR trên CCCD gắn chip và thẻ căn cước, giải mã trên máy, điền họ tên, ngày sinh, số định danh; không lưu ảnh.</li></ul>
+      <div class="pc">
+        <div><h5>Ưu điểm</h5><ul><li>Chuỗi dữ liệu xác định, không phụ thuộc mô hình AI.</li><li>Công sức nhỏ hơn U2.</li></ul></div>
+        <div><h5>Nhược điểm</h5><ul><li>Chỉ đọc giấy có mã; mã QR không có số hộ chiếu <span class="t f">FACT · OC-01</span>.</li><li>Họ tên trong mã là một chuỗi, phải tách vào hai ô.</li></ul></div>
+      </div>
+      <div class="res"><span>Nguồn lực: <b>Dev 4,5 · QC 2 · khác 3,5</b></span><span>RICE: 0,75 / 2,5 / 5,3</span><span>Vị trí: là trường hợp A trong U2</span></div>
+    </div>
+  </details>
+
+  <details class="sol" open>
+    <summary><span class="code">U3</span><span class="name">Trợ lý giọng nói AI có tính cách<small>Cách điền thứ hai của tính năng chọn</small></span><span class="chips"><span class="chip">Dev 13,5 · QC 4,5</span><span class="chip">RICE 0,5</span><span class="chip v-pick">Chọn</span></span></summary>
+    <div class="body">
+      <h5>Mô tả</h5>
+      <ul>
+        <li>Nút "Nói để điền" ở đầu form và trong hàng nút cách điền của mỗi khối. Lần đầu: màn đồng ý (ô chọn, không chọn sẵn) với các câu "Bạn sẽ nói chuyện với trợ lý AI của Vexere, không phải nhân viên." và "Vexere không lưu bản ghi âm. Âm thanh được xoá ngay sau khi chuyển thành chữ." (BR-VOI-03).</li>
+        <li>Trợ lý biết cơ cấu đơn và hỏi lần lượt; người dùng nói tự do mọi trường, kể cả số giấy tờ.</li>
+        <li>Tác tử AI gán thông tin vào đúng khối theo loại khách và ngày sinh, gọi cùng bộ quy tắc kiểm của C1, hỏi lại khi thiếu hoặc không chắc.</li>
+        <li>Sau mỗi hành khách, trợ lý đọc lại "Tên in trên vé" và số giấy tờ theo nhóm 3 chữ số; chữ hiện cùng lúc trên tấm đọc lại; người dùng nói "đúng", chạm Xác nhận, hoặc sửa bằng lời. Một trường sai hai lần thì chuyển ô đó sang gõ (BR-VOI-23). Email chỉ xác nhận bằng chạm (BR-VOI-26).</li>
+        <li>Trợ lý chỉ ghi vào ô trống. Ô đã có giá trị chỉ đổi khi người dùng bảo trợ lý sửa, nói lại ô đó, hoặc trả lời khi trợ lý hỏi lại sau lỗi kiểm tra hay hỏi đánh vần; giá trị mới phải được xác nhận lại (GBR-PAX-23, GBR-PAX-35, GBR-PAX-36, M2-18, M2-19). Người dùng chạm một khối để trợ lý hỏi lại, và khối hỏi lại phải được xác nhận lại, kể cả khi giá trị không đổi (BR-VOI-49, BR-VOI-50, M2-18).</li>
+        <li>Đủ mọi khối và liên hệ: trợ lý đọc tóm tắt cả đoàn; người dùng xác nhận thì app tự sang Tiện ích.</li>
+        <li>Chuyển sang gõ bất cứ lúc nào, dữ liệu đã nói vẫn giữ. Tạm dừng có hạn: quá thời gian PO đặt thì phiên kết thúc, dữ liệu giữ nguyên; số phút chưa có, là câu hỏi mở cho PO (M2-17, OQ-VOI-11). Nhận dạng giọng nói, đọc giọng nói và bước tác tử xử lý chữ chép từ âm thanh chạy trên thiết bị hoặc trên máy chủ đặt tại Việt Nam, thuộc danh sách máy chủ pháp chế đã duyệt (GBR-PAX-27); chưa chọn nhà cung cấp giọng nói và mô hình ngôn ngữ đáp ứng điều này (OQ-VOI-04).</li>
+        <li><b>Tính cách</b> là tham số PO đổi được, không cần phát hành app. Bộ mặc định để build: <b>tận tình kiểu tiếp viên</b>: lễ phép, dịu dàng, hỗ trợ hết mực, xưng "em"; mức thể hiện tính cách vừa, vì trong thí nghiệm lập kế hoạch du lịch (N = 150), trợ lý thể hiện tính cách ở mức vừa được đánh giá tốt hơn cả mức thấp và mức cao về thích thú, tin cậy, ý định dùng <span class="t f">FACT · VO-31, Rahman và Desai, CHI 2026</span>. Trêu rất nhẹ khi người dùng nhập sai. Luôn tự giới thiệu là trợ lý AI của Vexere, không nhận là tiếp viên của hãng nào; người dùng chọn giọng nam hoặc nữ, giọng mặc định là tham số PO quyết (bản build dùng giọng nữ); không dùng ảnh người thật. Hai bộ có sẵn khác: trung tính, và vui tính trêu nhẹ (bản "bá khí" hạ xuống mức vừa). Giới hạn chung cho mọi bộ: chỉ trêu lỗi nhập, không trêu người; không nhắc tuổi, ngoại hình, giới tính, vùng miền, giọng nói; lỗi do trợ lý nghe nhầm thì trợ lý nhận về mình; không trêu ở lượt đọc lại số giấy tờ và lượt tóm tắt cả đoàn; giới hạn số câu trêu mỗi phiên. Bộ tận tình và bộ vui tính có công tắc "Chế độ nghiêm túc" (BR-VOI-45). Câu trêu viết sẵn, không do mô hình tự sinh; bộ câu chưa có ngày duyệt của thương hiệu và pháp chế thì công cụ cấu hình không cho lưu, nên app không nhận bộ đó (BR-VOI-59, BR-VOI-60, M2-18).</li>
+        <li><b>Giọng vùng miền</b> (M2-16): với bộ vui tính, người dùng tự chọn giọng vùng do người bản xứ đọc, mỗi vùng có giọng nam và nữ, có nút nghe thử, nhãn chỉ ghi tên vùng; vài từ địa phương có nguồn, chỉ ở câu không chứa dữ liệu của khách; không gán nét tính cách cho vùng. Vùng nào được làm chưa chọn. Phần này không vào MVP và TN-3; chạy ở thí nghiệm riêng TN-VM sau TN-3. Mặt người, từ tục, câu mắng mỉa người dùng là ý tưởng sau, chỉ xét khi thương hiệu và pháp chế duyệt.</li>
+      </ul>
+      <div class="pc">
+        <div><h5>Ưu điểm</h5><ul><li>Không phải gõ ô nào cho các khối điền bằng lời.</li><li>Tính cách riêng có thể làm người dùng nhớ và quay lại dùng <span class="t a">ASSUMPTION · M2-9</span>. Đo bằng tỷ lệ dùng lại ở lần đặt sau (chỉ số phụ, M2-14).</li><li>Với câu ngắn tiếng Anh và tiếng Quan Thoại, nói nhanh hơn gõ khoảng 2,9 lần <span class="t f">FACT · VO-10, Ruan và cộng sự 2017</span>; chưa có số đo cho tiếng Việt.</li><li>Đã có OTA công bố đặt vé máy bay bằng giọng nói từ đầu đến cuối, bằng tiếng Anh <span class="t f">FACT · VO-23, thông cáo MakeMyTrip về Myra 2.0</span>.</li></ul></div>
+        <div><h5>Nhược điểm</h5><ul><li>Nhận dạng tiếng Việt theo phương ngữ còn lỗi phụ âm n/l, v/d, tr/ch, âm cuối n/ng, c/t; lỗi này vẫn còn sau khi bỏ dấu. Mức sai 12–17% số từ (tốt nhất, theo vùng) là của mô hình cỡ nhỏ tinh chỉnh trên bộ dữ liệu ViMD; nghiên cứu này không thử hệ thống thương mại, nên số này không đại diện cho hệ thống năm 2026 <span class="t f">FACT · VO-02</span>. Họ tên và số 12 chữ số phải đúng từng ký tự, trong khi chưa có số đo tiếng Việt cho tên riêng và dãy số <span class="t f">FACT · VO-03</span>.</li><li>Trong tiền lệ Myra 2.0, bước nhập tên hành khách vẫn chuyển sang chạm <span class="t f">FACT · VO-23</span>.</li><li>Luật Trí tuệ nhân tạo 134/2025 và NĐ 142/2026 buộc báo người dùng đang tương tác với AI và đánh dấu âm thanh do AI tạo <span class="t f">FACT · VO-21</span>. Giọng nói có thể là dữ liệu sinh trắc học khi dùng để xác định người <span class="t f">FACT · VO-16</span>.</li><li>Trợ lý có cá tính dễ bị xếp vào mức rủi ro trung bình theo Luật Trí tuệ nhân tạo, kéo theo hồ sơ phân loại và thông báo <span class="t a">ASSUMPTION · VO-22</span>.</li><li>Câu trêu đặt sai chỗ có thể làm người đang trả tiền vé khó chịu: cần giới hạn ở trên, một nhánh thí nghiệm có và không có tính cách, và rà giọng văn với thương hiệu Vexere.</li><li>Muốn nói thì vẫn phải biết thông tin: không giúp khi người đặt chưa có thông tin của người đi cùng <span class="t a">ASSUMPTION · VO-30</span>.</li><li>Công sức lớn nhất trong danh sách; ước lượng có độ tin cậy thấp.</li></ul></div>
+      </div>
+      <div class="res"><span>Nguồn lực: <b>Dev 13,5 · QC 4,5 · khác 4,5</b> (khác gồm thiết kế tính cách, kịch bản câu nói, rà thương hiệu và pháp lý; chưa gồm phần giọng vùng miền của M2-16)</span><span>RICE: 0,2 / 0,5 / 1,2</span><span>Vị trí: tính năng chọn, cách điền 2; ra người dùng sau quý MVP</span></div>
+    </div>
+  </details>
+
+  <details class="sol">
+    <summary><span class="code">U3b</span><span class="name">Nút mic ở từng ô<small>Nói thay cho gõ, từng ô một</small></span><span class="chips"><span class="chip">Dev 2 · QC 1</span><span class="chip v-later">Gộp vào U3</span></span></summary>
+    <div class="body">
+      <h5>Mô tả</h5>
+      <ul><li>Bấm mic ở từng ô, nói, chữ hiện vào ô.</li></ul>
+      <div class="pc">
+        <div><h5>Ưu điểm</h5><ul><li>Nhỏ, dễ làm.</li></ul></div>
+        <div><h5>Nhược điểm</h5><ul><li>Bàn phím iPhone đã có nhập giọng nói tiếng Việt, xử lý trên máy <span class="t f">FACT · VO-26</span>.</li><li>Vẫn có rủi ro sai tên, số như U3.</li></ul></div>
+      </div>
+      <div class="res"><span>Nguồn lực: <b>Dev 2 · QC 1 · khác 0,5</b></span><span>RICE: không chấm</span><span>Vị trí: U3 cho nói từng ô nên không làm riêng</span></div>
+    </div>
+  </details>
+
+  <h3>Phương án về trường, đã loại</h3>
+  <ul>
+    <li>Bỏ ô số giấy tờ, hoặc dời sang sau khi xuất vé: trái Phụ lục IX <span class="t f">FACT · REG-06, REG-23</span>.</li>
+    <li>Dời số giấy tờ sang bước sau trong luồng: chưa biết hãng có cho giữ chỗ khi thiếu số không <span class="t a">ASSUMPTION · A-11</span>.</li>
+    <li>Gộp họ và tên thành một ô: hãng tách Họ và Tên đệm và tên <span class="t f">FACT · REG-31</span>.</li>
+  </ul>
+</section>
+
+<!-- 5 -->
+<section id="uu-tien">
+  <h2><span class="n">05</span>Ưu tiên</h2>
+  <h3>5.1 Sàng lọc</h3>
+  <p>Bốn tiêu chí theo thứ tự: (1) truy được về Pain Anchor; (2) giữ ba trường bắt buộc ở bước 1; (3) làm được theo quy định hiện hành; (4) làm được trong 1 quý mà không chờ hãng hay đối tác. Kết quả (P7 § 4, bước giải pháp và ưu tiên): C1 qua cả bốn; C1b (phần lõi), C2 (chỉ giúp khách quay lại, cần rà ô đồng ý I-22) và U2b (pháp lý có điều kiện) vào danh sách rút gọn; C0 là vệ sinh, không chấm; C3 chờ bằng chứng RC-4; C4 là việc riêng với Growth; U1 chưa qua tiêu chí (3) ở thời điểm 19/12/2026 nên giữ làm ý tưởng cho sau này, khi chính sách cho phép (M2-10); U1b không qua tiêu chí (4). U2 (AI đọc mọi loại ảnh) vướng nặng ở (3) (OC-17, OC-18, OC-19) và chưa chắc ở (4), nên P7 thay bằng U2b; U3 bản đầu (trợ lý giọng nói cho cả luồng đặt vé) không qua (1) vì vấn đề nằm ở bước 1, không ở cả luồng, và không qua (4), nên P7 loại; ba giám khảo AI (AI đóng vai người chấm, chưa phải người thật; xem phụ lục bằng chứng, mục 7.2) cũng xếp U3 vào nhóm loại.</p>
+  <p>Ở Mốc duyệt 2, người làm bài vẫn chọn U2 (bản M2-8) và U3 (bản M2-6, M2-9, chỉ ở bước 1) làm hai cách điền trên nền C1, khác kết quả này (M2-1); lý do và rủi ro ở <a href="#vi-sao">mục 6.1</a>.</p>
+
+  <h3>5.2 RICE</h3>
+  <p class="note">(Reach × Impact × Confidence) / Effort. Reach tính trên 1.000 người vào bước 1 trong tháng đầu, gộp mọi kênh. Impact theo tỷ lệ qua bước 1, thang 3 / 2 / 1 / 0,5 / 0,25. Confidence tối đa 50% vì chưa hỏi người dùng thật. Effort tính bằng tuần-người. Mọi tham số là giả định minh hoạ <span class="t a">ASSUMPTION</span>.</p>
+  <div class="scroll"><table>
+    <tr><th>Ứng viên</th><th>Reach (thấp / giữa / cao)</th><th class="num">Impact</th><th class="num">Confidence</th><th class="num">Effort</th><th class="num">RICE (thấp / giữa / cao)</th></tr>
+    <tr class="pick"><td>C1</td><td>đơn từ 2 khách: 300 / 450 / 600</td><td class="num">1</td><td class="num">50%</td><td class="num">10</td><td class="num"><b>15 / 22,5 / 30</b></td></tr>
+    <tr><td>C4 (tham khảo)</td><td>người bấm banner: 20 / 50 / 100</td><td class="num">2</td><td class="num">30%</td><td class="num">4</td><td class="num">3 / 7,5 / 15</td></tr>
+    <tr class="pick"><td>Gói đã chọn: C1 + U2 + U3</td><td>C1 cộng người đặt 1 vé dùng quét hoặc nói (cận trên: phần nói tính cả mobile web): 363 / 574 / 780</td><td class="num">1</td><td class="num">35%</td><td class="num">51,5</td><td class="num"><b>2,5 / 3,9 / 5,3</b></td></tr>
+    <tr><td>C2</td><td>người dùng app có hành khách đã lưu dùng được: 60 / 175 / 350</td><td class="num">0,5</td><td class="num">30%</td><td class="num">10</td><td class="num">0,9 / 2,6 / 5,3</td></tr>
+    <tr><td>U2b</td><td>người dùng app chọn quét thẻ: 30 / 100 / 210</td><td class="num">1</td><td class="num">25%</td><td class="num">10</td><td class="num">0,75 / 2,5 / 5,3</td></tr>
+    <tr><td>U2</td><td>người dùng app, mobile web chọn quét: 60 / 150 / 270</td><td class="num">1</td><td class="num">20%</td><td class="num">19</td><td class="num">0,6 / 1,6 / 2,8</td></tr>
+    <tr><td>C1b</td><td>người có dòng bất thường hoặc bị từ chối tên: 20 / 50 / 100</td><td class="num">0,25</td><td class="num">40%</td><td class="num">8</td><td class="num">0,25 / 0,63 / 1,25</td></tr>
+    <tr><td>U3</td><td>người dùng app, mobile web chọn nói (cận trên, vì trợ lý chỉ có trên app; file 32 mục 7): 30 / 75 / 180</td><td class="num">1</td><td class="num">15%</td><td class="num">22,5</td><td class="num">0,2 / 0,5 / 1,2</td></tr>
+  </table></div>
+  <p class="note">Tham số: tỷ lệ đơn từ 2 khách 30 / 45 / 60%; tỷ lệ người vào bước trên app 30 / 50 / 70%; trên app hoặc mobile web 60 / 75 / 90%; trong đó chọn quét 10 / 20 / 30%, chọn nói 5 / 10 / 20%; có hành khách đã lưu dùng được 20 / 35 / 50%. Không tham số nào có số liệu Vexere <span class="t a">ASSUMPTION · A-04, A-05, A-06, G-03, P7 § 5.1</span>.</p>
+
+  <h3>5.3 Độ nhạy</h3>
+  <ul>
+    <li>C1 ở mức thấp (15) vẫn gấp khoảng 2,8 lần mọi ứng viên còn lại ở mức cao (tối đa 5,3). C4 chỉ để tham khảo nên không tính.</li>
+    <li>Công sức của C1 gấp đôi (20 tuần-người): C1 ở mức giữa còn 11,25, vẫn đứng đầu.</li>
+    <li>Thứ tự chỉ còn không rõ khi C1 gần như không đổi tỷ lệ qua bước (Impact 0,25, Confidence 25%): C1 còn 2,8, sát C2 (2,6) và U2b (2,5). Đây là giả định cần kiểm đầu tiên.</li>
+    <li>Muốn U2b bằng C1 ở mức giữa thì 90% người vào bước phải chọn quét thẻ: không thực tế.</li>
+  </ul>
+</section>
+
+<!-- 6 -->
+<section id="tinh-nang">
+  <h2><span class="n">06</span>Tính năng chọn: Điền thông tin hành khách bằng AI</h2>
+
+  <h3 id="vi-sao">6.1 Vì sao chọn gói này khi RICE xếp C1 đứng riêng cao hơn</h3>
+  <p>Gói này là lựa chọn ở mốc duyệt thứ hai của bài (M2-1). Nó khác khuyến nghị thuần theo RICE (chỉ làm C1), và khác kết quả sàng lọc ở mục 5.1: P7 thay U2 bằng U2b và loại U3, ba giám khảo AI cũng xếp U3 vào nhóm loại. Bốn điểm dưới đây tách phần đã có căn cứ khỏi phần là cược:</p>
+  <ol>
+    <li><b>C1 nằm trong gói và ra trước.</b> Nguyên nhân RC-1 và một phần RC-2 vẫn được giải ở bản đầu tiên, và C1 vẫn được A/B riêng (mục 7). Nếu hai cách điền bằng AI không đạt, phần đã chắc vẫn đứng được một mình.</li>
+    <li><b>RC-3 bằng điểm RC-1 (54) mà C1 gần như không giảm số ô phải gõ</b> (chỉ bớt họ tên người liên hệ). Hai cách điền AI nhắm vào phần còn lại của Pain Anchor: "sửa nhiều lần, gõ lại cả 4 khách". Chúng phủ cả lần đặt đầu và nhiều loại giấy, rộng hơn hành khách đã lưu và U2b.</li>
+    <li><b>Phần AI là giả định cần kiểm, không phải điều đã biết.</b> Chưa có số liệu về việc người đặt có sẵn giấy tờ của người đi cùng, hay chịu nói thông tin với trợ lý AI <span class="t a">ASSUMPTION · CA-SCN-01, CA-VOI-01</span>. Vì vậy hai giả định này được kiểm bằng test người dùng và fake door trước khi dựng hết (E1, V1; mục 7).</li>
+    <li><b>Phần cược tách khỏi phần chắc.</b> Hai cách điền đi sau C1, có cờ bật tắt, có thí nghiệm riêng (TN-2, TN-3) và điều kiện dừng. Chi phí của cược (khoảng 41,5 tuần-người cho U2 và U3) được trả dần theo nấc, không trả hết trước khi có dữ liệu.</li>
+  </ol>
+  <p class="note">Câu chốt theo khung RICE: gói đã chọn được 3,9 ở mức giữa, thấp hơn C1 đứng riêng (22,5) vì công sức gấp khoảng 5,2 lần và Confidence thấp hơn (35% so với 50%). Đổi lại, gói nhắm cả ba nguyên nhân trọng tâm RC-1, RC-2, RC-3 thay vì hai.</p>
+
+  <h3>6.2 Cấu trúc tính năng</h3>
+  <div class="arch">
+    <div><b>1 · Ba cách điền</b>Gõ, quét giấy tờ, nói. Chọn được ở từng khối, đổi được giữa chừng.</div>
+    <div><b>2 · Bản nháp vào khối</b>Khối đã ghi loại khách; AI gán theo ngày sinh và loại khách, chỉ ghi vào ô trống.</div>
+    <div><b>3 · Bộ kiểm C1</b>Ngày sinh với loại khách, tên 1 ký tự, họ lặp, 12 chữ số. Cùng một bộ cho mọi cách điền.</div>
+    <div><b>4 · Soát</b>Chạm xác nhận trường AI điền; với giọng nói, trợ lý đọc lại.</div>
+    <div><b>5 · Tên in trên vé</b>Người dùng thấy đúng chuỗi sẽ gửi hãng trước khi đi tiếp.</div>
+  </div>
+
+  <h3>6.3 Nền dùng chung (C1)</h3>
+  <p>Như thẻ C1 ở mục 4. Các điểm thêm cho cách điền AI, đặc tả ở tệp tổng quan bản 1.3.5:</p>
+  <ul>
+    <li>Mỗi trường ghi nguồn (gõ, quét mã, đọc ảnh, nói) để đo (GBR-PAX-19).</li>
+    <li>Còn trường AI điền chưa được người dùng xác nhận thì bấm Tiếp tục sẽ được đưa tới trường đó, chưa sang bước sau (GBR-PAX-21).</li>
+    <li>Cách điền AI chỉ ghi vào ô trống. Ngoài sửa tay, ô đã có giá trị chỉ đổi theo ba đường: chọn "Thay thông tin đã nhập" ở màn soát, bỏ giá trị ở màn soát mở lại, hoặc nói lại cho trợ lý. Giá trị mới phải được xác nhận lại (GBR-PAX-20, GBR-PAX-23, GBR-PAX-35, M2-18, M2-19).</li>
+    <li>Chọn "Người liên hệ là Hành khách 1" thì tên liên hệ chép từ khối 1 và mang trạng thái xác nhận của khối 1. Bỏ chọn thì tên giữ giá trị và trạng thái đang có; còn chưa xác nhận thì người dùng sửa tay là qua (GBR-PAX-34, GBR-PAX-37, M2-18, M2-20).</li>
+  </ul>
+
+  <h3>6.4 Cách điền 1 · Quét giấy tờ</h3>
+  <ol class="flow">
+    <li class="good">Bấm "Quét giấy tờ"<small>trong khối</small></li>
+    <li>Đồng ý lần đầu<small>ô không chọn sẵn; "không lưu ảnh"</small></li>
+    <li>A · Camera quét QR<small>giải mã trên máy, một khối</small></li>
+    <li>hoặc B · Chụp hoặc chọn ảnh<small>tác tử AI đọc, máy chủ trong nước</small></li>
+    <li>Áp quy tắc<small>tách người, tách họ tên, loại khách, gán khối</small></li>
+    <li class="good">Màn soát<small>từng người, khối được gán, trường không chắc viền cam</small></li>
+    <li>Vào khối</li>
+  </ol>
+  <ul>
+    <li>Trường hợp A dùng khi người đặt cầm thẻ gắn chip: chuỗi trong mã QR là dữ liệu xác định, không qua AI. Trường hợp B dùng cho mọi ảnh còn lại: ảnh thẻ có sẵn trong máy, hộ chiếu, giấy khai sinh (chưa tìm thấy nguồn chính thức nói giấy khai sinh có mã QR), và giấy hay ghi chú người thân viết sẵn thông tin cả đoàn.</li>
+    <li>Một ảnh có nhiều người: tác tử tách từng người; hệ thống gán lần lượt từng người có ngày sinh vào khối trống cùng loại khách, khối vừa bấm quét được xét trước, rồi tới khối có số nhỏ nhất (BR-SCN-28). Người thiếu ngày sinh và người thừa không được tự điền và được liệt kê riêng trên màn soát (BR-SCN-29, BR-SCN-30). CMND không được điền vì đã hết hiệu lực từ 01/01/2025 <span class="t f">FACT · REG-05</span>.</li>
+    <li>Thẻ căn cước mẫu 2024 cấp cả cho trẻ dưới 6 tuổi từ 01/07/2024 <span class="t f">FACT · OC-01</span>; trẻ có thẻ thì quét như người lớn.</li>
+    <li>Thẻ quét vào khối không khớp loại khách (thẻ người lớn vào khối trẻ em): màn soát hỏi lại khối đúng.</li>
+    <li>Chọn "Điền trước, kiểm sau" ở màn soát thì giá trị vào khối ở trạng thái chưa xác nhận; nút "Kiểm tra thông tin đã quét" mở lại màn soát với giá trị đang có trong khối (BR-SCN-36).</li>
+    <li>Kênh: app trước; mobile web (camera qua trình duyệt) dựng cùng đợt, bật sau TN-2 (DL-SCN-05); desktop nhập tay.</li>
+  </ul>
+
+  <h3>6.5 Cách điền 2 · Trợ lý giọng nói</h3>
+  <div class="chat" aria-label="Hội thoại mẫu, dữ liệu giả">
+    <p class="ai"><span class="lbl">Trợ lý AI</span>Dạ, em chào anh/chị. Em là trợ lý AI của Vexere. Chuyến này có 2 người lớn, 1 trẻ em, 1 em bé, em sẽ hỏi lần lượt từng người ạ.</p>
+    <p class="ai"><span class="lbl">Trợ lý AI</span>Dạ, Hành khách 1 là người lớn từ 12 tuổi. Anh/chị đọc giúp em họ tên, ngày sinh, giới tính và số giấy tờ của người này ạ.</p>
+    <p class="u"><span class="lbl">Người dùng</span>Nguyễn Văn Mẫu, nam, sinh ngày mười hai tháng ba năm tám tám, căn cước không không một, không chín chín, không không không, không không không.</p>
+    <p class="ai"><span class="lbl">Trợ lý AI</span>Hành khách 1: tên in trên vé NGUYEN, VAN MAU. Nam, ngày sinh 12/03/1988. Số giấy tờ 001 099 000 000. Đúng không?</p>
+    <p class="u"><span class="lbl">Người dùng</span>Đúng.</p>
+    <p class="ai"><span class="lbl">Trợ lý AI</span>Dạ, em đã ghi xong Hành khách 1 ạ.</p>
+    <p class="ai"><span class="lbl">Trợ lý AI</span>Dạ, Hành khách 2 là người lớn từ 12 tuổi. Anh/chị đọc giúp em họ tên, ngày sinh, giới tính và số giấy tờ của người này ạ.</p>
+    <p class="u"><span class="lbl">Người dùng</span>Trần Thị Mẫu, nữ, năm tháng tám chín mươi, căn cước không không một, một chín không, không không không, không không.</p>
+    <p class="ai"><span class="lbl">Trợ lý AI</span>Dạ, em mới nghe được 11 số thôi ạ, còn thiếu một số. Anh/chị đọc lại giúp em số căn cước, đủ 12 số nhé.</p>
+  </div>
+  <p class="note">Hội thoại mẫu theo bộ tính cách mặc định "tận tình", dữ liệu giả; câu của trợ lý lấy từ bảng i18n và bộ tính cách mẫu của PRD-VOI. Câu trêu chỉ nói về lỗi nhập; câu đọc lại (từng người, tóm tắt cả đoàn) dùng chung cho mọi bộ và không có câu trêu (BR-VOI-41, BR-VOI-42).</p>
+  <ul>
+    <li>Tên có âm dễ nhầm theo vùng (n/l, v/d, tr/ch) thì trợ lý hỏi đánh vần (BR-VOI-17); nhầm âm cuối n/ng, c/t chỉ được bắt khi độ tin cậy dưới ngưỡng hoặc ở lượt đọc lại. Số giấy tờ đọc lại theo nhóm 3 chữ số.</li>
+    <li>Chữ hiện trên tấm đọc lại cùng lúc với lời đọc lại, để người dùng nhìn và nghe.</li>
+    <li>Tự sang Tiện ích chỉ sau khi trợ lý đọc tóm tắt cả đoàn và người dùng xác nhận <span class="t a">ASSUMPTION · G-01</span>; còn lỗi chặn thì trợ lý hỏi lại trường lỗi đầu tiên (BR-VOI-28, BR-VOI-29, DL-VOI-01).</li>
+    <li>Sửa và hỏi lại: người dùng sửa bằng lời trong lượt đọc lại, hoặc chạm một dòng, một khối để trợ lý hỏi lại; giá trị nói lại thay giá trị cũ và phải được xác nhận lại (GBR-PAX-36, M2-18, M2-19).</li>
+    <li>Tính cách: bộ mặc định "tận tình" ở mức vừa, trêu rất nhẹ khi người dùng nhập sai, nhận lỗi khi trợ lý nghe nhầm, có giới hạn số câu trêu mỗi phiên và công tắc "Chế độ nghiêm túc". PO đổi bộ tính cách bằng tham số; TN-3 so bộ mặc định với bộ trung tính (mục 7).</li>
+    <li>Giọng: người dùng chọn giọng nam hoặc nữ; giọng mặc định của từng bộ là tham số PO đổi được, bản build dùng giọng nữ (M2-15).</li>
+    <li>Giọng vùng miền cho bộ vui tính (M2-16): như thẻ U3 ở mục 4; không thuộc MVP và TN-3, chạy ở TN-VM sau TN-3 (mục 7).</li>
+    <li>Kênh: app iOS, Android. Mobile web và desktop nằm ngoài phạm vi PRD-VOI.</li>
+  </ul>
+
+  <h3>6.6 Giữ độ chính xác (yêu cầu 3 của đề)</h3>
+  <div class="scroll"><table>
+    <tr><th>Rủi ro dữ liệu</th><th>Quy tắc trong thiết kế</th><th>Đo bằng</th></tr>
+    <tr><td>AI đọc sai hoặc bịa trường khi ảnh kém</td><td>Trả từng trường kèm độ tin cậy; trường không chắc để trống hoặc có viền cam, phải chạm xác nhận</td><td>% trường bị sửa sau khi AI điền, theo loại giấy; ở nấc 0, tỷ lệ trường sai mà không gắn cờ trên bộ ảnh thử giả</td></tr>
+    <tr><td>Nhận dạng sai tên riêng, dãy số</td><td>Hỏi đánh vần khi tên có âm dễ nhầm hoặc độ tin cậy dưới ngưỡng (BR-VOI-17); đọc lại số giấy tờ theo nhóm 3 chữ số (BR-VOI-19); chữ hiện trên tấm đọc lại cùng lúc với lời đọc (BR-VOI-18)</td><td>% trường bị sửa sau khi nói; lỗi giữ chỗ theo cách điền</td></tr>
+    <tr><td>Điền vào nhầm khối</td><td>Gán theo ngày sinh và loại khách; lệch thì hỏi lại khối đúng</td><td>% cảnh báo lệch loại khách theo cách điền</td></tr>
+    <tr><td>Tách sai họ kép</td><td>Danh sách họ kép; dòng "Tên in trên vé" trước khi đi tiếp; chạy quy tắc trên tên đã xuất vé trước khi bật</td><td>% hành khách có họ lặp trong ô "Tên đệm và tên"</td></tr>
+    <tr><td>Ảnh nhiều người gán nhầm khối, hoặc giấy ghi tay đọc sai</td><td>Gán theo ngày sinh và loại khách; màn soát liệt kê từng người kèm khối, cho đổi khối, bỏ người thừa; trường không chắc để trống</td><td>% người được đổi khối trên màn soát; % trường bị sửa theo loại ảnh</td></tr>
+    <tr><td>Câu trêu làm người dùng xao nhãng lúc soát số</td><td>Không trêu ở lượt đọc lại số giấy tờ và lượt tóm tắt cả đoàn</td><td>% trường bị sửa sau khi nói, so nhánh tận tình và nhánh trung tính</td></tr>
+    <tr><td>Dữ liệu sai vẫn qua tới giữ chỗ</td><td>Cùng một bộ kiểm C1 cho mọi cách điền; trường chưa xác nhận thì chưa sang bước sau</td><td>% người dùng bị từ chối khi giữ chỗ, tách theo tên, giấy tờ, cơ cấu</td></tr>
+  </table></div>
+
+  <h3>6.7 Phạm vi</h3>
+  <div class="grid3">
+    <div class="box"><h4 style="margin-top:0">Must</h4><ul class="note"><li>C1 lõi trên app, mobile web, desktop</li><li>Quét trên app: A quét QR trên máy; B chụp hoặc chọn ảnh, tác tử AI đọc tại Việt Nam, nhiều người trong một ảnh; màn soát; đồng ý; không lưu ảnh</li><li>Trợ lý giọng nói trên app: điền đủ khối, đọc lại tên và số, xác nhận bằng lời hoặc chạm (email chỉ bằng chạm), báo AI, không lưu ghi âm; tính cách có giới hạn và công tắc "Chế độ nghiêm túc"; chọn giọng nam hoặc nữ</li><li>Event cho mọi bước</li></ul></div>
+    <div class="box"><h4 style="margin-top:0">Nice-to-have</h4><ul class="note"><li>Quét trên mobile web: dựng cùng đợt, bật sau TN-2 (DL-SCN-05)</li><li>Dán chữ người thân gửi, app tách thành từng ô (ngoài phạm vi PRD-SCN, xem lại sau 4 tuần baseline)</li><li>Đổi cơ cấu khách ngay tại bước 1</li><li>Giọng vùng miền cho bộ vui tính: thí nghiệm riêng TN-VM sau TN-3 (M2-16)</li></ul></div>
+    <div class="box"><h4 style="margin-top:0">Cut</h4><ul class="note"><li>Gửi ảnh hay giọng nói tới dịch vụ AI ở nước ngoài</li><li>Lưu ảnh, lưu bản ghi âm</li><li>Trợ lý điều khiển cả luồng đặt vé ngoài bước 1</li><li>Câu trêu do mô hình tự sinh; người dùng tự chọn bộ tính cách trong app</li><li>Mặt người hoạt hình, từ tục, câu mắng mỉa người dùng: ý tưởng sau, chỉ xét khi thương hiệu và pháp chế duyệt (M2-16)</li><li>VNeID (U1, U1b): để sau, chờ chính sách</li></ul></div>
+  </div>
+
+  <h3>6.8 ERRC</h3>
+  <div class="scroll"><table>
+    <tr><th>Eliminate</th><th>Reduce</th><th>Raise</th><th>Create</th></tr>
+    <tr><td>Hộp lệch cơ cấu sau khi bấm Tiếp tục; mở bài hướng dẫn tên ngoài app; gõ lại họ tên người liên hệ</td><td>Số ô phải gõ cho người có giấy tờ hoặc chịu nói; số lỗi chỉ hiện sau khi bấm Tiếp tục</td><td>Thông tin trên mỗi khối (loại khách, tuổi, giấy cần); độ sớm của kiểm tra</td><td>"Tên in trên vé"; quét giấy tờ, đọc cả đoàn từ một ảnh; trợ lý giọng nói có tính cách và có đọc lại</td></tr>
+  </table></div>
+  <p class="note">Đánh đổi: bỏ mô hình "điền hết rồi mới kiểm" nên người dùng thấy nhiều cảnh báo hơn trong lúc điền; cảnh báo về tên là cảnh báo mềm. Hai cách điền AI thêm một bước đồng ý và một bước soát.</p>
+
+  <h3>6.9 Giả định sống còn</h3>
+  <div class="scroll"><table>
+    <tr><th style="width:110px">Mã</th><th>Giả định</th><th>Cách kiểm</th></tr>
+    <tr><td>CA-PAX-01 ⚑</td><td>Một phần đáng kể người rời bước 1 rời trong lúc điền đơn nhiều khách hoặc sau hộp lệch, lỗi đỏ (K2, K3), không phải trước khi chạm ô nào (K1)</td><td>E0: event micro-funnel trong 4 tuần baseline đầu quý MVP</td></tr>
+    <tr><td>CA-PAX-02</td><td>Kiểm tại ô và cảnh báo mềm làm giảm lỗi giữ chỗ mà không làm tỷ lệ qua bước 1 giảm, và tỷ lệ vé xuất không kém quá δ_vx</td><td>TN-1 (A/B nền), đọc ba chỉ số cùng lúc</td></tr>
+    <tr><td>CA-SCN-01 ⚑</td><td>Lúc điền bước 1, người đặt có trong tay thẻ của người đi cùng hoặc một ảnh có thông tin của họ, và chọn quét thay vì gõ</td><td>E1: test khả dụng 5–6 người, fake door nút quét ở 5% người dùng app; tỷ lệ bấm quét ở nấc 1</td></tr>
+    <tr><td>CA-SCN-05</td><td>Ảnh giấy tờ và ghi chú thông tin hành khách thường có định dạng cố định, dễ nhận biết, nên tác tử đặt tại Việt Nam đọc đúng đủ để màn soát chỉ phải sửa ít trường</td><td>Tỷ lệ đọc thành công và tỷ lệ trường sai mà không gắn cờ, theo loại ảnh, trên bộ ảnh thử giả ở nấc 0</td></tr>
+    <tr><td>CA-VOI-01 ⚑</td><td>Người đặt chịu nói họ tên, ngày sinh, số giấy tờ của mình và người thân với trợ lý AI, và sau lượt đọc lại thì dữ liệu đủ đúng để họ đi hết phiên nói</td><td>V1: test khả dụng 5–6 người, fake door nút nói ở 2–5% người dùng app</td></tr>
+    <tr><td>CA-VOI-02</td><td>Nhận dạng tiếng Việt cho tên riêng và dãy 12 chữ số, sau đánh vần và đọc lại, đạt ngưỡng chốt trước trên bộ thử giọng 3 miền</td><td>V0: bộ thử giọng 3 miền ở giai đoạn Now, dùng tiếp ở nấc 0</td></tr>
+    <tr><td>CA-VOI-06</td><td>Bộ tận tình ở mức vừa làm tỷ lệ dùng lại trợ lý ở lần đặt sau cao hơn bộ trung tính, mà thời gian hoàn tất bước 1 không dài hơn và liên hệ CSKH không tăng</td><td>Chỉ số phụ của TN-3 (H2): tỷ lệ dùng lại trong 90 ngày; biên thời gian hoàn tất 10%, liên hệ CSKH 50%; tỷ lệ bật "Chế độ nghiêm túc" và tỷ lệ bỏ phiên sau câu trêu chỉ dùng để rà bộ câu</td></tr>
+  </table></div>
+  <p class="note">Danh sách đủ: CA-PAX-01 → 04 ở tệp tổng quan (file 10), CA-SCN-01 → 06 ở PRD-SCN (file 20), CA-VOI-01 → 06 ở PRD-VOI (file 30); ⚑ là giả định nguy hiểm nhất. Tên file theo bộ nộp ở mục 8.5.</p>
+  <p class="note">Giả định nguy hiểm nhất của nền là CA-PAX-01: sai thì cả nhóm tính năng mất lý do. Với hai cách điền là CA-SCN-01 và CA-VOI-01: sai thì hai cách điền không có người dùng. Vì vậy chúng được kiểm trước khi dựng hết bằng baseline, test khả dụng và fake door (E0, E1, V1; mục 7).</p>
+</section>
+
+<!-- 7 -->
+<section id="do-luong">
+  <h2><span class="n">07</span>Đo lường và thí nghiệm</h2>
+  <div class="grid2">
+    <div class="box">
+      <h4 style="margin-top:0">Chỉ số chính và điều kiện thắng</h4>
+      <p><b>Tỷ lệ người dùng vào bước 1 sang được Tiện ích</b>, gộp mọi kênh. Thắng khi tăng có ý nghĩa thống kê và giữ đủ:</p>
+      <ol><li>Tỷ lệ vé xuất không giảm quá δ_vx (kiểm định không kém hơn; δ_vx = 1 điểm % <span class="t a">ASSUMPTION</span>, file 22 mục 3).</li><li>Chỉ số độ chính xác không xấu đi.</li><li>Tỷ lệ lỗi khi giữ chỗ không tăng quá 0,5 điểm % <span class="t a">ASSUMPTION</span> (kiểm định không kém hơn, biên ở file 22 mục 3), tách theo nguyên nhân.</li></ol>
+    </div>
+    <div class="box">
+      <h4 style="margin-top:0">Chỉ số độ chính xác</h4>
+      <ol type="a"><li>% người dùng bị từ chối khi giữ chỗ, tách theo tên, giấy tờ, cơ cấu.</li><li>% hành khách có họ lặp trong ô "Tên đệm và tên".</li><li>% số giấy tờ sai định dạng.</li></ol>
+      <p class="note">Theo dõi thêm: số lần sửa tên trên 1.000 vé tới ngày bay. Chỉ số gợi ý thêm, chưa có trong bảng chỉ số của tệp tổng quan: % ngày sinh bị sửa ngay sau cảnh báo lệch loại khách <span class="t a">ASSUMPTION · P7 § 10</span>.</p>
+    </div>
+  </div>
+  <h3>Chỉ số riêng cho hai cách điền</h3>
+  <ul>
+    <li>Tỷ lệ người bấm "Quét giấy tờ", "Nói để điền"; tỷ lệ từ chối quyền camera, micro.</li>
+    <li>Quét: tỷ lệ đọc thành công theo trường hợp (A quét QR, B đọc từ ảnh) và theo loại ảnh; lý do thất bại; % người được đổi khối trên màn soát.</li>
+    <li>Giọng nói: % phiên chuyển sang gõ giữa chừng; số lần trợ lý hỏi lại mỗi hành khách.</li>
+    <li>Tính cách của trợ lý: chỉ số chính là tỷ lệ hoàn tất bước 1; chỉ số phụ, dùng để chọn bộ tính cách mặc định sau TN-3, là tỷ lệ dùng lại trợ lý ở lần đặt sau, tính trên người bắt đầu phiên; guardrail là trung vị thời gian hoàn tất bước 1 của nhánh tận tình không dài hơn nhánh trung tính quá 10% <span class="t a">ASSUMPTION · M2-13</span>, và liên hệ CSKH về trợ lý trên 1.000 phiên của nhánh tận tình không cao hơn nhánh trung tính quá 50% <span class="t a">ASSUMPTION</span>; chỉ theo dõi, không làm mục tiêu: thời gian ở lại app ngoài bước 1, tỷ lệ bật "Chế độ nghiêm túc", tỷ lệ bỏ phiên trong 10 giây sau một câu trêu. Ở bước 1, ở lâu hơn là điền chậm hơn, nên thời gian không phải mục tiêu của bước này.</li>
+    <li>% trường bị người dùng sửa sau khi AI điền, theo trường và cách điền; lỗi giữ chỗ của hành khách điền bằng AI so với gõ tay.</li>
+    <li>Thời gian hoàn tất bước 1 theo số khách; số lần bấm Tiếp tục trước khi qua được.</li>
+  </ul>
+  <h3>Thiết kế thí nghiệm</h3>
+  <div class="scroll"><table>
+    <tr><th>Thí nghiệm</th><th>Nhóm</th><th>Câu hỏi</th><th>Khi nào</th></tr>
+    <tr><td>V0 · Bộ thử giọng</td><td>Bộ thử 3 miền: tên riêng, ngày tháng, dãy 12 chữ số đọc từ thẻ dữ liệu giả</td><td>Nhận dạng tên riêng và dãy 12 chữ số, sau đánh vần và đọc lại, có đạt ngưỡng chốt trước ở cả 3 miền không (CA-VOI-02)</td><td>Now, dùng tiếp ở nấc 0</td></tr>
+    <tr><td>E0 · Baseline</td><td>Form hiện tại; event micro-funnel bước 1</td><td>Người rời bước 1 rời lúc đang điền hoặc sau hộp lệch, lỗi đỏ (K2, K3), hay trước khi chạm ô nào (K1) (CA-PAX-01)</td><td>4 tuần đầu quý MVP</td></tr>
+    <tr><td>E1 · Nhu cầu quét</td><td>Test khả dụng 5–6 người; fake door nút quét ở 5% người dùng app</td><td>Người đặt có thẻ hoặc ảnh của người đi cùng trong tay và chọn quét không; có hiểu màn soát nhiều người không (CA-SCN-01, CA-SCN-06)</td><td>Song song E0</td></tr>
+    <tr><td>V1 · Nhu cầu nói</td><td>Test khả dụng 5–6 người; fake door nút nói ở 2–5% người dùng app, trên form hiện tại</td><td>Người đặt có chịu nói thông tin của mình và người thân với trợ lý AI không; có phát hiện được lỗi ở lượt đọc lại không (CA-VOI-01, CA-VOI-03)</td><td>Đầu quý MVP, song song E0</td></tr>
+    <tr><td>TN-1 · C1</td><td>A form hiện tại · B C1; chia 50/50 theo người dùng</td><td>C1 có làm tăng tỷ lệ qua bước mà giữ đủ 3 điều kiện không (CA-PAX-02)</td><td>Sau 4 tuần baseline (E0), quý MVP</td></tr>
+    <tr><td>TN-2 · Quét</td><td>Người dùng app có C1 (không gồm desktop, mobile web): có nút quét / không có nút quét; báo riêng theo trường hợp A, B</td><td>Quét giấy tờ thêm được bao nhiêu trên nền C1</td><td>Sau khi quét qua nấc 1, sau quý MVP</td></tr>
+    <tr><td>TN-3 · Giọng nói</td><td>Người dùng app có C1, quét theo trạng thái đang chạy: không trợ lý 50% · trợ lý trung tính 25% · trợ lý tận tình (mặc định) 25%; chia độc lập với TN-2, không được thì chạy sau TN-2</td><td>Trợ lý thêm được bao nhiêu trên nền C1 (H1); bộ tận tình có làm người dùng dùng lại trợ lý nhiều hơn bộ trung tính, mà thời gian hoàn tất và liên hệ CSKH vẫn trong biên không (H2)</td><td>Sau quý MVP, sau khi TN-1 ra PASS</td></tr>
+    <tr><td>TN-VM · Giọng vùng miền</td><td>Bộ vui tính; chia 50 · 50 người mở phiên trợ lý: giọng mặc định · có chỗ chọn giọng vùng</td><td>Chỗ chọn giọng vùng thay đổi gì so với giọng mặc định; chỉ số chính (tỷ lệ qua bước 1, tỷ lệ dùng lại trợ lý hay chỉ số khác) chưa quyết, cần PO chọn (OQ-VOI-21)</td><td>Sau TN-3 và các bước chuẩn bị giọng vùng (M2-16)</td></tr>
+  </table></div>
+  <p>Hai chuỗi kiểm ở mục 3 của launching document quét giấy tờ (file 22) và trợ lý giọng nói (file 32): quét và nền gồm E0, E1, TN-1, TN-2, trong đó E1 chạy song song E0; giọng nói gồm V0, V1, nấc 0, TN-3, trong đó V1 chạy song song E0 và nấc 0. Trong mỗi chuỗi, một bước ra FAIL thì làm theo hành động ghi trong ma trận của bước đó: E0 ra FAIL thì không chạy TN-1; E1 ra FAIL chỉ quyết phần quét (fake door ra FAIL thì dừng dựng trường hợp B), TN-1 vẫn chạy; V0 ra FAIL thì chuyển trường không đạt sang chạm hoặc gõ, chấm V0 lại trên các trường còn nói rồi đi tiếp; test khả dụng V1 ra FAIL vì ít người phát hiện lỗi cài sẵn thì thêm câu hỏi họ riêng rồi đi tiếp; fake door V1 ra FAIL thì dừng dựng trợ lý. TN-3 chạy sau khi TN-1 ra PASS. TN-3 chạy cùng TN-2 nếu hệ thống thí nghiệm của Vexere cho hai lần chia ngẫu nhiên độc lập, nếu không thì chạy sau TN-2 <span class="t a">ASSUMPTION</span>. TN-VM đi nhánh riêng sau TN-3.</p>
+  <p>Fake door của hai nút chạy trên form hiện tại, ở hai nhóm người dùng tách nhau; người thấy fake door không tính vào số của E0 và không được chia vào TN-1. Với mỗi fake door, tỷ lệ qua bước 1 của nhóm thấy nút được so với nhóm không thấy, kèm khoảng tin cậy 95% của chênh lệch; cận trên của chênh lệch (thấy nút trừ không thấy) thấp hơn −1 điểm % thì tắt fake door đó sớm <span class="t a">ASSUMPTION</span>.</p>
+  <p><b>Cỡ mẫu minh hoạ</b> <span class="t a">ASSUMPTION · Q-F6</span>: baseline p = 50% (con số của đề), α = 0,05, power 80%, n ≈ 16 · p(1 − p) / δ². Với MDE 2 / 3 / 5 điểm phần trăm, mỗi nhóm của TN-1 cần khoảng 10.000 / 4.400 / 1.600 người. Phép kiểm không kém hơn cho vé xuất với biên 1 điểm % cần nhiều hơn: khoảng 20.000 đến 31.000 người mỗi nhóm khi tỷ lệ vé xuất từ 20% đến 50% (chênh lệch thật bằng 0, α một phía 0,05, power 80%); TN-1 chạy tới khi đủ số lớn hơn trong hai phép kiểm. TN-2 và TN-3 bị pha loãng vì chỉ người bấm nút mới nhận tác động. Ở mức thấp của tỷ lệ dùng (10% người dùng chọn quét, tăng 5 điểm ở người quét; 5% người dùng chọn nói, tăng 10 điểm ở người nói, tức mức giữa của mức tăng), TN-2 cần khoảng 160.000 người mỗi nhóm và TN-3 cần 160.000 người mỗi nhóm A, B, tức 320.000 người dùng app, có thể không đủ trong một quý. Nếu mức tăng ở người nói chỉ 5 điểm thì TN-3 cần khoảng 1.280.000 người dùng app. Vì vậy hai thí nghiệm này báo hai số. Số dùng để quyết định tính trên mọi người được chia, kể cả người không bấm nút (ITT). Ước lượng trên người thật sự dùng (CACE) chỉ để giải thích. Thời gian chạy = 2n chia số người vào bước 1 mỗi ngày; Vexere chưa cho số này. Mỗi thí nghiệm chạy tối thiểu 2 tuần trọn, không chạy trong 2 tuần quanh Tết. Thí nghiệm sau Tết có thể có ít đơn gia đình hơn mùa cao điểm <span class="t a">ASSUMPTION</span>, nên nấc 3 giữ holdout 5% qua mùa hè để đo lại.</p>
+  <p><b>Quy tắc dừng, chốt trước khi chạy.</b> Ma trận đầy đủ ở mục 4 của launching document quét giấy tờ (file 22) và trợ lý giọng nói (file 32).</p>
+  <ul>
+    <li>Mỗi điều kiện của TN-1 đọc trên chênh lệch B − A so với biên ở mục 3 của file 22, và có ba trạng thái: <b>đủ</b> khi kiểm định không kém hơn đạt (cận của khoảng tin cậy một phía 95% còn trong biên); <b>vỡ</b> khi ước lượng điểm đã vượt biên theo hướng xấu; <b>ở giữa</b> khi chưa đủ, cũng chưa vỡ.</li>
+    <li><b>PASS</b> khi chỉ số chính tăng có ý nghĩa, kèm cả 3 điều kiện đủ với TN-1, hoặc không điều kiện chặn nào bật với TN-2 và TN-3. Có ý nghĩa là p &lt; 0,05 với TN-1; TN-2 và TN-3 đọc tối đa hai lần nên mỗi lần dùng p &lt; 0,0294 (ngưỡng Pocock, để tổng α vẫn là 0,05). TN-1 PASS thì bật C1 100%, giữ holdout 5% và cho quét lên nấc 1. TN-2, TN-3 PASS thì lên nấc 3.</li>
+    <li><b>GRAY</b> khi không ra PASS cũng không ra FAIL; với TN-1, gồm cả khi chỉ số chính tăng có ý nghĩa mà có điều kiện ở giữa. TN-1 đổi một biến (chữ của dòng tuổi tính vào ngày bay, hoặc thời điểm hiện cảnh báo mềm) rồi chạy lại một lần. TN-2 và TN-3 đọc lần một khi đủ cỡ mẫu hoặc hết thời gian dự kiến; chưa đủ cỡ mẫu thì chạy thêm tối đa 4 tuần rồi đọc lần hai. Lần đọc cuối vẫn GRAY thì TN-2 giữ trường hợp A, tắt trường hợp B, còn TN-3 đổi một biến rồi chạy lại một lần.</li>
+    <li><b>FAIL</b> khi chỉ số chính giảm có ý nghĩa; với TN-1, cả khi một trong 3 điều kiện vỡ, dù chỉ số chính tăng hay không; với TN-1 và TN-3, cả khi lần chạy lại vẫn GRAY. Khi đó tắt cờ của lớp đó (C1, quét hoặc trợ lý). Điều kiện vỡ ở TN-1 được đọc theo nguyên nhân (Q-D7) trước khi sửa thiết kế.</li>
+    <li>Việc chọn bộ tính cách (chỉ số phụ của TN-3) chỉ xét khi chỉ số chính ra PASS và không chạy lại. Bộ tận tình có tỷ lệ dùng lại cao hơn bộ trung tính có ý nghĩa thì giữ. Thấp hơn có ý nghĩa, hoặc vượt biên thời gian hoàn tất, thì đổi bộ mặc định sang trung tính, không tắt cờ. Không khác có ý nghĩa thì đề xuất đổi sang trung tính, PO quyết.</li>
+    <li>Điều kiện chặn (lỗi giữ chỗ, % trường bị sửa, vé xuất, sự cố dữ liệu cá nhân…) áp cho mọi nấc và mọi kết quả.</li>
+  </ul>
+</section>
+
+<!-- 8 -->
+<section id="delivery">
+  <h2><span class="n">08</span>Delivery</h2>
+  <h3>8.1 Lộ trình và nguồn lực</h3>
+  <div class="scroll"><table>
+    <tr><th>Giai đoạn</th><th>Thời gian</th><th>Việc</th><th class="num">Dev · QC · khác</th><th>Điều kiện sang giai đoạn sau</th></tr>
+    <tr><td>Now</td><td>19/12/2026 → code freeze trước Tết (khoảng 6 tuần, <span class="t a">ASSUMPTION · A-20</span>)</td><td>13 việc vệ sinh và event; dựng C1 sau cờ tắt; thử thẻ thật cho quét; thu bộ ảnh thử giả (thẻ, hộ chiếu, giấy khai sinh, giấy ghi tay); pháp chế bắt đầu rà U2 (gồm ảnh chọn từ máy), U3 (gồm tính cách) và chọn nhà cung cấp AI đặt tại Việt Nam; thu bộ thử giọng nói (V0: 3 miền, tên riêng, dãy 12 số); bàn deep link với Growth; viết bản nháp bộ câu của ba bộ tính cách (tận tình, vui tính, trung tính); người bản xứ duyệt câu vùng miền và làm bài chọn giọng (M2-16)</td><td class="num">10,5 · 3,5 · 6</td><td>Event chạy đủ</td></tr>
+    <tr><td>Next · quý MVP</td><td>Sau Tết, khoảng 02 → 04/2027</td><td>4 tuần baseline (E0, kiểm CA-PAX-01); test khả dụng và fake door hai nút (E1, V1); TN-1 (C1) sau E0, chỉ chạy khi E0 không ra FAIL; dựng quét giấy tờ, nấc 0 rồi nấc 1 khi pháp chế đồng ý (trường hợp B có cờ riêng); trợ lý giọng nói bản nội bộ, đo độ đúng tên và số, thiết kế tính cách và rà thương hiệu; lưới an toàn giữ chỗ (C1b); deep link nếu Growth đồng ý</td><td class="num">29,5 · 8 · 7</td><td>C1 đạt điều kiện thắng hoặc dừng theo quy tắc</td></tr>
+    <tr><td>Sau MVP</td><td>Khoảng 05 → 07/2027</td><td>Quét lên nấc 2 (TN-2) rồi nấc 3; TN-2 PASS thì bật quét trên mobile web (DL-SCN-05); trợ lý giọng nói nấc 1, nấc 2 (TN-3) rồi nấc 3; holdout qua mùa hè; bắt đầu đếm 90 ngày cho tỷ lệ dùng lại (H2), H2 đọc 90 ngày sau người cuối cùng vào TN-3 nên có kết quả sau giai đoạn này (file 32 mục 3); bài nghe đọc lại, rà thương hiệu và pháp chế cho giọng vùng, rồi thí nghiệm giọng vùng miền (TN-VM) sau TN-3 (M2-16)</td><td class="num">3,5 · 1,5 · 0</td><td>Theo ma trận quyết định từng thí nghiệm</td></tr>
+    <tr><td>Later</td><td>Theo kết quả</td><td>Hành khách đã lưu bản đầy đủ; dán chữ; VNeID (U1 lấy thông tin người đi cùng, U1b cho người đặt) khi chính sách cho phép; gửi link cho người đi cùng nếu RC-4 được xác nhận</td><td class="num">—</td><td>—</td></tr>
+  </table></div>
+  <p class="note">Tổng ba giai đoạn đầu: Dev 43,5 · QC 13 · khác 13 = 69,5 tuần-người. Quý MVP tương đương khoảng 2,3 Dev và 0,6 QC làm toàn thời gian trong 13 tuần, cộng thiết kế và pháp chế bán thời gian <span class="t a">ASSUMPTION · A-12, G-04</span>. Đội nhỏ hơn thì trợ lý giọng nói lùi trước, C1 và quét giữ nguyên. Công sức của nhánh giọng vùng miền (bốn bước chuẩn bị và TN-VM) chưa ước lượng, không nằm trong 69,5 tuần-người.</p>
+
+  <h3>8.2 Ra mắt theo nấc</h3>
+  <div class="scroll"><table>
+    <tr><th>Nấc</th><th>Người dùng</th><th>Điều kiện sang nấc sau</th><th>Điều kiện quay lại</th></tr>
+    <tr><td>0</td><td>Nội bộ, tài khoản test. Quét: 2 tuần, bộ ảnh thử giả. Giọng nói: 4 tuần, bộ thử V0</td><td>Hết lỗi chặn; event đúng; đo chi phí. Quét: đo tỷ lệ trường sai mà không gắn cờ theo loại ảnh, chốt ngưỡng của tỷ lệ này cùng ngưỡng tin cậy (OQ-SCN-04); tỷ lệ đọc thành công mỗi loại ảnh ≥ 60%. Giọng nói: V0 ra PASS, chốt các ngưỡng độ tin cậy, độ trễ ở phân vị 75 (p75) ≤ 1,5 giây, đủ danh sách go/no-go</td><td>Lỗi chặn</td></tr>
+    <tr><td>1</td><td>Quét: 5–10% người dùng app có C1, bật sau khi TN-1 ra PASS. Giọng nói: 5% người dùng app có C1, bộ tận tình</td><td>Sau 14 ngày không điều kiện chặn nào bật; CSKH không báo tăng</td><td>Điều kiện chặn bật; lỗi app tăng; CSKH báo tăng</td></tr>
+    <tr><td>2</td><td>Quét: 50% người dùng app có C1 (TN-2). Giọng nói: TN-3, chia 50 · 25 · 25</td><td>Ma trận TN-2 (quét) hoặc chỉ số chính của TN-3 (giọng nói) ra PASS</td><td>FAIL hoặc điều kiện chặn</td></tr>
+    <tr><td>3</td><td>100% người dùng app có C1, cho cả quét và giọng nói; holdout 5%</td><td>Hiệu ứng giữ được qua 4–8 tuần</td><td>Hiệu ứng mất dần</td></tr>
+  </table></div>
+  <p class="note">C1 ra mắt qua TN-1: chia 50/50, PASS thì bật 100% và giữ holdout 5%.</p>
+  <p class="note">Bật tắt bằng cờ riêng cho C1, quét (có cờ con riêng cho trường hợp B) và giọng nói; quét và giọng nói chỉ bật khi cờ C1 bật (GBR-PAX-32). Tắt cờ là quay về form trước đó trong vài phút, không cần phát hành bản app mới <span class="t a">ASSUMPTION</span>.</p>
+
+  <h3>8.3 Danh sách go / no-go trước nấc 1</h3>
+  <ul>
+    <li>PRD qua rà soát; event bắn đúng trên môi trường test; dashboard xem được từng nhóm.</li>
+    <li>Ngưỡng và ma trận quyết định đã chốt, lưu lại.</li>
+    <li>Đã thử tắt cờ quét, cờ con của trường hợp B và cờ giọng nói, và thử đổi bộ tính cách mặc định trên môi trường test.</li>
+    <li>Pháp chế xác nhận cho quét và giọng nói: căn cứ xử lý, nội dung đồng ý, không lưu ảnh và ghi âm, hồ sơ cần lập theo Luật Bảo vệ dữ liệu cá nhân 91/2025 và NĐ 356/2025, nghĩa vụ theo Luật Trí tuệ nhân tạo (OQ-SCN-02, OQ-VOI-01 → OQ-VOI-03, OQ-VOI-22).</li>
+    <li>Riêng trường hợp B của quét: cách lấy đồng ý của người có thông tin trong ảnh chọn từ máy, kể cả trẻ em trong ảnh giấy khai sinh (ai đồng ý thay trẻ). Riêng trợ lý giọng nói: phân loại mức rủi ro của trợ lý có tính cách; giọng văn đã qua đội thương hiệu.</li>
+    <li>Nhà cung cấp AI xử lý dữ liệu tại Việt Nam, có thoả thuận xử lý dữ liệu.</li>
+    <li>Quét: đã thử thẻ thật hai mẫu và chốt định dạng QR (OQ-SCN-01); quy tắc tách họ đã chạy trên tên đã xuất vé (CA-SCN-03).</li>
+    <li>Giọng nói: V0 ra PASS và ngưỡng độ đúng đã chốt (OQ-VOI-05); bộ câu của ba bộ tính cách (tận tình, vui tính, trung tính) có ngày duyệt của thương hiệu và pháp chế (BR-VOI-59); công cụ CSKH có nhãn "trợ lý AI".</li>
+    <li>Đội tích hợp hãng xác nhận dữ liệu gửi hãng không đổi định dạng.</li>
+    <li>CSKH có kịch bản trả lời về quét giấy tờ và trợ lý AI.</li>
+  </ul>
+  <p class="note">Danh sách đầy đủ, mỗi dòng có người xác nhận, ở mục 6 của launching document quét giấy tờ (file 22) và trợ lý giọng nói (file 32).</p>
+
+  <h3>8.4 Rủi ro</h3>
+  <div class="scroll"><table>
+    <tr><th>Rủi ro</th><th>Dấu hiệu sớm</th><th>Xử lý</th></tr>
+    <tr><td>Dời ma sát: qua bước 1 nhiều hơn nhưng lỗi giữ chỗ tăng</td><td>Lỗi giữ chỗ nhóm B cao hơn nhóm A</td><td>Điều kiện thắng (3); dừng theo quy tắc</td></tr>
+    <tr><td>Nhận dạng giọng nói sai tên, số nhiều hơn chịu được</td><td>V0 ở giai đoạn Now: tên đúng dưới 98% hoặc dãy 12 số đúng dưới 99% ở một miền</td><td>Tên đúng từ 95% đến dưới 98%: thêm tên, họ có cặp âm hay nhầm ở miền đó vào danh sách tên, họ tiếng Việt do đội nội dung duy trì. Số đúng từ 97% đến dưới 99%: đọc lại theo nhóm 3 chữ số chậm hơn. Sau đó đo lại một lần. Tên dưới 95%, số dưới 97%, hoặc đo lại vẫn chưa đạt: trường không đạt chuyển sang chạm (họ tên) hoặc gõ (số giấy tờ), rồi chấm V0 lại trên các trường còn nói. Nấc 0 chỉ sang nấc 1 khi V0 ra PASS.</td></tr>
+    <tr><td>Pháp chế chưa đồng ý trường hợp B của quét kịp quý MVP, hoặc xếp trợ lý có tính cách vào mức rủi ro cần hồ sơ phân loại và thông báo</td><td>Câu hỏi pháp lý còn mở ở cuối giai đoạn Now</td><td>Ra C1 trước; quét chỉ bật trường hợp A (mã QR, giải mã trên máy) khi pháp chế đã đồng ý A, B chờ ý kiến riêng; trợ lý: nấc 1 chạy bộ trung tính chỉ khi bộ này đã được pháp chế phân loại và có hồ sơ theo mức được xếp, TN-3 còn hai nhánh; chưa có thì giữ nấc 0 (OQ-VOI-02)</td></tr>
+    <tr><td>Ít người dùng hai cách điền</td><td>Fake door: nút quét dưới 5%, nút nói dưới 2,5% số người thấy nút</td><td>Quét: dừng dựng trường hợp B, giữ trường hợp A ở nấc 0, xem lại sau 4 tuần baseline. Giọng nói: dừng dựng trợ lý, giữ phương án D (nhãn ô đúng để micro bàn phím dùng được)</td></tr>
+    <tr><td>Chi phí mô hình theo phiên cao hơn doanh thu mỗi vé cho phép</td><td>Chi phí đo ở nấc 0</td><td>Ưu tiên trường hợp A khi người dùng cầm thẻ; đổi nhà cung cấp</td></tr>
+    <tr><td>Câu trêu của trợ lý làm người dùng khó chịu hoặc bị chia sẻ như ví dụ xấu</td><td>Tỷ lệ bật "Chế độ nghiêm túc", bỏ phiên sau câu trêu, phản ánh CSKH ở nấc 0, 1</td><td>Giảm số câu trêu, đổi bộ mặc định sang trung tính bằng tham số</td></tr>
+    <tr><td>Tác tử đọc ảnh gán nhầm người vào khối</td><td>% người được đổi khối trên màn soát cao ở nấc 0</td><td>Bắt chọn khối cho từng người thay vì tự gán</td></tr>
+    <tr><td>Kịch bản K1 đúng (CA-PAX-01 sai): phần lớn người rời trước khi chạm ô</td><td>E0, 4 tuần baseline đầu quý MVP</td><td>Không chạy TN-1; C1 và hai cách điền mất lý do; ưu tiên đo lại con số 50% (OQ-PAX-06) và xét lại deep link (C4)</td></tr>
+  </table></div>
+
+  <h3>8.5 Sản phẩm bàn giao</h3>
+  <p>Bộ nộp là các file trong thư mục <code>san-pham/</code> của repo, đọc theo số; file 02 đọc tuỳ chọn. File <code>.md</code> xem thẳng trên GitHub; file <code>.html</code> mở bằng trình duyệt sau khi tải về.</p>
+  <ul>
+    <li>File 00, <code>00-tom-tat-1-trang.html</code>: (bản chữ: <code>00-tom-tat-1-trang.md</code>) tóm tắt một trang.</li>
+    <li>File 01, <code>01-proposal-tu-discovery-den-delivery.html</code>: trang này, toàn bộ bài làm từ discovery tới delivery.</li>
+    <li>File 02, <code>phu-luc-bang-chung-discovery.md</code>: phụ lục bằng chứng discovery, cách chấm điểm nguyên nhân, bảng tra mã nguồn (mục 11).</li>
+    <li>File 10, <code>001-dien-thong-tin-hanh-khach-ai/mod-dien-thong-tin-hanh-khach-ai-overview.md</code>: tệp tổng quan (PRD của nền dùng chung): Pain Anchor, C1, quy tắc dữ liệu, chỉ số.</li>
+    <li>File 11, <code>001-dien-thong-tin-hanh-khach-ai/WF-PAX-form-nen.md</code>: luồng và đặc tả màn của form nền.</li>
+    <li>File 20, <code>001-dien-thong-tin-hanh-khach-ai/01-quet-giay-to-ai/PRD-SCN-quet-giay-to-ai.md</code>: PRD quét giấy tờ (PRD-SCN).</li>
+    <li>File 21, <code>001-dien-thong-tin-hanh-khach-ai/01-quet-giay-to-ai/WF-SCN-quet-giay-to-ai.md</code>: luồng và đặc tả màn của quét giấy tờ.</li>
+    <li>File 22, <code>001-dien-thong-tin-hanh-khach-ai/01-quet-giay-to-ai/LAUNCH-SCN-quet-giay-to-ai.md</code>: launching document của quét giấy tờ, gồm TN-1 của nền C1.</li>
+    <li>File 30, <code>001-dien-thong-tin-hanh-khach-ai/02-tro-ly-giong-noi-ai/PRD-VOI-tro-ly-giong-noi-ai.md</code>: PRD trợ lý giọng nói (PRD-VOI).</li>
+    <li>File 31, <code>001-dien-thong-tin-hanh-khach-ai/02-tro-ly-giong-noi-ai/WF-VOI-tro-ly-giong-noi-ai.md</code>: luồng và đặc tả màn của trợ lý giọng nói.</li>
+    <li>File 32, <code>001-dien-thong-tin-hanh-khach-ai/02-tro-ly-giong-noi-ai/LAUNCH-VOI-tro-ly-giong-noi-ai.md</code>: launching document của trợ lý giọng nói.</li>
+    <li>Mockup bấm được, mở bằng trình duyệt, không cần mạng: <code>001-dien-thong-tin-hanh-khach-ai/01-quet-giay-to-ai/mockup/quet-giay-to-ai.html</code> và <code>001-dien-thong-tin-hanh-khach-ai/02-tro-ly-giong-noi-ai/mockup/tro-ly-giong-noi-ai.html</code>; ảnh các màn nằm trong thư mục <code>mockup/png/</code> cạnh mỗi file.</li>
+  </ul>
+  <p>Theo ba sản phẩm đề yêu cầu: PRD là file 10, 20, 30; Mockup solution là file 11, 21, 31 và hai mockup bấm được; Launching document là mục 7–8 của trang này, file 22 (gồm TN-1 của nền C1 và TN-2 của quét) và file 32 (TN-3, TN-VM của giọng nói).</p>
+</section>
+
+<!-- 9 -->
+<section id="gia-dinh">
+  <h2><span class="n">09</span>Giả định và câu hỏi mở</h2>
+  <h3>Giả định riêng của tài liệu này</h3>
+  <div class="scroll"><table>
+    <tr><th>Mã</th><th>Giả định</th></tr>
+    <tr><td>G-01</td><td>Với trợ lý giọng nói, bước soát bắt buộc là lượt đọc lại từng người cộng lượt tóm tắt cả đoàn. Lượt đọc lại kèm "Tên in trên vé"; số giấy tờ được đọc và hiện theo nhóm 3 chữ số; chữ hiện cùng lúc trên tấm đọc lại. Người dùng xác nhận bằng lời hoặc chạm, riêng email chỉ xác nhận bằng chạm. Khi người dùng xác nhận tóm tắt và bước 1 không còn lỗi hay trường chưa xác nhận, app tự sang Tiện ích; không có hộp xác nhận cuối bước 1. PRD-VOI dựa vào giả định này ở DL-VOI-01 và viết thành các quy tắc BR-VOI-18, BR-VOI-19, BR-VOI-21, BR-VOI-26 → BR-VOI-28.</td></tr>
+    <tr><td>G-02</td><td>Nhận dạng và đọc giọng nói chạy trên máy hoặc máy chủ đặt tại Việt Nam, như quét giấy tờ. Nay là quy tắc GBR-PAX-27 của tệp tổng quan (với quét: M2-5).</td></tr>
+    <tr><td>G-03</td><td>Tham số minh hoạ mới: tỷ lệ dùng app hoặc mobile web 60 / 75 / 90%; tỷ lệ chọn nói 5 / 10 / 20%.</td></tr>
+    <tr><td>G-04</td><td>Nguồn lực Dev · QC tách từ ước lượng công sức trước đó; U2, U3, C3, U1b, U3b là ước lượng mới. Đơn vị tuần-người; năng lực đội Vexere chưa biết.</td></tr>
+    <tr><td>G-05</td><td>Hai cách điền AI làm trên app trước. Quét: mobile web dựng cùng đợt, bật sau TN-2, không có trên desktop (DL-SCN-05). Trợ lý giọng nói: mobile web và desktop nằm ngoài phạm vi PRD-VOI.</td></tr>
+    <tr><td>G-06</td><td>Lưới an toàn giữ chỗ (C1b) và deep link (C4) giữ trong quý MVP như lộ trình đã duyệt; trợ lý giọng nói ra người dùng sau quý MVP. Lộ trình ở mục 8.1 đã được người làm bài duyệt ngày 19/12/2026 (M2-12); M2-16 thêm vào giai đoạn Now hai việc chuẩn bị giọng vùng miền.</td></tr>
+    <tr><td>G-07</td><td>Fake door cho hai nút ở nấc nhỏ đầu quý MVP (nút quét ở 5% người dùng app, song song E0; nút nói ở 2–5% người dùng app, trên form hiện tại, song song E0), để kiểm CA-SCN-01, CA-VOI-01 trước khi dựng hết.</td></tr>
+    <tr><td>G-08</td><td>Thí nghiệm tách ba lớp (C1; thêm quét; thêm giọng nói) để đo phần thêm của từng lớp.</td></tr>
+    <tr><td>G-09</td><td>Giới hạn tính cách của trợ lý là đề xuất của tài liệu này (M2-9), nay đã viết thành quy tắc nhóm I của PRD-VOI. Trợ lý luôn nói mình là trợ lý AI của Vexere, không nhận là người thật, nhân viên Vexere hay tiếp viên của hãng bay (BR-VOI-40, BR-VOI-58; M2-13). Lượt đọc lại dùng chung cho mọi bộ và không có câu trêu; trợ lý chỉ trêu lỗi nhập (BR-VOI-41, BR-VOI-42). Số câu trêu có giới hạn (BR-VOI-44). Bộ tận tình và bộ vui tính có công tắc "Chế độ nghiêm túc" (BR-VOI-45). Câu trêu được viết sẵn, nói về giá trị chứ không nói về người (BR-VOI-60, BR-VOI-61). Các giới hạn này vẫn chờ đội thương hiệu và pháp chế duyệt (OQ-VOI-02, OQ-VOI-09); công cụ cấu hình chỉ lưu bộ câu có ngày duyệt (BR-VOI-59). Bộ tính cách mặc định "tận tình kiểu tiếp viên" do người làm bài chọn (M2-13); PO đổi được.</td></tr>
+    <tr><td>G-10</td><td>Ước lượng U2 và U3 đã tăng sau khi thêm trường hợp B và tính cách: U2 từ 17 lên 19 tuần-người, U3 từ 20 lên 22,5.</td></tr>
+  </table></div>
+  <h3>Câu hỏi cho đội Vexere trong tuần đầu</h3>
+  <ol>
+    <li>Con số 50% đếm theo người dùng hay phiên, có bỏ trùng, bot không; "đi tiếp" là tới Tiện ích hay xa hơn (OQ-PAX-06)?</li>
+    <li>Lượng người vào bước 1 mỗi ngày; phân bố số hành khách mỗi đơn; tỷ lệ app, mobile web, desktop (A-05, CA-PAX-04; số người mỗi ngày dùng để tính thời gian chạy thí nghiệm).</li>
+    <li>Log lỗi giữ chỗ theo mã lỗi: tên bị từ chối chiếm bao nhiêu, quy tắc là của hãng hay của Vexere, lỗi trả về có nói khách nào không (OQ-PAX-03).</li>
+    <li>Ngày code freeze trước Tết; năng lực đội app, web, backend, QC trong quý MVP (A-20, A-12).</li>
+    <li>Vexere đã dùng nhà cung cấp AI hoặc OCR nào, đặt ở đâu; quy trình pháp chế cho dữ liệu cá nhân nhạy cảm (OQ-SCN-03, OQ-VOI-04, OQ-PAX-04).</li>
+    <li>Hãng và Vexere có bắt buộc ô số giấy tờ với trẻ em, em bé trong thực tế không; giấy khai sinh của trẻ không in số định danh <span class="t f">FACT · OC-22</span> thì làm gì (OQ-PAX-02, chặn luồng chính) <span class="t a">ASSUMPTION · A-22</span>.</li>
+    <li>Mốc tuổi dùng chung: trẻ em dưới 12 (app) hay dưới 11 (ô tìm kiếm trên web); em bé tối thiểu 14 hay 7 ngày; sinh nhật rơi giữa hai chặng khứ hồi thì tính theo chặng nào (OQ-PAX-01, chặn luồng chính).</li>
+  </ol>
+  <h3>Câu hỏi mở cần PO chọn và câu hỏi pháp chế chặn nấc 1</h3>
+  <p>Các tình huống biên chưa có quyết định được ghi thành câu hỏi mở cho PO, không tự đặt hành vi vào quy tắc (M2-20, M2-21); prototype giữ cách đang chạy kèm ghi chú "minh hoạ, chưa quyết".</p>
+  <ul>
+    <li>File 10: OQ-PAX-07 → OQ-PAX-11, cách ghi nguồn và cách tính "bị sửa" khi giá trị bị thay, bị bỏ ở màn soát mở lại hoặc được nói lại.</li>
+    <li>File 20: OQ-SCN-10 quét giấy tờ khác vào khối đang chờ xác nhận; OQ-SCN-11 lúc xoá bản ghi khi một lượt quét còn nhiều khối chờ; OQ-SCN-12 cách đo thời gian mỗi khối.</li>
+    <li>File 30: OQ-VOI-15 → OQ-VOI-20, trạng thái phiên ở các lượt đọc lại khối liên hệ, lúc khối được hỏi lại chuyển về chưa xác nhận, màn và thao tác khi phiên tạm dừng, ô Họ lúc hỏi đánh vần, event của lượt đọc lại bị ngắt; OQ-VOI-21 chỉ số chính của TN-VM.</li>
+    <li>Pháp chế, chặn nấc 1 (danh sách go/no-go của file 22, 32): OQ-SCN-02 giải mã QR từ khung hình có tính là xử lý hình ảnh thẻ không, ô đồng ý của trường hợp A, B đã đủ chưa, ảnh chọn từ thư viện có thông tin người khác, kèm xác nhận của người đặt, có đủ căn cứ không, ô xác nhận người trong ảnh chỉ hiện ở lần dùng đầu trên mỗi thiết bị thì có cần hỏi lại ở mỗi lượt không, ai đồng ý thay trẻ em trong ảnh giấy khai sinh, màn đồng ý đã nêu bên kiểm soát dữ liệu, quyền và cách rút đồng ý chưa, Vexere đã có hồ sơ đánh giá tác động chưa; OQ-VOI-01 dấu hiệu máy đọc được cho âm thanh do AI tạo theo NĐ 142/2026; OQ-VOI-02 mức rủi ro của trợ lý có tính cách theo Luật 134/2025; OQ-VOI-03 âm thanh chỉ dùng để chép lời rồi xoá ngay có bị coi là dữ liệu sinh trắc học không; OQ-VOI-22 màn đồng ý giọng nói chưa nêu bên kiểm soát dữ liệu, quyền, cách rút đồng ý và việc trợ lý có thể nghe nhầm.</li>
+  </ul>
+</section>
+
+<!-- Phụ lục -->
+<section id="phu-luc">
+  <h2><span class="n">PL</span>Mã bằng chứng và nguồn</h2>
+  <div class="scroll"><table>
+    <tr><th>Mã</th><th>Nghĩa</th></tr>
+    <tr><td>ĐỀ</td><td>Đề bài take-home</td></tr>
+    <tr><td>R-xx · RA-xx</td><td>Quan sát trên web (17/12/2026) · ảnh chụp app iOS (17/12/2026)</td></tr>
+    <tr><td>QS-tác giả · Q-Hxx · Q-B3</td><td>Quan sát của tác giả trong lần đặt thử, ghi lại khi trả lời câu hỏi</td></tr>
+    <tr><td>XN-xx</td><td>Cách đọc ảnh app và tên ảnh, đã được người làm bài xác nhận (ví dụ XN-01: giờ chụp theo EXIF)</td></tr>
+    <tr><td>M-xx · H-xx · RC-x</td><td>Ma sát · giả thuyết · nguyên nhân gốc</td></tr>
+    <tr><td>REG-xx</td><td>Văn bản pháp luật, quy định hãng bay</td></tr>
+    <tr><td>VEX-xx</td><td>Nguồn công khai của Vexere (FAQ, bài hướng dẫn, đánh giá cửa hàng ứng dụng)</td></tr>
+    <tr><td>OC · VO · VN</td><td>Nghiên cứu về quét giấy tờ · giọng nói · VNeID. Mỗi mã ghi nguồn đã lưu (nếu có) và mức kiểm chứng; tra từng mã ở phụ lục mục 11. Một số mã là suy luận (ví dụ VO-08, VO-22, VO-30), chưa kiểm chứng (OC-03, OC-08, OC-16), hoặc chưa lưu nguyên văn (phần số năm 2026 của VO-01)</td></tr>
+    <tr><td>A-xx · I-xx · G-xx</td><td>Giả định · suy luận · giả định của tài liệu này (mục 9)</td></tr>
+    <tr><td>Q-Dx · Q-Ex · Q-Fx · M1-x</td><td>Quyết định phạm vi và cách làm đã chốt khi làm bài</td></tr>
+    <tr><td>M2-x · P8-x</td><td>Quyết định của người làm bài ở Mốc duyệt 2 và ở bước 8</td></tr>
+    <tr><td>P7 · P7 § x</td><td>Bước giải pháp và ưu tiên của bài và mục trong bước đó; tài liệu làm việc, không nằm trong bộ nộp ở mục 8.5</td></tr>
+    <tr><td>CA-PAX-xx · CA-SCN-xx · CA-VOI-xx</td><td>Giả định sống còn của nền, quét giấy tờ, trợ lý giọng nói (file 10, 20, 30); ⚑ là giả định nguy hiểm nhất</td></tr>
+    <tr><td>GBR-PAX-xx · BR-SCN-xx · BR-VOI-xx</td><td>Quy tắc nghiệp vụ của nền (dùng chung), quét giấy tờ, trợ lý giọng nói (file 10, 20, 30)</td></tr>
+    <tr><td>DL-PAX-xx · DL-SCN-xx · DL-VOI-xx</td><td>Quyết định ghi ở Decision Log của từng PRD, kèm lý do và phương án bị loại</td></tr>
+    <tr><td>OQ-PAX-xx · OQ-SCN-xx · OQ-VOI-xx</td><td>Câu hỏi mở của từng PRD</td></tr>
+    <tr><td>WF-PAX · WF-SCN · WF-VOI</td><td>Luồng và đặc tả màn hình (file 11, 21, 31); mã Exx đi sau là thành phần trên màn, khác E0, E1 ở mục 7</td></tr>
+    <tr><td>E0 · E1 · V0 · V1</td><td>Bước kiểm trước thí nghiệm A/B: baseline, test khả dụng và fake door, bộ thử giọng nói (mục 7; file 22, 32)</td></tr>
+    <tr><td>TN-1 · TN-2 · TN-3 · TN-VM</td><td>Thí nghiệm A/B: nền C1, quét, trợ lý giọng nói, giọng vùng miền (mục 7; file 22, 32); H1, H2 là hai giả thuyết của TN-3, đo bằng chỉ số chính và chỉ số phụ</td></tr>
+  </table></div>
+  <h3>Nguồn công khai chính</h3>
+  <ul class="note">
+    <li><a href="https://congbao.chinhphu.vn/van-ban/thong-tu-so-14-2026-tt-bca-468946.htm">Công báo: Thông tư 14/2026/TT-BCA</a> · <a href="https://caa.gov.vn/van-ban/14-2026-tt-bca-31725.htm">Cục Hàng không Việt Nam: Thông tư 14/2026/TT-BCA</a></li>
+    <li><a href="https://www.vietnamairlines.com/us/vi/additional-services/Secure-my-fare">Vietnam Airlines: Giữ giá tốt</a> · <a href="https://www.vietjetair.com/vi/pages/ve-vietjet-eco-la-gi-nhung-dieu-can-biet-khi-mua-ve-eco-1674667893920">Vietjet: vé Eco</a></li>
+    <li><a href="https://www.apple.com/ios/feature-availability/">Apple: iOS Feature Availability</a> · <a href="https://arxiv.org/pdf/1608.07323">Ruan và cộng sự 2017, nói và gõ trên điện thoại</a></li>
+    <li>Nghị định 356/2025/NĐ-CP (Công báo), Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, Luật Trí tuệ nhân tạo 134/2025/QH15 và NĐ 142/2026, NĐ 69/2024, NĐ 70/2024 và NĐ 58/2026: bản lưu kèm sổ bằng chứng.</li>
+  </ul>
+</section>
+
+<footer>
+  Tài liệu của ứng viên Thang Ho cho bài take-home Vexere Flight, không phải tài liệu của Vexere. Dữ liệu mẫu trên trang là giả. Bản 2, 21/12/2026.
+</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  var all = function(open){ document.querySelectorAll('details.sol').forEach(function(d){ d.open = open; }); };
+  document.getElementById('openAll').addEventListener('click', function(){ all(true); });
+  document.getElementById('closeAll').addEventListener('click', function(){ all(false); });
+  window.addEventListener('beforeprint', function(){ all(true); });
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+        }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    document.querySelectorAll('main section[id]').forEach(function(s){ io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

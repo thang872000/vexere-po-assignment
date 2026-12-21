@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype · Trợ lý giọng nói AI (VOI)</title>
+<!--
+  Prototype cho bài take-home Vexere Flight, tính năng con 02 "Trợ lý giọng nói AI".
+  Đặc tả: ../PRD-VOI-tro-ly-giong-noi-ai.md, ../WF-VOI-tro-ly-giong-noi-ai.md; màn nền: ../../WF-PAX-form-nen.md.
+  HTML + CSS + JS thuần, mở offline. Không fetch, không font ngoài, không form action, không dùng micro hay Web Speech API.
+  Hội thoại là kịch bản giả lập: chạm câu trong khung tím nét đứt để mô phỏng lời người dùng.
+  Chữ giao diện và câu của trợ lý chép tự động từ bảng i18n của PRD-VOI, tệp tổng quan và PRD-SCN (không gõ tay).
+  Mọi dữ liệu là dữ liệu giả của Bối cảnh chung trong PRD-VOI.
+  Mở một trạng thái: thêm #state=<tên> vào địa chỉ; thêm &persona=attendant|playful|neutral, &voice=female|male, &serious=1;
+  thêm &shot=1 để ẩn bảng điều khiển (dùng khi chụp PNG).
+-->
+<style>
+  :root{
+    --blue:#1559c5; --blue-dk:#0f3f8c; --ink:#1d2433; --ink2:#4a5468; --line:#d6dbe4; --bg:#eef1f6;
+    --red:#b3261e; --red-bg:#fdecea; --org:#8a4b00; --org-line:#e08a00; --org-bg:#fff4e0;
+    --green:#1e6b3a; --green-bg:#e6f4ea; --annot:#6a3fb5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;color:var(--ink);background:#c9ced8}
+  #banner{position:sticky;top:0;z-index:50;background:#20242c;color:#fff;font-size:14px;line-height:20px;padding:8px 12px;text-align:center}
+  #wrap{display:flex;gap:24px;align-items:flex-start;padding:16px;flex-wrap:wrap}
+  #device{width:410px;height:864px;border:10px solid #14171c;border-radius:36px;overflow:hidden;background:var(--bg);flex:none;position:relative}
+  #phone{width:100%;height:100%;position:relative;display:flex;flex-direction:column;overflow:hidden}
+  body.shot{background:var(--bg);width:390px;overflow:hidden}
+  body.shot #wrap{padding:0;gap:0}
+  body.shot #panel{display:none}
+  body.shot #device{border:0;border-radius:0;width:390px;height:844px}
+
+  /* thanh trên của app */
+  .appbar{background:var(--blue);color:#fff;flex:none}
+  .appbar .row{display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:17px;font-weight:600}
+  .stepper{display:flex;justify-content:space-between;padding:4px 16px 12px;font-size:14px;color:#dfe8fb}
+  .stepper span b{display:inline-block;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--blue);text-align:center;line-height:22px;margin-right:4px;font-size:13px}
+  .stepper span.off b{background:#7fa2df;color:#fff}
+  .trip{background:#fff;margin:0 12px 12px;border-radius:10px;padding:10px 12px;color:var(--ink);font-size:15px}
+  .trip .r1{display:flex;justify-content:space-between;font-weight:600}
+  .trip .r2{color:var(--ink2);margin-top:2px}
+  .body{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
+  .sec-title{font-size:18px;font-weight:700;margin:16px 16px 4px}
+  .age-hint{margin:0 16px 12px;color:var(--ink2);font-size:16px}
+  .vstart{margin:0 12px 6px}
+  .vstart .btn{width:100%}
+  .vhint{margin:0 16px 14px;color:var(--ink2);font-size:16px}
+
+  /* khối hành khách */
+  .block{background:#fff;margin:0 12px 12px;border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+  .block.has-err{border-color:var(--red)}
+  .blk-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .blk-title{font-weight:700;font-size:17px;line-height:22px}
+  .blk-sub{color:var(--ink2);font-size:15px;margin-top:2px}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:18px;padding:2px 8px;border-radius:12px;font-weight:600;white-space:nowrap}
+  .chip svg{width:14px;height:14px}
+  .chip.src{background:var(--green-bg);color:var(--green)}
+  .chip.unc{background:var(--org-bg);color:var(--org);border:1px solid var(--org-line)}
+  .methods{display:flex;gap:8px;margin:10px 0 4px}
+  .methods .btn{flex:1;padding:8px 10px}
+  .btn{font:inherit;font-size:16px;min-height:48px;border-radius:10px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent}
+  .btn svg{width:20px;height:20px;flex:none}
+  .btn-primary{background:var(--blue);color:#fff;font-weight:600;width:100%}
+  .btn-primary[disabled]{background:#a9b7cf;color:#f3f5f9;cursor:not-allowed}
+  .btn-outline{background:#fff;color:var(--blue);border-color:var(--blue);font-weight:600}
+  .btn-outline[disabled]{color:#8592a8;border-color:#c3cad6;cursor:not-allowed}
+  .btn-ghost{background:transparent;color:var(--blue);font-weight:600;min-height:48px;padding:8px 10px}
+  .btn-light{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn-block{width:100%}
+  .field{margin-top:12px}
+  .lbl{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--ink2);margin-bottom:4px;flex-wrap:wrap}
+  .lbl .req{color:var(--red)}
+  .inp{width:100%;font:inherit;font-size:17px;min-height:48px;border:1px solid #b9c1cf;border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink)}
+  .inp.e{border-color:var(--red);border-width:2px}
+  .inp.w{border-color:var(--org-line);border-width:2px}
+  .inp.ai{background:#f4f8ff}
+  .inp.focus{outline:3px solid #7fb0ff;outline-offset:1px;border-color:var(--blue)}
+  .ticket{margin-top:8px;font-size:16px;font-weight:700;color:var(--ink)}
+  .msg{display:flex;gap:6px;align-items:flex-start;font-size:16px;margin-top:6px;line-height:21px}
+  .msg svg{flex:none;width:18px;height:18px;margin-top:2px}
+  .msg.err{color:var(--red)}
+  .msg.warn{color:var(--org)}
+  .msg.hint{color:var(--ink2)}
+  .msg .lnk{color:var(--blue);font-weight:600;text-decoration:underline;margin-left:4px;cursor:pointer}
+  .gender{display:flex;gap:24px;margin-top:12px;align-items:center;flex-wrap:wrap}
+  .gender label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:17px}
+  .gender input{width:22px;height:22px}
+  .blk-err{background:var(--red-bg);color:var(--red);border-radius:8px;padding:8px 10px;margin-top:8px}
+  .collapsed{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+  .collapsed .sum{font-size:16px;font-weight:600;line-height:22px}
+  .contact{background:#fff;margin:0 12px 12px;border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+  .contact .note{font-size:15px;color:var(--ink2)}
+  .chk{display:flex;gap:10px;align-items:flex-start;min-height:48px;padding:8px 0;font-size:16px;cursor:pointer}
+  .chk input{width:22px;height:22px;flex:none;margin-top:1px}
+  .total{background:#fff;padding:12px 16px 16px;border-top:1px solid var(--line)}
+  .total .r{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .total .r b{font-size:18px}
+  .total .sub{font-size:14px;color:var(--ink2)}
+  .tybar{flex:none;background:#fff;border-top:2px solid var(--blue);padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px}
+  .tybar .st{display:flex;gap:8px;align-items:flex-start;font-size:16px;color:var(--org);font-weight:600}
+  .tybar .st svg{width:20px;height:20px;flex:none}
+
+  /* tấm trượt, hộp thoại */
+  .scrim{position:absolute;inset:0;background:rgba(10,15,25,.45);z-index:20;display:flex;align-items:flex-end}
+  .sheet{background:#fff;width:100%;border-radius:16px 16px 0 0;padding:8px 16px 16px;max-height:100%;overflow-y:auto}
+  .grab{width:40px;height:4px;border-radius:2px;background:#c4c9d3;margin:4px auto 12px}
+  .sheet h2{font-size:19px;margin:0 0 8px}
+  .errline{display:flex;gap:8px;color:var(--red);font-size:16px;line-height:22px;margin:4px 0 14px}
+  .errline svg{width:22px;height:22px;flex:none}
+  .stack{display:flex;flex-direction:column;gap:8px}
+
+  /* màn toàn trang */
+  .page{flex:1;display:flex;flex-direction:column;background:#fff;min-height:0;position:relative}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 8px 16px;border-bottom:1px solid var(--line);flex:none;min-height:56px}
+  .topbar h1{font-size:18px;margin:0}
+  .page .content{flex:1;overflow-y:auto;padding:16px}
+  .page .foot{flex:none;padding:12px 16px 16px;border-top:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:8px}
+  .cline{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px;font-size:16px;line-height:23px}
+  .cline svg{width:24px;height:24px;color:var(--blue);flex:none;margin-top:1px}
+  .hero{display:flex;justify-content:center;margin:4px 0 14px}
+  .hero svg{width:72px;height:72px}
+  .consent-title{font-size:20px;font-weight:700;text-align:center;margin:0 0 18px}
+
+  /* màn hội thoại */
+  .vtop{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:4px 12px 2px}
+  .vrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .aichip{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--blue-dk);background:#e8effc;border-radius:14px;padding:4px 10px;white-space:nowrap}
+  .aichip svg{width:16px;height:16px}
+  .vbtn{text-align:left;line-height:18px;font-size:16px}
+  .vbtn small{display:block;font-weight:400;color:var(--ink2);font-size:14px}
+  .tog{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:16px;cursor:pointer;border-top:1px solid #eef0f4}
+  .switch{position:relative;width:52px;height:30px;flex:none}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .switch .tr2{position:absolute;inset:0;border-radius:15px;background:#b9c1cf}
+  .switch .kn{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
+  .switch .kn svg{width:14px;height:14px;color:var(--green)}
+  .switch.on .tr2{background:var(--green)}
+  .switch.on .kn{left:25px}
+  .prog{flex:none;display:flex;gap:3px;padding:6px 4px;background:#f7f9fc;border-bottom:1px solid var(--line)}
+  .pc{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 1px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0;color:var(--ink)}
+  .pc:last-child{flex:.8}
+  .pc .n{display:flex;align-items:center;gap:3px;font-weight:700;font-size:15px}
+  .pc .n svg{width:15px;height:15px}
+  .pc .ty{font-size:13px;color:var(--ink2);white-space:nowrap}
+  .pc .s{font-size:13px;font-weight:600;white-space:nowrap;letter-spacing:-.2px}
+  .pc.done{background:var(--green-bg);border-color:#9cc9ab}.pc.done .s,.pc.done .n{color:var(--green)}
+  .pc.cur{border:2px solid var(--blue);background:#eef4ff}.pc.cur .s,.pc.cur .n{color:var(--blue-dk)}
+  .pc.todo .s{color:var(--ink2)}
+  .curblk{flex:none;background:#fff;margin:8px 10px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+  .curblk.has-err{border-color:var(--red)}
+  .curblk .hd{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+  .curblk .ttl{font-weight:700;font-size:16px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:4px}
+  .cv .k{font-size:14px;color:var(--ink2);line-height:18px}
+  .cv .v{font-size:16px;font-weight:600;min-height:22px;word-break:break-all}
+  .cv .v.empty{color:#9aa3b2;font-weight:400}
+  .cv.e .v{color:var(--red)}
+  .cv.full{grid-column:1 / span 2}
+  .pills{display:flex;gap:6px;margin-top:2px}
+  .pill{font-size:16px;border:1px solid var(--line);border-radius:14px;padding:0 10px;color:var(--ink2)}
+  .pill.on{border-color:var(--blue);background:#eef4ff;color:var(--blue-dk);font-weight:700}
+  .curblk .msg{font-size:16px;margin-top:4px;line-height:21px}
+  .crow{padding:4px 0;border-top:1px solid #eef0f4}
+  .crow .badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
+  .crow .k{font-size:14px;color:var(--ink2)}
+  .crow .v{font-size:16px;font-weight:600;word-break:break-all}
+  .crow .btn{min-height:48px;padding:6px 14px;font-size:16px;width:auto}
+  .tr{flex:1;overflow-y:auto;padding:8px 10px;min-height:0}
+  .bw{display:flex;flex-direction:column;margin-bottom:8px;align-items:flex-start}
+  .bw.u{align-items:flex-end}
+  .who{font-size:14px;color:var(--ink2);margin:0 6px 2px}
+  .bub{max-width:86%;padding:8px 12px;border-radius:14px;font-size:16px;line-height:22px}
+  .bw.a .bub{background:#fff;border:1px solid var(--line);border-top-left-radius:4px}
+  .bw.u .bub{background:#dce8fd;color:#10264d;border-top-right-radius:4px}
+  .bw.a.last .bub{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+  .vbot{flex:none;background:#fff;border-top:1px solid var(--line);padding:8px 12px 12px}
+  .vstat{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .av{width:44px;height:44px;flex:none}
+  .wave{display:flex;align-items:center;gap:3px;height:28px;width:56px;flex:none}
+  .wave i{display:block;width:4px;border-radius:2px;background:#c3cad6;height:6px}
+  .wave.on i{background:var(--green);animation:wv .9s ease-in-out infinite}
+  .wave.on i:nth-child(2){animation-delay:.1s}.wave.on i:nth-child(3){animation-delay:.2s}.wave.on i:nth-child(4){animation-delay:.3s}.wave.on i:nth-child(5){animation-delay:.4s}.wave.on i:nth-child(6){animation-delay:.3s}.wave.on i:nth-child(7){animation-delay:.2s}.wave.on i:nth-child(8){animation-delay:.1s}
+  @keyframes wv{0%,100%{height:6px}50%{height:26px}}
+  body.shot .wave.on i{animation:none}
+  body.shot .wave.on i:nth-child(odd){height:22px} body.shot .wave.on i:nth-child(even){height:12px}
+  .st{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600}
+  .st svg{width:20px;height:20px;flex:none}
+  .st.listening{color:var(--green)} .st.paused{color:var(--org)} .st.speaking,.st.thinking{color:var(--blue-dk)}
+  .vacts{display:flex;gap:8px}
+  .vacts .btn{flex:1;padding:8px 10px}
+  .errbox{border-radius:12px;padding:12px;background:var(--red-bg);color:var(--red);font-size:16px;line-height:22px;margin:4px 0 8px}
+  .errbox .hd{display:flex;gap:8px}
+  .errbox svg{width:22px;height:22px;flex:none}
+  .errbox .acts{display:flex;gap:8px;margin-top:10px}
+  .errbox .acts .btn{flex:1}
+  .rbwrap{position:absolute;left:0;right:0;bottom:0;background:rgba(10,15,25,.40);z-index:15;display:flex;align-items:flex-end}
+  .rb{background:#fff;width:100%;border-radius:16px 16px 0 0;padding:8px 16px 14px;max-height:100%;overflow-y:auto;box-shadow:0 -4px 16px rgba(0,0,0,.15)}
+  .rb .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .rb .ttl{font-size:18px;font-weight:700}
+  .rb .tname{font-size:20px;font-weight:800;margin:10px 0 6px;line-height:26px}
+  .rrow{display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-top:1px solid #eef0f4;cursor:pointer;align-items:flex-start}
+  .rrow .k{font-size:15px;color:var(--ink2);flex:none;width:150px;line-height:20px}
+  .rrow .v{font-size:17px;font-weight:600;text-align:right;flex:1}
+  .mono{font-family:Consolas,"Courier New",monospace;letter-spacing:.5px}
+  .vsheet .opt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:#fff;font:inherit;font-size:17px;cursor:pointer;color:var(--ink)}
+  .vsheet .opt svg{width:22px;height:22px;color:var(--blue)}
+  .lastline{background:#fff;border:2px solid var(--blue);border-radius:14px;border-top-left-radius:4px;padding:8px 12px;font-size:16px;line-height:22px;margin-bottom:12px}
+  .scard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff;cursor:pointer}
+  .scard .ttl{font-weight:700;font-size:16px}
+  .scard .sum{font-size:16px;margin-top:2px}
+  .scard .sub{font-size:16px;color:var(--ink2)}
+  .scard.err{border-color:var(--red)}
+
+  /* chú thích của prototype (không thuộc giao diện app) */
+  .annot{border:1px dashed var(--annot);color:var(--annot);background:#f7f3ff;border-radius:6px;font-size:13px;padding:4px 8px}
+  .sim{margin:6px 0 4px}
+  .sim .h{font-size:12px;margin-bottom:2px}
+  .sim button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;line-height:19px;color:#3f1f8a;background:#fff;border:1px dashed var(--annot);border-radius:8px;padding:6px 8px;margin-top:4px;cursor:pointer}
+  .sim button .x{font-size:11px;font-weight:700;color:#fff;background:var(--annot);border-radius:4px;padding:0 4px;margin-right:6px}
+  .osdlg{background:#f2f2f6;margin:auto 40px;border-radius:14px;width:100%;overflow:hidden;border:2px dashed var(--annot)}
+  .osdlg .h{padding:14px 16px;font-size:15px;color:var(--annot);text-align:center}
+  .osdlg button{display:block;width:100%;min-height:48px;border:0;border-top:1px solid #c8c8cc;background:transparent;font:inherit;font-size:17px;color:#0a60d8;cursor:pointer}
+
+  /* bảng điều khiển */
+  #panel{flex:1;min-width:320px;max-width:600px;background:#fff;border-radius:12px;padding:14px 16px;font-size:14px}
+  #panel h2{font-size:16px;margin:0 0 6px}
+  #panel h3{font-size:14px;margin:14px 0 6px;color:#444}
+  #panel button{font:inherit;font-size:13px;margin:0 6px 6px 0;padding:6px 8px;border:1px solid #b8bfcc;background:#f6f7fa;border-radius:6px;cursor:pointer;text-align:left}
+  #panel button.on{background:#1559c5;color:#fff;border-color:#1559c5}
+  #panel label{display:block;margin:4px 0}
+  #panel .small{color:#666;font-size:12px}
+  #panel .ev{font-family:Consolas,"Courier New",monospace;font-size:12px;background:#f6f7fa;border-radius:6px;padding:6px 8px;max-height:200px;overflow:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="banner">Prototype cho bài take-home, không phải trang của Vexere</div>
+<div id="wrap">
+  <div id="device"><div id="phone"></div></div>
+  <aside id="panel" aria-label="Bảng điều khiển của prototype"></aside>
+</div>
+<script>
+"use strict";
+/* ===== Chữ giao diện: cột VI của ### i18n trong PRD-VOI (voice.*), tệp tổng quan (pax.*), PRD-SCN (scan.action.start).
+   Chép tự động bằng script từ tệp .md, không gõ tay. ===== */
+const T = {
+"pax.title.block": "Hành khách {n} · {type} {ageRange}",
+"pax.type.adult": "Người lớn",
+"pax.type.child": "Trẻ em",
+"pax.type.infant": "Em bé",
+"pax.ageRange.adult": "từ 12 tuổi",
+"pax.ageRange.child": "2–11 tuổi",
+"pax.ageRange.infant": "dưới 2 tuổi",
+"pax.infant.with": "đi cùng Hành khách {n}",
+"pax.label.lastName": "Họ",
+"pax.label.firstName": "Tên đệm và tên",
+"pax.label.dob": "Ngày sinh (DD/MM/YYYY)",
+"pax.label.male": "Nam",
+"pax.label.female": "Nữ",
+"pax.label.gender": "Giới tính",
+"pax.label.docAdult": "Số định danh (CCCD) hoặc số hộ chiếu",
+"pax.label.docChild": "Số định danh của trẻ",
+"pax.hint.docChild": "Thường in trên giấy khai sinh cấp từ năm 2016, hoặc trên thẻ căn cước của trẻ.",
+"pax.hint.ageRule": "Tuổi tính vào ngày bay {date}.",
+"pax.label.ticketName": "Tên in trên vé: {lastName} / {firstName}",
+"pax.label.contactIsPax1": "Người liên hệ là Hành khách 1",
+"pax.summary.collapsed": "{lastName} {firstName} · {dob} · {docLast4}",
+"pax.error.required": "Vui lòng nhập {field}.",
+"pax.error.nameNoLetter": "{field} phải có ít nhất 1 chữ cái A–Z.",
+"pax.error.dobFormat": "Nhập ngày sinh có thật theo dạng DD/MM/YYYY.",
+"pax.error.dobFuture": "Ngày sinh không được sau hôm nay.",
+"pax.error.ageMismatch": "Ngày sinh này ứng với {age} tuổi vào ngày bay. Khối này dành cho {type} {ageRange}. Kiểm tra lại ngày sinh, hoặc tìm vé mới nếu cơ cấu khách đã đổi.",
+"pax.action.searchAgain": "Tìm vé mới",
+"pax.warn.nameOneChar": "Tên chỉ có 1 chữ cái. Hãng có thể từ chối tên này; kiểm tra lại theo giấy tờ.",
+"pax.warn.surnameRepeated": "Họ {lastName} đang lặp lại ở đầu ô Tên đệm và tên. Ô này chỉ ghi tên đệm và tên.",
+"pax.warn.nonLatin": "Tên chỉ gồm chữ cái A–Z. Kiểm tra lại các ký tự: {chars}.",
+"pax.error.docDigits": "Số định danh gồm 12 chữ số. Kiểm tra lại xem có gõ nhầm số nào không.",
+"pax.error.docChars": "Số hộ chiếu chỉ gồm chữ cái A–Z và chữ số, không có khoảng trắng.",
+"pax.error.genderRequired": "Chọn Nam hoặc Nữ.",
+"pax.error.unconfirmed": "Còn thông tin do AI điền chưa được xác nhận ở Hành khách {n}.",
+"pax.error.unconfirmedContact": "Còn thông tin do AI điền chưa được xác nhận ở phần người liên hệ.",
+"pax.badge.unconfirmed": "Chưa xác nhận",
+"pax.badge.source.scan": "Điền từ giấy tờ",
+"pax.badge.source.voice": "Điền bằng giọng nói",
+"pax.hint.fillManually": "Chưa đọc được, vui lòng nhập tay.",
+"pax.action.replace": "Thay thông tin đã nhập",
+"pax.action.confirm": "Xác nhận",
+"pax.action.continue": "Tiếp tục",
+"pax.kb.prev": "Trước",
+"pax.kb.next": "Sau",
+"pax.kb.done": "Xong",
+"scan.action.start": "Quét giấy tờ",
+"voice.action.start": "Nói để điền",
+"voice.hint.start": "Nói thông tin cả đoàn, trợ lý AI điền giúp bạn.",
+"voice.consent.title": "Điền bằng giọng nói với trợ lý AI",
+"voice.consent.ai": "Bạn sẽ nói chuyện với trợ lý AI của Vexere, không phải nhân viên.",
+"voice.consent.noRecording": "Vexere không lưu bản ghi âm. Âm thanh được xoá ngay sau khi chuyển thành chữ.",
+"voice.consent.location": "Giọng nói được xử lý trên máy chủ đặt tại Việt Nam.",
+"voice.consent.data": "Họ tên, ngày sinh, giới tính, số giấy tờ, số điện thoại và email bạn nói chỉ dùng để điền vé này.",
+"voice.consent.checkbox": "Tôi đồng ý cho trợ lý AI xử lý giọng nói của tôi để điền thông tin hành khách.",
+"voice.consent.start": "Bắt đầu nói",
+"voice.consent.cancel": "Để sau, tôi sẽ gõ",
+"voice.error.micDenied": "Vexere chưa được dùng micro. Bật micro trong Cài đặt để nói, hoặc gõ thông tin.",
+"voice.error.offline": "Mất kết nối. Thông tin đã nói vẫn được giữ.",
+"voice.action.openSettings": "Mở Cài đặt",
+"voice.action.switchToTyping": "Chuyển sang gõ",
+"voice.action.pause": "Tạm dừng",
+"voice.action.resume": "Nói tiếp",
+"voice.action.retry": "Thử lại",
+"voice.action.confirmAll": "Xác nhận cả đoàn",
+"voice.label.aiVoice": "Giọng nói do AI tạo",
+"voice.label.assistant": "Trợ lý AI",
+"voice.label.you": "Bạn",
+"voice.status.listening": "Đang nghe",
+"voice.status.thinking": "Đang xử lý",
+"voice.status.speaking": "Trợ lý đang nói",
+"voice.status.paused": "Đã tạm dừng. Chạm Nói tiếp khi bạn sẵn sàng.",
+"voice.progress.done": "Đã xác nhận",
+"voice.progress.current": "Đang hỏi",
+"voice.progress.todo": "Chưa điền",
+"voice.progress.contact": "Liên hệ",
+"voice.summary.title": "Kiểm tra cả đoàn",
+"voice.persona.seriousToggle": "Chế độ nghiêm túc",
+"voice.voice.label": "Giọng trợ lý",
+"voice.voice.female": "Giọng nữ",
+"voice.voice.male": "Giọng nam",
+"voice.field.lastName": "họ",
+"voice.field.firstName": "tên đệm và tên",
+"voice.field.dob": "ngày sinh",
+"voice.field.gender": "giới tính",
+"voice.field.doc": "số giấy tờ",
+"voice.spell.dot": "chấm",
+"voice.spell.at": "a còng",
+"voice.prompt.isAi": "Mình là trợ lý AI của Vexere, không phải người thật hay nhân viên hãng bay.",
+"voice.prompt.intro": "Mình là trợ lý AI của Vexere. Chuyến này có {composition}. Mình sẽ hỏi lần lượt từng người.",
+"voice.prompt.askPax": "Hành khách {n} là {type} {ageRange}. Bạn đọc giúp mình họ tên, ngày sinh, giới tính và số giấy tờ của người này.",
+"voice.prompt.confirmSurname": "Họ của người này là {surname}, đúng không?",
+"voice.prompt.askGender": "Hành khách {n} là nam hay nữ?",
+"voice.prompt.askField": "Bạn đọc lại {field} của Hành khách {n} giúp mình.",
+"voice.prompt.assignedTo": "Mình đã điền người này vào Hành khách {n}, {type}.",
+"voice.prompt.clarify": "Mình chưa rõ thông tin này của ai. Bạn nói lại từng người giúp mình.",
+"voice.prompt.paxDone": "Đã xác nhận Hành khách {n}.",
+"voice.prompt.switchField": "Mình nghe chưa rõ {field}. Bạn gõ ô này giúp mình, rồi chạm Nói tiếp.",
+"voice.prompt.contactIsPax1": "Người nhận vé và liên hệ có phải là Hành khách 1 không?",
+"voice.prompt.askContactName": "Bạn đọc giúp mình họ tên người liên hệ.",
+"voice.prompt.askPhone": "Bạn đọc số điện thoại liên hệ.",
+"voice.prompt.askEmail": "Bạn đọc email nhận vé.",
+"voice.prompt.emailTap": "Email cần bạn chạm Xác nhận trên màn hình.",
+"voice.prompt.blocked": "Hành khách {n} còn {field} chưa đúng. Bạn sửa giúp mình trước khi đi tiếp.",
+"voice.prompt.silence": "Bạn còn đó không? Bạn đọc giúp mình {field} của Hành khách {n}.",
+"voice.err.required": "Mình chưa nghe {field} của Hành khách {n}. Bạn đọc giúp mình.",
+"voice.err.dobFormat": "Ngày sinh này không có trên lịch. Bạn đọc lại ngày, tháng, năm sinh giúp mình.",
+"voice.err.dobFuture": "Ngày sinh này sau hôm nay. Bạn đọc lại ngày sinh giúp mình.",
+"voice.err.ageMismatch": "Ngày sinh này ứng với {age} tuổi vào ngày bay, mà Hành khách {n} là {type} {ageRange}. Bạn đọc lại ngày sinh giúp mình.",
+"voice.err.docDigits": "Số định danh cần đủ 12 chữ số, mình mới nghe được {count} số. Bạn đọc lại số giấy tờ giúp mình.",
+"voice.err.docChars": "Số hộ chiếu chỉ gồm chữ cái và chữ số. Bạn đọc lại từng ký tự giúp mình.",
+"voice.own.spell": "{field} của Hành khách {n} viết là {optionA} hay {optionB}? Bạn đánh vần giúp mình.",
+"voice.own.corrected": "Mình đã sửa theo lời bạn. Mình đọc lại để bạn kiểm tra nhé.",
+"voice.own.noisy": "Mình nghe chưa rõ, có thể do tiếng ồn. Bạn nói gần máy hơn, hoặc chuyển sang gõ.",
+"voice.persona.seriousOn": "Được, mình chuyển sang chế độ nghiêm túc.",
+"voice.readback.pax": "Hành khách {n}: tên in trên vé {ticketName}. {gender}, ngày sinh {dob}. Số giấy tờ {docGroups}. Đúng không?",
+"voice.readback.infantWith": "Em bé đi cùng Hành khách {n}.",
+"voice.readback.warn": "Lưu ý: {warnText}",
+"voice.readback.contactName": "Người liên hệ {contactName}. Đúng không?",
+"voice.readback.phone": "Số điện thoại {phoneGroups}. Đúng không?",
+"voice.readback.email": "Email {emailSpelled}. Xem lại trên màn hình rồi chạm Xác nhận.",
+"voice.readback.summary": "Cả đoàn có {composition}: {names}. Nếu đúng, xác nhận để sang bước Tiện ích.",
+"voice.config.error.notApproved": "Bộ câu chưa có ngày duyệt của thương hiệu và pháp chế, hoặc ngày duyệt sớm hơn lần sửa cuối. Nhập ngày duyệt rồi lưu lại."
+};
+/* ===== Câu ghi đè của bộ (a) attendant và (b) playful: ### Bộ tính cách mẫu của PRD-VOI, chép tự động ===== */
+const PO = {
+"attendant": {
+"voice.prompt.isAi": "Dạ, em là trợ lý AI của Vexere, không phải người thật, cũng không phải tiếp viên hay nhân viên của hãng bay nào ạ.",
+"voice.prompt.intro": "Dạ, em chào anh/chị. Em là trợ lý AI của Vexere. Chuyến này có {composition}, em sẽ hỏi lần lượt từng người ạ.",
+"voice.prompt.askPax": "Dạ, Hành khách {n} là {type} {ageRange}. Anh/chị đọc giúp em họ tên, ngày sinh, giới tính và số giấy tờ của người này ạ.",
+"voice.prompt.confirmSurname": "Dạ, họ của người này là {surname}, đúng không ạ?",
+"voice.prompt.askField": "Anh/chị đọc lại giúp em {field} của Hành khách {n} ạ.",
+"voice.prompt.assignedTo": "Dạ, em đã điền người này vào Hành khách {n}, {type} ạ.",
+"voice.prompt.clarify": "Dạ, em chưa rõ thông tin này của ai. Anh/chị nói lại từng người giúp em nhé.",
+"voice.prompt.paxDone": "Dạ, em đã ghi xong Hành khách {n} ạ.",
+"voice.prompt.switchField": "Dạ, em vẫn nghe chưa rõ {field}. Anh/chị gõ ô này giúp em, rồi chạm Nói tiếp ạ.",
+"voice.prompt.askContactName": "Anh/chị đọc giúp em họ tên người liên hệ ạ.",
+"voice.prompt.askPhone": "Anh/chị đọc giúp em số điện thoại liên hệ ạ.",
+"voice.prompt.askEmail": "Anh/chị đọc giúp em email nhận vé ạ.",
+"voice.prompt.emailTap": "Dạ, email thì anh/chị chạm Xác nhận trên màn hình giúp em ạ.",
+"voice.prompt.blocked": "Dạ, Hành khách {n} còn {field} chưa đúng. Anh/chị sửa giúp em trước khi đi tiếp ạ.",
+"voice.prompt.silence": "Anh/chị còn đó không ạ? Anh/chị đọc giúp em {field} của Hành khách {n} nhé.",
+"voice.err.required": "Dạ, em chưa nghe {field} của Hành khách {n}. Anh/chị đọc giúp em ạ.",
+"voice.err.dobFormat": "Dạ, ngày sinh này không có trên lịch ạ. Anh/chị đọc lại ngày, tháng, năm sinh giúp em nhé.",
+"voice.err.dobFuture": "Dạ, ngày sinh này sau hôm nay ạ. Anh/chị đọc lại ngày sinh giúp em nhé.",
+"voice.err.ageMismatch": "Dạ, ngày sinh này ứng với {age} tuổi vào ngày bay, mà Hành khách {n} là {type} {ageRange}. Anh/chị đọc lại ngày sinh giúp em ạ.",
+"voice.err.docDigits": "Dạ, số định danh cần đủ 12 chữ số, em mới nghe được {count} số. Anh/chị đọc lại số giấy tờ giúp em ạ.",
+"voice.err.docChars": "Dạ, số hộ chiếu chỉ gồm chữ cái và chữ số. Anh/chị đọc lại từng ký tự giúp em ạ.",
+"voice.tease.docDigitsShort": "Dạ, em mới nghe được {count} số thôi ạ, còn thiếu {missingText} số. Anh/chị đọc lại giúp em số căn cước, đủ 12 số nhé.",
+"voice.tease.docDigitsLong": "Dạ, em nghe được {count} số, hơi dư rồi ạ. Số căn cước chỉ có 12 số, anh/chị đọc lại giúp em nhé.",
+"voice.tease.dobFormat": "Dạ, ngày này hình như lịch không có ạ. Anh/chị đọc lại ngày sinh giúp em nhé.",
+"voice.own.spell": "Dạ, em nghe chưa rõ chữ này, em xin lỗi anh/chị. {field} của Hành khách {n} viết là {optionA} hay {optionB} ạ? Anh/chị đánh vần giúp em nhé.",
+"voice.own.corrected": "Dạ, em nghe nhầm, em xin lỗi anh/chị. Em đã sửa lại, em đọc lại để anh/chị kiểm tra ạ.",
+"voice.own.noisy": "Dạ, em nghe chưa rõ, có thể xung quanh hơi ồn. Anh/chị nói gần máy hơn, hoặc chuyển sang gõ giúp em ạ.",
+"voice.persona.seriousOn": "Dạ, em chuyển sang chế độ nghiêm túc ạ."
+},
+"playful": {
+"voice.prompt.isAi": "Mình là trợ lý AI của Vexere nha, không phải người thật hay nhân viên hãng bay.",
+"voice.prompt.intro": "Chào bạn, mình là trợ lý AI của Vexere. Chuyến này có {composition}. Bạn cứ đọc thoải mái, phần ghi để mình lo.",
+"voice.prompt.paxDone": "Xong Hành khách {n}, gọn gàng.",
+"voice.tease.docDigitsShort": "Thiếu số rồi nha. Số định danh phải đủ 12 số, bạn đọc lại giúp mình, lần này đủ 12 số nhé.",
+"voice.tease.docDigitsLong": "Dư số rồi nha. Số định danh chỉ có 12 số thôi, bạn đọc lại giúp mình nhé.",
+"voice.tease.dobFormat": "Ngày này lịch không có đâu nha. Bạn đọc lại ngày sinh giúp mình nhé.",
+"voice.own.spell": "Tai mình nghe chưa chắc chữ này. {field} của Hành khách {n} viết là {optionA} hay {optionB}? Bạn đánh vần giúp mình nhé.",
+"voice.own.corrected": "Mình nghe nhầm, lỗi của mình. Mình sửa lại rồi, đọc lại cho bạn nhé.",
+"voice.own.noisy": "Mình nghe chưa rõ, chắc xung quanh hơi ồn. Bạn nói gần máy hơn, hoặc chuyển sang gõ nhé.",
+"voice.persona.seriousOn": "Được, mình chuyển sang chế độ nghiêm túc nhé."
+}
+};
+/* Chữ hiện có của app (KHAO-SAT-APP RA-27, RA-37, RA-38): header, thanh bước, thẻ chuyến, khối liên hệ, tổng tiền.
+   Giữ nguyên như app hiện tại; tệp tổng quan không đặt khoá i18n cho phần giữ nguyên. */
+const APP = {
+  route:"Hà Nội ⇄ Hồ Chí Minh", step1:"Nhập thông tin", step2:"Tiện ích", step3:"Thanh toán",
+  tripFrom:"HAN - Nội Bài", tripTo:"SGN - Tân Sơn Nhất", tripDetail:"Chi tiết", tripLine:"ĐI · Thứ Năm, 07/01/2027 · Vietjet",
+  paxTitle:"Thông tin hành khách",
+  contactNote:"Hệ thống sẽ xác nhận đặt chỗ, hoàn tiền hoặc đổi lịch qua thông tin này",
+  contactName:"Họ và tên (VD: NGUYEN VAN A)", contactPhone:"Số điện thoại", contactEmail:"Email nhận vé điện tử",
+  total:"Tổng cộng cho 4 người", totalSub:"Đã bao gồm thuế, phí", price:"x.xxx.xxxđ"
+};
+/* Chú thích của prototype: không thuộc giao diện app, khung tím nét đứt. */
+const NOTE = {
+  simHead:"Mô phỏng lời người dùng (prototype không dùng micro thật): chạm một câu",
+  exc:"ngoại lệ",
+  osHead:"Giả lập hộp xin quyền micro của hệ điều hành",
+  osAllow:"Cho phép", osDeny:"Không cho phép",
+  settings:"Mô phỏng: mở Cài đặt của máy. Prototype dừng ở đây; chạm Chuyển sang gõ để tiếp tục.",
+  step2:"Mô phỏng: đã sang bước Tiện ích. Prototype dừng ở đây.",
+  searchAgain:"Mô phỏng: về ô tìm chuyến",
+  scan:"Nút quét giấy tờ thuộc prototype của tính năng 01, không chạy ở đây.",
+  keyboard:"Bàn phím số đang mở (không vẽ). Mô phỏng gõ:",
+  typeDoc:"Gõ 001099000000",
+  typeDob:"Gõ 02/05/2018",
+  leftStep:"Mô phỏng: app đã rời bước 1. Phiên nói kết thúc với endedReason = left_step, micro tắt (BR-VOI-55). Prototype dừng ở đây.",
+  pausedTimeout:"Mô phỏng: phiên ở Tạm dừng quá voicePausedTimeoutMin nên đã kết thúc (BR-VOI-56). Giá trị đã nói giữ nguồn và trạng thái xác nhận.",
+  reaskTiming:"Minh hoạ: prototype chuyển khối về chưa xác nhận ngay lúc chạm. Thời điểm chuyển (lúc chạm hay lúc người dùng trả lời xong) chưa quyết, xem OQ-VOI-16.",
+  teaseNote:"Prototype không đo độ tin cậy nhận dạng nên câu trêu chạy ở mọi lỗi nhập dựng sẵn. Bản thật chỉ trêu khi độ tin cậy của trường từ voiceFieldConfidence trở lên; dưới ngưỡng, trợ lý dùng câu voice.err.* (BR-VOI-42, AC-VOI-78).",
+  contactRbState:"Minh hoạ, chưa quyết: prototype xếp lượt đọc lại họ tên, số điện thoại liên hệ vào trạng thái Đọc lại, nên chạm dải tiến độ trong lúc trợ lý đang đọc không có tác dụng. Xem OQ-VOI-15.",
+  emailState:"Minh hoạ, chưa quyết: prototype coi lượt đọc lại email như một câu hỏi, nên chạm dải tiến độ trong lúc trợ lý đang đọc vẫn có tác dụng. Xem OQ-VOI-15.",
+  pausedTaps:"Minh hoạ, chưa quyết: khi phiên Tạm dừng, prototype vẫn cho các nút Xác nhận, chạm dòng, Xác nhận cả đoàn có tác dụng. Xem OQ-VOI-18.",
+  spellBlank:"Minh hoạ, chưa quyết: prototype để trống ô Họ trong lúc hỏi đánh vần. Xem OQ-VOI-19.",
+  reaskSame:"Minh hoạ, chưa quyết: ô có nguồn khác giọng nói mà người dùng nói lại đúng giá trị cũ thì prototype giữ nguồn cũ. Xem OQ-PAX-10.",
+  evNote:"Prototype không có máy chủ: voiceSessionId cố định, durationSec tính theo đồng hồ của trình duyệt, một số thuộc tính chỉ có ở bản thật. Lượt đọc lại kết thúc bằng chạm một dòng, tạm dừng, chuyển sang gõ hoặc rời bước 1 không bắn voice_readback; giá trị khi đó chưa quyết (OQ-VOI-20)."
+};
+const PERSONA = {
+  attendant:{label:"(a) Tận tình, mặc định",tease:1,voice:"female"},
+  playful:{label:"(b) Vui tính",tease:2,voice:"female"},
+  neutral:{label:"(c) Trung tính",tease:0,voice:"female"}
+};
+const CFG = {voiceMaxTeasesPerSession:2, voiceMaxFieldRetries:2};   /* Configurable Parameters của PRD-VOI */
+
+/* ===== Dữ liệu giả (Bối cảnh chung của AC trong PRD-VOI) ===== */
+const FLIGHT={d:7,m:1,y:2027}, TODAY={d:19,m:12,y:2026};
+const TYPES=["adult","adult","child","infant"];
+const FIELDS=["ln","fn","dob","gender","doc"];
+const HK=[
+  {ln:"NGUYEN",fn:"VAN MAU",dob:"12/03/1988",gender:"M",doc:"001099000000",say:"Nguyễn Văn Mẫu"},
+  {ln:"TRAN",fn:"THI MAU",dob:"05/08/1990",gender:"F",doc:"001190000000",say:"Trần Thị Mẫu"},
+  {ln:"NGUYEN",fn:"MINH MAU",dob:"02/05/2018",gender:"M",doc:"001218000000",say:"Nguyễn Minh Mẫu"},
+  {ln:"NGUYEN",fn:"AN MAU",dob:"10/10/2025",gender:"F",doc:"001225000000",say:"Nguyễn An Mẫu"}];
+const CONTACT={phone:"0900000000",phoneGroups:"0900 000 000",email:"mau.nguyen@example.com"};
+const NUM=["không","một","hai","ba","bốn","năm","sáu","bảy","tám","chín"];
+function digitsWords(s){return s.split("").map(c=>NUM[+c]).join(" ");}
+function numWords(n){if(n<10)return NUM[n];if(n===10)return"mười";if(n<20)return"mười "+(n===15?"lăm":NUM[n-10]);const a=Math.floor(n/10),u=n%10;return NUM[a]+" mươi"+(u===0?"":" "+(u===1?"mốt":u===5?"lăm":NUM[u]));}
+function dobWords(d){const p=d.split("/");return numWords(+p[0])+" tháng "+numWords(+p[1])+" năm "+digitsWords(p[2]);}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function speech(i,o){const r=Object.assign({},HK[i],o||{});const kid=TYPES[i]!=="adult";
+  return (r.prefix||"")+r.say+", "+(kid?(r.gender==="M"?"bé trai":"bé gái"):(r.gender==="M"?"nam":"nữ"))+", sinh ngày "+dobWords(r.dob)+", "+(kid?"số định danh ":"căn cước ")+digitsWords(r.doc);}
+const MISSING=["","một","hai","ba","bốn","năm","sáu","bảy","tám","chín","mười","mười một"];
+/* {field}: khoá voice.field.*; {emailSpelled}: voice.spell.dot, voice.spell.at (i18n của PRD-VOI, quy tắc tham số) */
+function sf(f){return t("voice.field."+{ln:"lastName",fn:"firstName",dob:"dob",gender:"gender",doc:"doc"}[f]);}
+function spellEmail(e){return e.split("").map(c=>c==="."?t("voice.spell.dot"):c==="@"?t("voice.spell.at"):c).join(", ");}
+/* GBR-PAX-03: em bé thứ n đi cùng người lớn thứ n */
+function withAdult(i){const k=TYPES.slice(0,i+1).filter(x=>x==="infant").length;let c=0;for(let j=0;j<TYPES.length;j++)if(TYPES[j]==="adult"&&++c===k)return j+1;return 1;}
+const VSID="v-0001";   /* voiceSessionId giả của prototype */
+const VS_EVENTS=new Set(["voice_turn","voice_persona_line","voice_serious_mode","voice_gender_changed","voice_readback","voice_field_to_typing","voice_session_paused","voice_reask","voice_session_ended"]);
+
+/* ===== Biểu tượng (SVG nhúng) ===== */
+const P='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="';
+const I = {
+  mic:P+'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>',
+  spk:P+'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+  pause:P+'M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>',
+  play:P+'M8 5v14l11-7z"/></svg>',
+  dots:P+'M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>',
+  kb:P+'M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"/></svg>',
+  off:P+'M2.3 3.7 3.7 2.3l18 18-1.4 1.4-3.6-3.6L12 22 .6 9.6a17 17 0 0 1 5-3.3L2.3 3.7zM23.4 9.6l-4.7 5.1L8.4 4.4A17 17 0 0 1 23.4 9.6z"/></svg>',
+  spark:P+'M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>',
+  bin:P+'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>',
+  pin:P+'M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+  card:P+'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM8 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm4 10H4v-1c0-1.3 2.7-2 4-2s4 .7 4 2v1zm8-3h-6v-2h6v2zm0-4h-6V8h6v2z"/></svg>',
+  cam:P+'M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>',
+  warn:P+'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>',
+  err:P+'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>',
+  ok:P+'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>',
+  info:P+'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>',
+  person:P+'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>',
+  circle:P+'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/></svg>',
+  back:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>'
+};
+/* Biểu tượng trợ lý: vòng tròn trừu tượng, không phải hình người (UI/UX Notes của PRD-VOI, DL-WF-VOI-03). */
+function avatar(mood,cls){const w='stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"';
+  let eyes='<circle cx="17" cy="21" r="2.6" fill="#fff"/><circle cx="31" cy="21" r="2.6" fill="#fff"/>',mouth='<path d="M18 31h12" '+w+'/>';
+  if(mood==="smile")mouth='<path d="M16 29q8 7 16 0" '+w+'/>';
+  if(mood==="wink"){eyes='<circle cx="17" cy="21" r="2.6" fill="#fff"/><path d="M28 21q3-3 6 0" '+w+'/>';mouth='<path d="M16 29q8 7 16 0" '+w+'/>';}
+  if(mood==="sorry"){eyes='<circle cx="17" cy="23" r="2.3" fill="#fff"/><circle cx="31" cy="23" r="2.3" fill="#fff"/><path d="M13 19l6-3M35 19l-6-3" '+w+'/>';mouth='<path d="M19 33q5-4 10 0" '+w+'/>';}
+  return'<svg class="'+(cls||"av")+'" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#1f6fe0"/><circle cx="24" cy="24" r="22" fill="none" stroke="#9cc0ff" stroke-width="2"/>'+eyes+mouth+'</svg>';}
+
+/* ===== Hàm tiện ích ===== */
+function fill(s,p){if(p)for(const x in p)s=s.split("{"+x+"}").join(p[x]);return s;}
+function t(k,p){const s=T[k];if(s===undefined){console.warn("thiếu khoá",k);return k;}return fill(s,p);}
+function eff(){return(S.serious&&S.persona!=="neutral")?"neutral":S.persona;}
+function say(k,p){const o=PO[eff()];const s=(o&&o[k]!==undefined)?o[k]:T[k];if(s===undefined){console.warn("thiếu khoá",k);return k;}return fill(s,p);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function norm(s){return(s||"").replace(/Đ/g,"D").replace(/đ/g,"d").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/\s+/g," ").trim();}
+function parseDob(s){const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s||"");if(!m)return null;const d=+m[1],mo=+m[2],y=+m[3];const dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;return{d,m:mo,y};}
+function cmp(a,b){return(a.y-b.y)||(a.m-b.m)||(a.d-b.d);}
+function ageAt(b){let a=FLIGHT.y-b.y;if(FLIGHT.m<b.m||(FLIGHT.m===b.m&&FLIGHT.d<b.d))a--;return a;}
+function daysAt(b){return Math.round((Date.UTC(FLIGHT.y,FLIGHT.m-1,FLIGHT.d)-Date.UTC(b.y,b.m-1,b.d))/86400000);}
+function typeOf(dob){const b=parseDob(dob);if(!b)return null;const a=ageAt(b);if(a>=12)return"adult";if(a>=2)return"child";if(daysAt(b)>=14)return"infant";return"tooYoung";}
+function tl(ty){return t("pax.type."+ty);}
+function ar(ty){return t("pax.ageRange."+ty);}
+function blockTitle(i){const ty=TYPES[i];return t("pax.title.block",{n:i+1,type:tl(ty),ageRange:ar(ty)});}
+function gtxt(g){return g==="M"?t("pax.label.male"):g==="F"?t("pax.label.female"):"";}
+function docLabel(ty){return ty==="adult"?t("pax.label.docAdult"):t("pax.label.docChild");}
+function fname(i,f){return{ln:t("pax.label.lastName"),fn:t("pax.label.firstName"),dob:t("pax.label.dob"),doc:docLabel(S.blocks[i].type)}[f];}
+function groups(s,n){const out=[];for(let k=0;k<s.length;k+=n)out.push(s.slice(k,k+n));return out.join(" ");}
+function groups4(p){return p?p.slice(0,4)+" "+p.slice(4,7)+" "+p.slice(7):"";}
+function composition(){const c={adult:0,child:0,infant:0};TYPES.forEach(x=>c[x]++);return["adult","child","infant"].filter(x=>c[x]).map(x=>c[x]+" "+tl(x).toLowerCase()).join(", ");}
+function ticketLine(b){return t("pax.label.ticketName",{lastName:norm(b.v.ln),firstName:norm(b.v.fn)});}
+const SHOT=()=>document.body.classList.contains("shot");
+
+/* ===== Trạng thái ===== */
+let S, FAST=false, timer=null, curState="form";
+function emptyBlock(i){return{type:TYPES[i],v:{ln:"",fn:"",dob:"",gender:"",doc:""},src:{},conf:{},errs:{},collapsed:false,blockErr:""};}
+function fresh(k){return{screen:"form",persona:k.persona,gender:k.gender,serious:k.serious,consent:k.consent,micGranted:k.consent,micDeniedCond:k.micDeniedCond,
+  consentChecked:false,osDialog:false,micSheet:false,settingsNote:false,pendingFrom:null,
+  blocks:[0,1,2,3].map(emptyBlock),contact:{isPax1:false,name:"",phone:"",email:"",src:{},conf:{}},
+  typing:null,focus:null,note:null,scrollTo:null,V:null,events:[]};}
+function freshV(from){return{t0:Date.now(),reask:null,cur:0,stage:"pax",phase:"speaking",tr:[],opts:[],pausedOpts:null,sheet:null,retries:{},teaseCount:0,teased:{},mood:"neutral",offline:false,lastQ:null,voiceSheet:false,startFrom:from};}
+function isEmpty(i){const v=S.blocks[i].v;return FIELDS.every(f=>!v[f]);}
+function blockDone(i){const b=S.blocks[i];return FIELDS.every(f=>b.v[f]&&b.conf[f]===true);}
+function ev(name,props){props=props||{};if(S.V&&VS_EVENTS.has(name)&&!props.voiceSessionId)props=Object.assign({voiceSessionId:VSID},props);
+  S.events.push(name+" "+JSON.stringify(props));if(S.events.length>40)S.events.shift();}
+function endProps(reason){return{personaId:eff(),reason,durationSec:Math.round((Date.now()-S.V.t0)/1000),turnCount:S.V.tr.filter(x=>x.w==="u").length,teaseCount:S.V.teaseCount};}
+
+/* ===== Kiểm tra (VR-PAX, GBR-PAX nhóm C: giống hệt khi gõ, GBR-PAX-22) ===== */
+function check(i,f,all){const b=S.blocks[i],v=b.v[f];
+  if(!v){if(!all)return null;return f==="gender"?{c:"err",code:"genderRequired",m:t("pax.error.genderRequired")}:{c:"err",code:"required",m:t("pax.error.required",{field:fname(i,f)})};}
+  if(f==="dob"){const p=parseDob(v);if(!p)return{c:"err",code:"dobFormat",m:t("pax.error.dobFormat")};if(cmp(p,TODAY)>0)return{c:"err",code:"dobFuture",m:t("pax.error.dobFuture")};
+    const ty=typeOf(v);if(ty!==b.type)return{c:"err",code:"ageMismatch",age:ageAt(p),m:t("pax.error.ageMismatch",{age:ageAt(p),type:tl(b.type),ageRange:ar(b.type)}),again:true};}
+  if(f==="doc"){const s=v.toUpperCase();if(/^\d+$/.test(s)){if(s.length!==12)return{c:"err",code:"docDigits",count:s.length,m:t("pax.error.docDigits")};}else if(!/^[A-Z0-9]+$/.test(s))return{c:"err",code:"docChars",m:t("pax.error.docChars")};}
+  if(f==="ln"||f==="fn"){const n=norm(v);if(!/[A-Z]/.test(n))return{c:"err",code:"nameNoLetter",m:t("pax.error.nameNoLetter",{field:fname(i,f)})};   /* VR-PAX-01, VR-PAX-02: có giá trị mà không có chữ cái */const bad=[...new Set(n.replace(/[A-Z ]/g,"").split(""))];
+    if(bad.length)return{c:"warn",m:t("pax.warn.nonLatin",{chars:bad.join(", ")})};
+    if(n.replace(/ /g,"").length===1)return{c:"warn",m:t("pax.warn.nameOneChar")};
+    if(f==="fn"){const ln=norm(b.v.ln);if(ln&&(n===ln||n.indexOf(ln+" ")===0))return{c:"warn",m:t("pax.warn.surnameRepeated",{lastName:ln})};}}
+  return null;}
+function validate(i,all){const b=S.blocks[i];b.errs={};FIELDS.forEach(f=>{const e=check(i,f,all);if(e)b.errs[f]=e;});}
+function firstErr(i){const b=S.blocks[i];for(const f of ["dob","doc","ln","fn"]){const e=b.errs[f];if(e&&e.c==="err")return Object.assign({f},e);}return null;}
+
+/* ===== Điều hướng chung ===== */
+function go(){render();}
+function later(fn,ms){if(FAST||SHOT()){fn();return;}clearTimeout(timer);timer=setTimeout(()=>{fn();render();},ms);}
+function noteMsg(k){S.note=NOTE[k];go();}
+function tapVoice(from){S.pendingFrom=from;S.note=null;
+  if(!S.consent){S.screen="consent";S.consentChecked=false;ev("voice_consent_shown",{"consentTextVersion.voice":1});go();return;}
+  askMic();go();}
+function askMic(){if(S.micDeniedCond){S.micSheet=true;ev("voice_mic_permission",{result:"denied"});return;}
+  if(!S.micGranted){S.osDialog=true;return;}startSession(S.pendingFrom);}
+function consentStart(){if(!S.consentChecked)return;S.consent=true;ev("voice_consent_accepted",{"consentTextVersion.voice":1});S.screen="form";askMic();go();}
+function consentCancel(){S.screen="form";go();}
+function osAnswer(ok){S.osDialog=false;ev("voice_mic_permission",{result:ok?"granted":"denied"});if(ok){S.micGranted=true;startSession(S.pendingFrom);}else{S.micDeniedCond=true;S.micSheet=true;}go();}
+function micSettings(){S.settingsNote=true;go();}
+function micToTyping(){S.micSheet=false;S.settingsNote=false;focusFirstEmpty();go();}
+function focusFirstEmpty(){for(let i=0;i<4;i++){const b=S.blocks[i];const f=FIELDS.find(x=>x!=="gender"&&!b.v[x]);if(f){b.collapsed=false;S.focus={i,f};S.scrollTo=i;return;}}}
+
+/* ===== Phiên nói (BR-VOI-05 → BR-VOI-38, BR-VOI-39 → BR-VOI-47) ===== */
+const PERSONA_KEYS={"voice.prompt.intro":"intro","voice.prompt.paxDone":"pax_done"};
+function aSay(k,p,mood){S.V.tr.push({w:"a",t:say(k,p)});if(mood)S.V.mood=mood;
+  const P0=eff();if(P0!=="neutral"&&PO[P0]&&PO[P0][k]!==undefined){const ty=k.indexOf("voice.tease.")===0?"tease":k.indexOf("voice.own.")===0?"own_error":PERSONA_KEYS[k];if(ty)ev("voice_persona_line",{personaId:P0,type:ty,lineId:k});}}
+function aRaw(s){S.V.tr.push({w:"a",t:s});}
+function expect(opts,q){S.V.opts=opts||[];if(q)S.V.lastQ=q;S.V.phase="speaking";S.V.readingBack=!!(q&&q.rb);   /* rb: lượt đọc lại họ tên, số điện thoại liên hệ, prototype xếp vào Đọc lại (phương án (a) của OQ-VOI-15, NOTE.contactRbState). Lượt đọc lại email không gắn rb (phương án (b), NOTE.emailState). Cả hai chưa quyết */
+  later(()=>{if(S.V&&S.V.phase==="speaking"){S.V.phase="listening";S.V.readingBack=false;}},1100);}
+function userSays(n){const o=S.V&&S.V.opts[n];if(!o)return;S.V.tr.push({w:"u",t:o.text});S.V.opts=[];S.V.phase="thinking";if(!FAST)render();later(()=>{o.fn();},700);}
+function startSession(from){S.screen="voice";S.V=freshV(from);S.typing=null;S.focus=null;
+  ev("voice_session_started",{voiceSessionId:VSID,paxCount:4,composition:"2-1-1",personaId:eff(),seriousMode:S.serious,voiceGender:S.gender,startedFrom:from==null?"top":"block"});
+  aSay("voice.prompt.intro",{composition:composition()},"smile");askNext(from);}
+function nextIdx(){for(let i=0;i<4;i++)if(!blockDone(i))return i;return -1;}
+function askNext(pref){const i=(pref!=null&&!blockDone(pref))?pref:nextIdx();if(i<0){askContact();return;}askPax(i);}
+function askPax(i){S.V.cur=i;S.V.stage="pax";S.V.sheet=null;const ty=S.blocks[i].type;const p={n:i+1,type:tl(ty),ageRange:ar(ty)};
+  aSay("voice.prompt.askPax",p);expect(paxOpts(i),{k:"voice.prompt.askPax",p,opts:()=>paxOpts(i)});}
+function paxOpts(i){const o=[{text:speech(i),fn:()=>hearPax(i,HK[i])}];
+  if(S.V.reask===i&&!isEmpty(i)){const d=HK[i].doc.slice(0,11)+"1";o.unshift({text:"Số giấy tờ "+digitsWords(d),fn:()=>hearPax(i,{doc:d})});}   /* BR-VOI-49, BR-VOI-50 */
+  if(i===0){o.push({x:1,text:speech(0,{doc:"00109900000"}),fn:()=>hearPax(0,Object.assign({},HK[0],{doc:"00109900000"}))});
+    if(isEmpty(2))o.push({x:1,text:speech(2,{prefix:"Bé "}),fn:()=>hearPax(0,HK[2])});}
+  if(i===1)o.push({x:1,text:speech(1,{say:"Lê Thị Mẫu"}),fn:()=>hearPax(1,Object.assign({},HK[1],{ln:"LE"}),{spell:true})});
+  if(i===2)o.push({x:1,text:speech(2,{dob:"02/05/2012"}),fn:()=>hearPax(2,Object.assign({},HK[2],{dob:"02/05/2012"}))});
+  return o;}
+function write(i,rec){const b=S.blocks[i];const re=S.V&&S.V.reask===i;
+  FIELDS.forEach(f=>{if(!rec[f])return;
+    if(!re&&b.v[f])return;   /* GBR-PAX-23: cách điền AI chỉ ghi ô trống */
+    if(rec[f]===b.v[f])return;   /* nói lại đúng giá trị cũ: giữ giá trị; khối vẫn chờ xác nhận lại (BR-VOI-50) */
+    b.v[f]=rec[f];b.src[f]="voice";b.conf[f]=false;});   /* người dùng nói lại ô đó trong lượt hỏi lại: GBR-PAX-35, GBR-PAX-36, BR-VOI-50 */
+  b.collapsed=false;validate(i,false);}
+function setField(i,f,val,src){const b=S.blocks[i];b.v[f]=val;b.src[f]=src||"voice";b.conf[f]=src==="typed";validate(i,false);}
+function hearPax(i,rec,fl){fl=fl||{};const ty=typeOf(rec.dob);
+  if(ty&&ty!==S.blocks[i].type){const j=[0,1,2,3].find(k=>k!==i&&S.blocks[k].type===ty&&isEmpty(k));
+    if(j!==undefined){write(j,rec);ev("voice_turn",{paxIndex:i+1,field:"all",outcome:"assigned_other",ruleId:"BR-VOI-13"});
+      aSay("voice.prompt.assignedTo",{n:j+1,type:tl(ty)},"smile");askPax(i);return;}}
+  if(fl.spell){write(i,Object.assign({},rec,{ln:""}));ev("voice_turn",{paxIndex:i+1,field:"lastName",outcome:"spell",ruleId:"BR-VOI-17"});
+    const p={field:cap(sf("ln")),n:i+1,optionA:"LÊ (chữ L)",optionB:"NÊ (chữ N)"};aSay("voice.own.spell",p,"sorry");
+    const opts=[{text:"Lờ, ê, Lê. Chữ L.",fn:()=>{setField(i,"ln","LE");afterWrite(i);}},{x:1,text:"Nờ, ê, Nê. Chữ N.",fn:()=>{setField(i,"ln","NE");afterWrite(i);}}];
+    expect(opts,{k:"voice.own.spell",p,opts:()=>opts});return;}
+  const ks=Object.keys(rec).filter(f=>FIELDS.includes(f));write(i,rec);ev("voice_turn",{paxIndex:i+1,field:ks.length===1?ks[0]:"all",outcome:"filled"});afterWrite(i);}
+function afterWrite(i){validate(i,false);const b=S.blocks[i];const e=firstErr(i);if(e){handleErr(i,e);return;}
+  if(!b.v.gender){const p={n:i+1};aSay("voice.prompt.askGender",p);const opts=[{text:"Nam",fn:()=>{setField(i,"gender","M");afterWrite(i);}},{text:"Nữ",fn:()=>{setField(i,"gender","F");afterWrite(i);}}];expect(opts,{k:"voice.prompt.askGender",p,opts:()=>opts});return;}
+  openReadback(i);}
+function canTease(key){const lvl=PERSONA[eff()].tease;return lvl>0&&!S.V.teased[key]&&S.V.teaseCount<Math.min(lvl,CFG.voiceMaxTeasesPerSession);}
+function handleErr(i,e){const key=i+"."+e.f;S.V.retries[key]=(S.V.retries[key]||0)+1;
+  const rid=(e.code==="required"||e.code==="nameNoLetter")?{ln:"VR-PAX-01",fn:"VR-PAX-02",doc:"VR-PAX-06"}[e.f]:{dobFormat:"VR-PAX-03",dobFuture:"VR-PAX-04",ageMismatch:"VR-PAX-05",docDigits:"VR-PAX-07",docChars:"VR-PAX-08"}[e.code];
+  ev("voice_turn",{paxIndex:i+1,field:e.f,outcome:"field_error",ruleId:rid||""});
+  if(S.V.retries[key]>=CFG.voiceMaxFieldRetries){toTypingField(i,e.f);return;}
+  const b=S.blocks[i];let teased=false;
+  if((e.code==="docDigits"||e.code==="dobFormat")&&canTease(key)){   /* BR-VOI-42, BR-VOI-44: chỉ VR-PAX-03, VR-PAX-07 (voiceTeaseRules) */
+    const tk=e.code==="docDigits"?(e.count<12?"voice.tease.docDigitsShort":"voice.tease.docDigitsLong"):"voice.tease.dobFormat";
+    if(PO[eff()]&&PO[eff()][tk]!==undefined){aSay(tk,{count:e.count,missingText:MISSING[Math.max(0,12-e.count)]},"wink");S.V.teaseCount++;S.V.teased[key]=true;teased=true;}}
+  if(!teased){if(e.code==="docDigits")aSay("voice.err.docDigits",{count:e.count},"neutral");
+    else if(e.code==="ageMismatch")aSay("voice.err.ageMismatch",{age:e.age,n:i+1,type:tl(b.type),ageRange:ar(b.type)},"neutral");
+    else if(e.code==="dobFuture")aSay("voice.err.dobFuture",null,"neutral");
+    else if(e.code==="docChars")aSay("voice.err.docChars",null,"neutral");
+    else if(e.code==="required"||e.code==="nameNoLetter")aSay("voice.err.required",{field:sf(e.f),n:i+1},"neutral");
+    else aSay("voice.err.dobFormat",null,"neutral");}
+  const opts=retryOpts(i,e.f);expect(opts,{k:S.V.tr[S.V.tr.length-1].t,raw:true,opts:()=>opts});}
+function retryOpts(i,f){   /* BR-VOI-15 → BR-VOI-17, BR-VOI-29, BR-VOI-52: giá trị nói lại thay giá trị cũ theo GBR-PAX-36 (setField: fieldSource = voice, confirmed = false) */
+  if(f==="doc")return[{text:cap(digitsWords(HK[i].doc)),fn:()=>{setField(i,"doc",HK[i].doc);afterWrite(i);}},
+    {x:1,text:cap(digitsWords(HK[i].doc+"0")),fn:()=>{setField(i,"doc",HK[i].doc+"0");afterWrite(i);}}];
+  if(f==="dob")return[{text:"Ngày sinh "+dobWords(HK[i].dob),fn:()=>{setField(i,"dob",HK[i].dob);afterWrite(i);}},
+    {x:1,text:"Ngày sinh "+dobWords("02/05/2013"),fn:()=>{setField(i,"dob","02/05/2013");afterWrite(i);}}];
+  if(f==="gender")return[{text:HK[i].gender==="M"?t("pax.label.male"):t("pax.label.female"),fn:()=>{setField(i,"gender",HK[i].gender);afterWrite(i);}}];
+  const w=HK[i].say.split(" ");
+  return[{text:f==="ln"?w[0]:w.slice(1).join(" "),fn:()=>{setField(i,f,HK[i][f]);afterWrite(i);}}];}
+/* Chạm một dòng ở SCR-VOI-04: trợ lý hỏi lại trường đó (BR-VOI-52) */
+function tapRow(i,f){if(!S.V||!S.V.sheet)return;S.V.sheet=null;ev("voice_reask",{paxIndex:i+1,field:f,source:"readback"});const p={field:sf(f),n:i+1};aSay("voice.prompt.askField",p);
+  const opts=retryOpts(i,f);expect(opts,{k:"voice.prompt.askField",p,opts:()=>opts});go();}
+function toTypingField(i,f){aSay("voice.prompt.switchField",{field:sf(f)},"sorry");ev("voice_field_to_typing",{paxIndex:i+1,field:f});ev("voice_session_paused",{reason:"field_to_typing"});
+  S.V.phase="paused";S.V.opts=[];S.typing={i,f};S.blocks[i].collapsed=false;S.focus={i,f};S.scrollTo=i;S.screen="form";}
+function typeFix(){const tp=S.typing;if(!tp)return;const val=tp.f==="doc"?HK[tp.i].doc:HK[tp.i].dob;
+  S.blocks[tp.i].v[tp.f]=val;S.blocks[tp.i].src[tp.f]="typed";S.blocks[tp.i].conf[tp.f]=true;validate(tp.i,false);go();}
+function resumeFromTyping(){const tp=S.typing;if(!tp)return;const i=tp.i;validate(i,false);const e=S.blocks[i].errs[tp.f];if(e&&e.c==="err"){go();return;}
+  S.typing=null;S.focus=null;S.screen="voice";S.V.retries[i+"."+tp.f]=0;afterWrite(i);go();}
+function openReadback(i){const b=S.blocks[i];S.V.sheet={i};S.V.stage="readback";S.V.cur=i;
+  const rb=say("voice.readback.pax",{n:i+1,ticketName:norm(b.v.ln)+", "+norm(b.v.fn),gender:gtxt(b.v.gender),dob:b.v.dob,docGroups:groups(b.v.doc,3)});
+  aRaw((b.type==="infant"?t("voice.readback.infantWith",{n:withAdult(i)})+" ":"")+rb);   /* BR-VOI-18 */
+  ["ln","fn"].forEach(f=>{const w=b.errs[f];if(w&&w.c==="warn")aSay("voice.readback.warn",{warnText:w.m});});
+  const opts=[{text:"Đúng rồi",fn:()=>confirmPax(i,"confirmed_voice")}];
+  if(b.v.ln==="NE")opts.push({x:1,text:"Sai rồi, họ là Lê, chữ L",fn:()=>correctLn(i)});
+  expect(opts,{again:()=>openReadback(i)});}
+function confirmPax(i,how){const b=S.blocks[i];FIELDS.forEach(f=>{if(b.v[f])b.conf[f]=true;});b.collapsed=true;b.blockErr="";b.reaskPending=false;S.V.sheet=null;if(S.V.reask===i)S.V.reask=null;syncContact();
+  ev("voice_readback",{target:"pax",paxIndex:i+1,result:how});aSay("voice.prompt.paxDone",{n:i+1},"smile");askNext(null);}
+function tapConfirmPax(){if(!S.V||!S.V.sheet)return;confirmPax(S.V.sheet.i,"confirmed_tap");go();}
+function correctLn(i){S.V.retries[i+".ln"]=(S.V.retries[i+".ln"]||0)+1;setField(i,"ln","LE");ev("voice_readback",{target:"pax",paxIndex:i+1,result:"corrected"});
+  aSay("voice.own.corrected",{n:i+1},"sorry");openReadback(i);}
+/* Khối liên hệ: BR-VOI-24 → BR-VOI-26, BR-VOI-53, BR-VOI-63 */
+/* GBR-PAX-34: tên liên hệ chép từ khối 1 có confirmed = true khi hai ô tên của khối 1 cùng đã xác nhận, false trong trường hợp còn lại */
+function syncContact(){const c=S.contact,b=S.blocks[0];if(!c.isPax1)return;c.name=(norm(b.v.ln)+" "+norm(b.v.fn)).trim();c.conf.name=b.conf.ln===true&&b.conf.fn===true;}
+function askContact(){S.V.stage="contact";S.V.cur="contact";S.V.sheet=null;const c=S.contact;
+  if(!c.conf.name){aSay("voice.prompt.contactIsPax1");const opts=[
+      {text:"Đúng, là tôi",fn:()=>{c.isPax1=true;c.src.name="voice";syncContact();askContact();}},
+      {x:1,text:"Không",fn:()=>{aSay("voice.prompt.askContactName");const o2=[{text:"Trần Thị Mẫu",fn:()=>{c.name="TRAN THI MAU";c.src.name="voice";c.conf.name=false;readbackContact("name");}}];
+        expect(o2,{k:"voice.prompt.askContactName",opts:()=>o2});}}];
+    expect(opts,{k:"voice.prompt.contactIsPax1",opts:()=>opts});return;}
+  if(!c.conf.phone){aSay("voice.prompt.askPhone");const opts=[{text:"Không chín không không, không không không, không không không",fn:()=>{
+      c.phone=CONTACT.phone;c.src.phone="voice";c.conf.phone=false;readbackContact("phone");}}];
+    expect(opts,{k:"voice.prompt.askPhone",opts:()=>opts});return;}
+  if(!c.email){aSay("voice.prompt.askEmail");const opts=[{text:"Mau chấm nguyen a còng example chấm com",fn:()=>{
+      c.email=CONTACT.email;c.src.email="voice";c.conf.email=false;aSay("voice.readback.email",{emailSpelled:spellEmail(CONTACT.email)});
+      const o2=[{text:"Đúng",fn:()=>{aSay("voice.prompt.emailTap");expect([],{k:"voice.prompt.emailTap",opts:()=>[]});}}];expect(o2,{k:"voice.readback.email",p:{emailSpelled:spellEmail(CONTACT.email)},opts:()=>o2});}}];
+    expect(opts,{k:"voice.prompt.askEmail",opts:()=>opts});return;}
+  if(!c.conf.email)return;
+  openSummary();}
+/* Đọc lại tên (BR-VOI-53), số điện thoại (BR-VOI-25) liên hệ; người dùng sửa bằng lời thì đọc lại ô đó (BR-VOI-63) */
+function readbackContact(k){const c=S.contact,nm=k==="name";const key=nm?"voice.readback.contactName":"voice.readback.phone";
+  const p=nm?{contactName:c.name}:{phoneGroups:groups4(c.phone)};aSay(key,p);
+  const o=[{text:"Đúng",fn:()=>{c.conf[k]=true;ev("voice_readback",{target:nm?"contact_name":"contact_phone",result:"confirmed_voice"});askContact();}}];
+  if(nm&&c.name==="TRAN THI MAU")o.push({x:1,text:"Sai rồi, là Trần Văn Mẫu",fn:()=>correctContact("name","TRAN VAN MAU")});
+  if(!nm&&c.phone===CONTACT.phone)o.push({x:1,text:"Sai rồi, số là không chín không không, không không không, không không một",fn:()=>correctContact("phone","0900000001")});
+  expect(o,{k:key,p,opts:()=>o,rb:true});}
+function correctContact(k,val){const c=S.contact;c[k]=val;c.src[k]="voice";c.conf[k]=false;   /* GBR-PAX-35, GBR-PAX-36 */
+  ev("voice_readback",{target:k==="name"?"contact_name":"contact_phone",result:"corrected"});aSay("voice.own.corrected",null,"sorry");readbackContact(k);}
+function tapConfirmEmail(){const c=S.contact;if(!c.email)return;c.conf.email=true;if(S.V&&S.screen==="voice")askContact();go();}
+/* Tóm tắt cả đoàn: BR-VOI-27 → BR-VOI-29 */
+function openSummary(){S.screen="summary";S.V.stage="summary";
+  aSay("voice.readback.summary",{composition:composition(),names:S.blocks.map(b=>norm(b.v.ln)+" "+norm(b.v.fn)).join(", ")});
+  const opts=[{text:"Xác nhận",fn:confirmAll}];expect(opts,{k:"voice.readback.summary",opts:()=>opts});}
+function confirmAll(){for(let i=0;i<4;i++){validate(i,true);const b=S.blocks[i];const f=FIELDS.find(x=>(b.errs[x]&&b.errs[x].c==="err")||b.conf[x]!==true);
+    if(f!==undefined){S.screen="voice";S.V.cur=i;S.V.stage="pax";b.collapsed=false;
+      const p={n:i+1,field:sf(f)};aSay("voice.prompt.blocked",p,"neutral");const opts=retryOpts(i,f);expect(opts,{k:"voice.prompt.blocked",p,opts:()=>opts});return;}}
+  const end=endProps("completed");ev("voice_session_ended",end);
+  ev("pax_step_completed",{durationSec:end.durationSec,paxCount:4,methodsUsed:["voice"],voiceSessionId:VSID});S.screen="step2";S.V=null;}
+function tapConfirmAll(){confirmAll();go();}
+/* Dừng, mất mạng, chuyển sang gõ: BR-VOI-30 → BR-VOI-35 */
+function pause(){if(!S.V||S.V.phase==="paused")return;S.V.pausedOpts=S.V.opts;S.V.opts=[];S.V.phase="paused";ev("voice_session_paused",{reason:"user"});if(!FAST)go();}
+function resume(){if(!S.V)return;S.V.offline=false;const q=S.V.lastQ;
+  if(q&&q.again)q.again();
+  else if(q){if(q.raw)aRaw(q.k);else aSay(q.k,q.p);expect(q.opts?q.opts():S.V.pausedOpts||[],q);}
+  else{S.V.phase="listening";S.V.opts=S.V.pausedOpts||[];}
+  go();}
+function triggerOffline(){if(!S.V)return;S.V.offline=true;S.V.pausedOpts=S.V.opts;S.V.opts=[];S.V.phase="paused";ev("voice_session_paused",{reason:"offline"});if(!FAST)go();}
+function switchToTyping(){if(S.V)ev("voice_session_ended",endProps("switched_to_typing"));
+  S.V=null;S.screen="form";S.typing=null;focusFirstEmpty();if(!FAST)go();}   /* BR-VOI-37: chữ chép bị xoá */
+function toggleSerious(on){S.serious=on;if(S.V)S.V.mood="neutral";ev("voice_serious_mode",{personaId:S.persona,value:on?"on":"off",source:"toggle"});go();}
+function saySerious(){if(!S.V||S.persona==="neutral"||S.serious)return;S.V.tr.push({w:"u",t:"Đừng trêu nữa"});aSay("voice.persona.seriousOn",null,"neutral");S.serious=true;
+  ev("voice_serious_mode",{personaId:S.persona,value:"on",source:"voice"});go();}
+function pickVoice(g){S.gender=g;if(S.V)S.V.voiceSheet=false;ev("voice_gender_changed",{personaId:S.persona,value:g});go();}
+/* Hỏi lại một khối theo lựa chọn của người dùng: BR-VOI-49; khối phải được xác nhận lại, kể cả khi giá trị không đổi (BR-VOI-50).
+   Minh hoạ: chuyển confirmed = false ngay lúc chạm; thời điểm chuyển chưa quyết (OQ-VOI-16), xem NOTE.reaskTiming */
+function reaskBlock(i,source){const b=S.blocks[i];S.V.reask=i;b.reaskPending=true;FIELDS.forEach(f=>{if(b.v[f])b.conf[f]=false;});syncContact();
+  ev("voice_reask",{paxIndex:i+1,source});askPax(i);}
+/* Chạm khối khi Đọc lại (tấm trượt mở), Đang xử lý, Tạm dừng: không có tác dụng (State Machine của PRD-VOI). Lượt đọc lại liên hệ (readingBack): phương án minh hoạ của OQ-VOI-15 */
+function tapProgress(i){if(!S.V||S.V.sheet||S.V.readingBack||S.V.phase==="paused"||S.V.phase==="thinking"||S.screen!=="voice")return;reaskBlock(i,"progress");go();}
+function tapSummaryCard(i){if(!S.V||S.V.phase==="thinking"||S.V.phase==="paused")return;S.screen="voice";reaskBlock(i,"summary");go();}
+/* Mô phỏng ở bảng điều khiển: BR-VOI-55, BR-VOI-56 */
+function leaveStep(){if(!S.V)return;ev("voice_session_ended",endProps("left_step"));S.V=null;S.typing=null;S.screen="left";go();}
+function pauseTimeout(){if(!S.V||S.V.phase!=="paused")return;ev("voice_session_ended",endProps("paused_timeout"));S.V=null;S.typing=null;S.screen="form";S.note=NOTE.pausedTimeout;go();}
+
+/* ===== Form (SCR-PAX-01 + SCR-VOI-01) ===== */
+function onInp(i,f,el){const b=S.blocks[i];let v=el.value;
+  if(f==="dob"){const d=v.replace(/\D/g,"").slice(0,8);v=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d;el.value=v;}
+  b.v[f]=v;b.src[f]="typed";b.conf[f]=true;
+  const tk=document.getElementById("tk-"+i);if(tk){tk.textContent=ticketLine(b);tk.hidden=!(b.v.ln||b.v.fn);}   /* GBR-PAX-11 */
+  if(i===0&&(f==="ln"||f==="fn")&&S.contact.isPax1){syncContact();const cb=document.getElementById("blk-c");if(cb)cb.outerHTML=contactFormHtml();}}   /* GBR-PAX-17, GBR-PAX-34: tên liên hệ đổi theo khối 1 */
+function onBlur(i,f){validate(i,false);const m=document.getElementById("msg-"+i+"-"+f);if(m)m.innerHTML=msgHtml(i,f);
+  if(S.typing&&S.typing.i===i&&S.typing.f===f)go();}
+function onGender(i,g){const b=S.blocks[i];b.v.gender=g;b.src.gender="typed";b.conf.gender=true;}
+function expand(i){S.blocks[i].collapsed=false;go();}
+function cont(){let first=null;S.blocks.forEach((b,i)=>{validate(i,true);b.blockErr=FIELDS.some(f=>b.conf[f]===false)?t("pax.error.unconfirmed",{n:i+1}):"";
+    const bad=b.blockErr||Object.values(b.errs).some(e=>e.c==="err");if(bad){b.collapsed=false;if(first===null)first=i;}});
+  const c=S.contact;c.err=["name","phone","email"].some(k=>c[k]&&c.conf[k]===false)?t("pax.error.unconfirmedContact"):"";   /* GBR-PAX-21: khối liên hệ còn ô chưa xác nhận */
+  if(first===null&&c.err)first="c";
+  if(first===null){S.screen="step2";go();return;}S.scrollTo=first;go();}
+/* Ô liên hệ gõ tay: fieldSource = typed, confirmed = true (GBR-PAX-20) */
+function onCInp(k,el){const c=S.contact;c[k]=el.value;c.src[k]="typed";c.conf[k]=true;}
+function msgHtml(i,f){const e=S.blocks[i].errs[f];if(!e)return"";
+  return'<div class="msg '+(e.c==="err"?"err":"warn")+'" role="alert">'+(e.c==="err"?I.err:I.warn)+'<span>'+esc(e.m)+(e.again?' <span class="lnk" onclick="noteMsg(\'searchAgain\')">'+esc(t("pax.action.searchAgain"))+'</span>':'')+'</span></div>';}
+function chips(i,f){const b=S.blocks[i];let h="";if(b.src[f]==="voice")h+='<span class="chip src">'+I.mic+esc(t("pax.badge.source.voice"))+'</span>';
+  if(b.conf[f]===false)h+='<span class="chip unc">'+I.warn+esc(t("pax.badge.unconfirmed"))+'</span>';return h;}
+function appbar(){return'<div class="appbar"><div class="row">'+I.back+'<span>'+esc(APP.route)+'</span></div>'+
+  '<div class="stepper"><span><b>1</b>'+esc(APP.step1)+'</span><span class="off"><b>2</b>'+esc(APP.step2)+'</span><span class="off"><b>3</b>'+esc(APP.step3)+'</span></div>'+
+  '<div class="trip"><div class="r1"><span>'+esc(APP.tripFrom)+' → '+esc(APP.tripTo)+'</span><span style="color:var(--blue)">'+esc(APP.tripDetail)+'</span></div><div class="r2">'+esc(APP.tripLine)+'</div></div></div>';}
+function blockHtml(i){const b=S.blocks[i],ty=b.type;const title=blockTitle(i);
+  const anyVoice=FIELDS.some(f=>b.src[f]==="voice");
+  if(b.collapsed){const s=t("pax.summary.collapsed",{lastName:norm(b.v.ln),firstName:norm(b.v.fn),dob:b.v.dob,docLast4:b.v.doc.slice(-4)});
+    return'<div class="block" id="blk-'+i+'"><div class="collapsed" onclick="expand('+i+')" role="button" aria-label="'+esc(title)+'"><div><div class="blk-title">'+esc(title)+'</div><div class="sum">'+esc(s)+'</div>'+
+      (anyVoice?'<div class="badges"><span class="chip src">'+I.mic+esc(t("pax.badge.source.voice"))+'</span></div>':'')+'</div><span aria-hidden="true">▾</span></div></div>';}
+  const hasErr=Object.values(b.errs).some(e=>e.c==="err")||b.blockErr;
+  let h='<div class="block'+(hasErr?" has-err":"")+'" id="blk-'+i+'"><div class="blk-head"><div><div class="blk-title">'+esc(title)+'</div>'+
+    (ty==="infant"?'<div class="blk-sub">'+esc(t("pax.infant.with",{n:withAdult(i)}))+'</div>':'')+'</div><span aria-hidden="true">▴</span></div>';
+  if(b.reaskPending&&FIELDS.some(f=>b.conf[f]===false))h+='<div class="annot" style="margin-bottom:8px">'+esc(NOTE.reaskTiming)+'</div>';   /* OQ-VOI-16 */
+  h+='<div class="methods"><button class="btn btn-outline" onclick="noteMsg(\'scan\')">'+I.cam+esc(t("scan.action.start"))+'</button><button class="btn btn-outline" onclick="tapVoice('+i+')">'+I.mic+esc(t("voice.action.start"))+'</button></div>';
+  const inp=(f,label,extra)=>{const e=b.errs[f];const foc=S.focus&&S.focus.i===i&&S.focus.f===f;
+    const cls="inp"+(b.src[f]==="voice"?" ai":"")+(e&&e.c==="err"?" e":"")+(e&&e.c==="warn"?" w":"")+(foc?" focus":"");
+    return'<div class="field"><div class="lbl"><span>'+esc(label)+'</span><span class="req">*</span>'+chips(i,f)+'</div>'+
+      '<input class="'+cls+'" id="in-'+i+'-'+f+'" value="'+esc(b.v[f])+'" '+(extra||"")+' oninput="onInp('+i+',\''+f+'\',this)" onblur="onBlur('+i+',\''+f+'\')">'+
+      (f==="fn"?'<div class="ticket" id="tk-'+i+'"'+(b.v.ln||b.v.fn?'':' hidden')+'>'+esc(ticketLine(b))+'</div>':'')+
+      (f==="doc"&&ty!=="adult"?'<div class="msg hint">'+I.info+'<span>'+esc(t("pax.hint.docChild"))+'</span></div>':'')+
+      '<div id="msg-'+i+'-'+f+'">'+msgHtml(i,f)+'</div></div>';};
+  const g='<div class="field"><div class="gender" role="radiogroup" aria-label="'+esc(t("pax.label.gender"))+'">'+
+    '<label><input type="radio" name="g'+i+'" '+(b.v.gender==="M"?"checked":"")+' onclick="onGender('+i+',\'M\')">'+esc(t("pax.label.male"))+'</label>'+
+    '<label><input type="radio" name="g'+i+'" '+(b.v.gender==="F"?"checked":"")+' onclick="onGender('+i+',\'F\')">'+esc(t("pax.label.female"))+'</label>'+chips(i,"gender")+'</div></div>';
+  h+=inp("ln",t("pax.label.lastName"))+inp("fn",t("pax.label.firstName"))+inp("dob",t("pax.label.dob"),'inputmode="numeric"')+g+inp("doc",docLabel(ty),'inputmode="numeric"');
+  if(b.blockErr)h+='<div class="blk-err" role="alert">'+esc(b.blockErr)+'</div>';
+  return h+'</div>';}
+function contactFormHtml(){const c=S.contact;
+  const cf=(k,ph,extra)=>{const chip=(c.src[k]==="voice"?'<span class="chip src">'+I.mic+esc(t("pax.badge.source.voice"))+'</span>':'')+(c[k]&&c.conf[k]===false?'<span class="chip unc">'+I.warn+esc(t("pax.badge.unconfirmed"))+'</span>':'');
+    return'<div class="field">'+(chip?'<div class="lbl">'+chip+'</div>':'')+'<input class="inp'+(c.src[k]==="voice"?" ai":"")+'" placeholder="'+esc(ph)+'*" value="'+esc(c[k])+'" oninput="onCInp(\''+k+'\',this)" '+(extra||"")+'></div>';};
+  /* Chọn ô: tên chép từ khối 1 theo GBR-PAX-17, GBR-PAX-34. Bỏ chọn: tên giữ giá trị và confirmed đang có (GBR-PAX-37) */
+  return'<div class="contact" id="blk-c"><div class="note">'+esc(APP.contactNote)+'</div><label class="chk"><input type="checkbox" '+(c.isPax1?"checked":"")+' onchange="S.contact.isPax1=this.checked;if(this.checked)syncContact();go()">'+esc(t("pax.label.contactIsPax1"))+'</label>'+
+    cf("name",APP.contactName,c.isPax1?"readonly":"")+cf("phone",APP.contactPhone,'inputmode="tel"')+cf("email",APP.contactEmail,'inputmode="email"')+(c.err?'<div class="blk-err" role="alert">'+esc(c.err)+'</div>':'')+'</div>';}
+function formHtml(){let h=appbar()+'<div class="body" id="scroller">';
+  h+='<div class="sec-title">'+esc(APP.paxTitle)+'</div><div class="age-hint">'+esc(t("pax.hint.ageRule",{date:"07/01/2027"}))+'</div>';
+  if(!S.typing)h+='<div class="vstart"><button class="btn btn-outline" onclick="tapVoice(null)">'+I.mic+esc(t("voice.action.start"))+'</button></div><div class="vhint">'+esc(t("voice.hint.start"))+'</div>';
+  if(S.note)h+='<div class="annot" style="margin:0 12px 10px">'+esc(S.note)+'</div>';
+  for(let i=0;i<4;i++)h+=blockHtml(i);
+  h+=contactFormHtml();
+  if(!S.typing)h+='<div class="total"><div class="r"><span>'+esc(APP.total)+'<div class="sub">'+esc(APP.totalSub)+'</div></span><b>'+esc(APP.price)+'</b></div><button class="btn btn-primary" onclick="cont()">'+esc(t("pax.action.continue"))+'</button></div>';
+  h+='</div>';
+  if(S.typing){const tp=S.typing;const e=S.blocks[tp.i].errs[tp.f];
+    h+='<div class="tybar"><div class="st">'+I.pause+'<span>'+esc(t("voice.status.paused"))+'</span></div>'+
+      '<div class="annot">'+esc(NOTE.keyboard)+' <button class="btn btn-light" style="min-height:34px;padding:2px 10px;font-size:14px;margin-left:4px" onclick="typeFix()">'+esc(tp.f==="doc"?NOTE.typeDoc:NOTE.typeDob)+'</button></div>'+
+      '<button class="btn btn-primary" '+(e&&e.c==="err"?"disabled":"")+' onclick="resumeFromTyping()">'+I.mic+esc(t("voice.action.resume"))+'</button></div>';}
+  if(S.osDialog)h+='<div class="scrim" style="align-items:center"><div class="osdlg" role="dialog"><div class="h">'+esc(NOTE.osHead)+'</div><button onclick="osAnswer(false)">'+esc(NOTE.osDeny)+'</button><button onclick="osAnswer(true)" style="font-weight:700">'+esc(NOTE.osAllow)+'</button></div></div>';
+  if(S.micSheet)h+='<div class="scrim"><div class="sheet" role="dialog" aria-label="'+esc(t("voice.error.micDenied"))+'"><div class="grab"></div><div class="errline" role="alert">'+I.mic+'<span>'+esc(t("voice.error.micDenied"))+'</span></div><div class="stack">'+
+    '<button class="btn btn-primary" onclick="micSettings()">'+esc(t("voice.action.openSettings"))+'</button><button class="btn btn-outline" onclick="micToTyping()">'+I.kb+esc(t("voice.action.switchToTyping"))+'</button></div>'+
+    (S.settingsNote?'<div class="annot" style="margin-top:10px">'+esc(NOTE.settings)+'</div>':'')+'</div></div>';
+  return h;}
+
+/* ===== SCR-VOI-02: đồng ý ===== */
+function consentHtml(){let h='<div class="page"><div class="content"><div class="hero">'+avatar("smile","")+'</div><div class="consent-title">'+esc(t("voice.consent.title"))+'</div>';
+  h+='<div class="cline">'+I.spark+'<span>'+esc(t("voice.consent.ai"))+'</span></div><div class="cline">'+I.bin+'<span>'+esc(t("voice.consent.noRecording"))+'</span></div>'+
+    '<div class="cline">'+I.pin+'<span>'+esc(t("voice.consent.location"))+'</span></div><div class="cline">'+I.card+'<span>'+esc(t("voice.consent.data"))+'</span></div>';
+  h+='<label class="chk"><input type="checkbox" '+(S.consentChecked?"checked":"")+' onchange="S.consentChecked=this.checked;go()"><span>'+esc(t("voice.consent.checkbox"))+'</span></label></div>';
+  h+='<div class="foot"><button class="btn btn-primary" '+(S.consentChecked?"":"disabled")+' onclick="consentStart()">'+I.mic+esc(t("voice.consent.start"))+'</button><button class="btn btn-ghost" onclick="consentCancel()">'+esc(t("voice.consent.cancel"))+'</button></div></div>';
+  return h;}
+
+/* ===== SCR-VOI-03, SCR-VOI-04: hội thoại, đọc lại ===== */
+function statusHtml(){const ph=S.V.phase;const ic={listening:I.mic,thinking:I.dots,speaking:I.spk,paused:I.pause}[ph];
+  return'<span class="st '+ph+'" role="status">'+ic+'<span>'+esc(t("voice.status."+ph))+'</span></span>';}
+function progHtml(){let h='<div class="prog" role="list">';
+  for(let i=0;i<4;i++){const done=blockDone(i),cur=S.V.cur===i;const st=cur?"cur":done?"done":"todo";
+    h+='<button class="pc '+st+'" role="listitem" onclick="tapProgress('+i+')" aria-label="'+esc(blockTitle(i))+'"><span class="n">'+(st==="done"?I.ok:st==="cur"?I.mic:I.circle)+(i+1)+'</span><span class="ty">'+esc(tl(TYPES[i]))+'</span><span class="s">'+esc(t("voice.progress."+(st==="cur"?"current":st)))+'</span></button>';}
+  const c=S.contact,cdone=!!(c.conf.name&&c.conf.phone&&c.conf.email),ccur=S.V.cur==="contact";const cs=ccur?"cur":cdone?"done":"todo";
+  h+='<button class="pc '+cs+'" role="listitem"><span class="n">'+(cs==="done"?I.ok:I.person)+'</span><span class="ty">'+esc(t("voice.progress.contact"))+'</span><span class="s">'+esc(t("voice.progress."+(cs==="cur"?"current":cs)))+'</span></button>';
+  return h+'</div>';}
+function curBlockHtml(){if(S.V.cur==="contact")return contactCurHtml();const i=S.V.cur,b=S.blocks[i],ty=b.type;
+  const anyV=FIELDS.some(f=>b.src[f]==="voice"),anyU=FIELDS.some(f=>b.conf[f]===false);
+  const hasErr=["dob","doc"].some(f=>b.errs[f]&&b.errs[f].c==="err");
+  const cell=(f,label,full)=>{const e=b.errs[f];return'<div class="cv'+(full?" full":"")+(e&&e.c==="err"?" e":"")+'"><div class="k">'+esc(label)+'</div><div class="v'+(b.v[f]?"":" empty")+(f==="doc"?" mono":"")+'">'+(b.v[f]?esc(f==="ln"||f==="fn"?norm(b.v[f]):b.v[f]):"—")+'</div></div>';};
+  let h='<div class="curblk'+(hasErr?" has-err":"")+'"><div class="hd"><span class="ttl">'+esc(blockTitle(i))+'</span><span class="badges" style="margin:0">'+
+    (anyV?'<span class="chip src">'+I.mic+esc(t("pax.badge.source.voice"))+'</span>':'')+(anyU?'<span class="chip unc">'+I.warn+esc(t("pax.badge.unconfirmed"))+'</span>':'')+'</span></div>';
+  h+='<div class="g2">'+cell("ln",t("pax.label.lastName"))+cell("fn",t("pax.label.firstName"))+cell("dob",t("pax.label.dob"))+
+    '<div class="cv"><div class="k">'+esc(gtxt("M"))+' / '+esc(gtxt("F"))+'</div><div class="pills"><span class="pill'+(b.v.gender==="M"?" on":"")+'">'+esc(t("pax.label.male"))+'</span><span class="pill'+(b.v.gender==="F"?" on":"")+'">'+esc(t("pax.label.female"))+'</span></div></div>'+
+    cell("doc",docLabel(ty),true)+'</div>';
+  ["dob","doc"].forEach(f=>{const e=b.errs[f];if(e&&e.c==="err")h+='<div class="msg err" role="alert">'+I.err+'<span>'+esc(e.m)+(e.again?' <span class="lnk" onclick="noteMsg(\'searchAgain\')">'+esc(t("pax.action.searchAgain"))+'</span>':'')+'</span></div>';});
+  if(S.V.reask===i)h+='<div class="annot" style="margin-top:6px">'+esc(NOTE.reaskTiming)+'</div>';   /* OQ-VOI-16 */
+  if(S.V.reask===i&&FIELDS.some(f=>b.v[f]&&b.src[f]!=="voice"))h+='<div class="annot" style="margin-top:6px">'+esc(NOTE.reaskSame)+'</div>';   /* OQ-PAX-10 */
+  if(S.V.lastQ&&S.V.lastQ.k==="voice.own.spell")h+='<div class="annot" style="margin-top:6px">'+esc(NOTE.spellBlank)+'</div>';   /* OQ-VOI-19 */
+  return h+'</div>';}
+function contactCurHtml(){const c=S.contact;
+  const unc=k=>c[k]&&c.conf[k]===false?'<span class="chip unc">'+I.warn+esc(t("pax.badge.unconfirmed"))+'</span>':'';   /* GBR-PAX-20 */
+  const row=(k,label,val,extra)=>'<div class="crow"><div><div class="k">'+esc(label)+'</div><div class="v">'+(val?esc(val):"—")+'</div></div><div class="badges">'+(c.src[k]==="voice"?'<span class="chip src">'+I.mic+esc(t("pax.badge.source.voice"))+'</span>':'')+(extra||unc(k))+'</div></div>';
+  const emailExtra=c.email&&!c.conf.email?'<span class="chip unc">'+I.warn+esc(t("pax.badge.unconfirmed"))+'</span><button class="btn btn-primary" onclick="tapConfirmEmail()">'+esc(t("pax.action.confirm"))+'</button>':'';
+  const q=S.V.lastQ;let nt="";
+  if(q&&q.rb)nt=NOTE.contactRbState;else if(q&&q.k==="voice.readback.email")nt=NOTE.emailState;   /* OQ-VOI-15 */
+  const ntP=S.V.phase==="paused"&&c.email&&!c.conf.email?'<div class="annot" style="margin-top:6px">'+esc(NOTE.pausedTaps)+'</div>':'';   /* OQ-VOI-18 */
+  return'<div class="curblk"><label class="chk" style="min-height:40px;padding:2px 0"><input type="checkbox" '+(c.isPax1?"checked":"")+' disabled>'+esc(t("pax.label.contactIsPax1"))+'</label>'+
+    row("name",APP.contactName,c.name)+row("phone",APP.contactPhone,groups4(c.phone))+row("email",APP.contactEmail,c.email,emailExtra)+(nt?'<div class="annot" style="margin-top:6px">'+esc(nt)+'</div>':'')+ntP+'</div>';}
+function simHtml(){const V=S.V;if(!V||V.phase!=="listening"||!V.opts.length)return"";
+  let h='<div class="annot sim"><div class="h">'+esc(NOTE.simHead)+'</div>';V.opts.forEach((o,k)=>{h+='<button onclick="userSays('+k+')">'+(o.x?'<span class="x">'+esc(NOTE.exc)+'</span>':'')+'«'+esc(o.text)+'»</button>';});return h+'</div>';}
+function trHtml(){const V=S.V;let h='<div class="tr" id="tr">';let prev=null;const lastA=V.tr.map(x=>x.w).lastIndexOf("a");
+  V.tr.forEach((m,k)=>{h+='<div class="bw '+m.w+(k===lastA?" last":"")+'">'+(m.w!==prev?'<div class="who">'+esc(t(m.w==="a"?"voice.label.assistant":"voice.label.you"))+'</div>':'')+'<div class="bub">'+esc(m.t)+'</div></div>';prev=m.w;});
+  if(V.offline)h+='<div class="errbox" role="alert"><div class="hd">'+I.off+'<span>'+esc(t("voice.error.offline"))+'</span></div><div class="acts"><button class="btn btn-outline" onclick="resume()">'+esc(t("voice.action.retry"))+'</button><button class="btn btn-light" onclick="switchToTyping()">'+esc(t("voice.action.switchToTyping"))+'</button></div></div>';
+  if(!V.sheet)h+=simHtml();
+  return h+'</div>';}
+function readbackHtml(){const i=S.V.sheet.i,b=S.blocks[i],ty=b.type;
+  const row=(label,val,mono,f)=>'<div class="rrow" role="button" tabindex="0" onclick="tapRow('+i+',\''+f+'\')"><span class="k">'+esc(label)+'</span><span class="v'+(mono?" mono":"")+'">'+esc(val)+'</span></div>';
+  let h='<div class="rbwrap"><div class="rb" role="dialog" aria-label="'+esc(blockTitle(i))+'"><div class="grab"></div>';
+  h+='<div class="hd"><span class="ttl">'+esc(blockTitle(i))+'</span><span class="aichip">'+I.spark+esc(t("voice.label.aiVoice"))+'</span></div>';
+  h+='<div class="tname">'+esc(ticketLine(b))+'</div>';
+  h+=row(t("pax.label.lastName"),norm(b.v.ln),false,"ln")+row(t("pax.label.firstName"),norm(b.v.fn),false,"fn")+row(t("pax.label.dob"),b.v.dob,false,"dob")+row(gtxt("M")+" / "+gtxt("F"),gtxt(b.v.gender),false,"gender")+row(docLabel(ty),groups(b.v.doc,3),true,"doc");
+  if(ty==="infant")h+='<div class="msg hint">'+I.person+'<span>'+esc(t("pax.infant.with",{n:withAdult(i)}))+'</span></div>';
+  ["ln","fn"].forEach(f=>{const w=b.errs[f];if(w&&w.c==="warn")h+='<div class="msg warn">'+I.warn+'<span>'+esc(w.m)+'</span></div>';});
+  h+='<div class="stack" style="margin-top:10px"><button class="btn btn-primary" onclick="tapConfirmPax()">'+I.ok+esc(t("pax.action.confirm"))+'</button><button class="btn btn-ghost" onclick="switchToTyping()">'+esc(t("voice.action.switchToTyping"))+'</button></div>';
+  if(S.V.reask===i)h+='<div class="annot" style="margin-top:8px">'+esc(NOTE.reaskTiming)+'</div>';   /* OQ-VOI-16 */
+  if(S.V.reask===i&&FIELDS.some(f=>b.v[f]&&b.src[f]!=="voice"))h+='<div class="annot" style="margin-top:8px">'+esc(NOTE.reaskSame)+'</div>';   /* OQ-PAX-10 */
+  if(S.V.phase==="paused")h+='<div class="annot" style="margin-top:8px">'+esc(NOTE.pausedTaps)+'</div>';   /* OQ-VOI-18 */
+  h+=simHtml();
+  return h+'</div></div>';}
+function voiceSheetHtml(){const opt=g=>'<button class="opt" onclick="pickVoice(\''+g+'\')" role="radio" aria-checked="'+(S.gender===g)+'"><span>'+esc(t("voice.voice."+g))+'</span>'+(S.gender===g?I.ok:'')+'</button>';
+  return'<div class="scrim" onclick="if(event.target===this){S.V.voiceSheet=false;go();}"><div class="sheet vsheet" role="dialog" aria-label="'+esc(t("voice.voice.label"))+'"><div class="grab"></div><h2>'+esc(t("voice.voice.label"))+'</h2>'+opt("female")+opt("male")+'</div></div>';}
+function voiceHtml(){const V=S.V;const showToggle=S.persona!=="neutral";
+  let h='<div class="page" style="background:var(--bg)"><div class="vtop"><div class="vrow"><span class="aichip">'+I.spark+esc(t("voice.label.aiVoice"))+'</span>'+
+    '<button class="btn btn-ghost vbtn" onclick="S.V.voiceSheet=true;go()">'+I.spk+'<span>'+esc(t("voice.voice.label"))+'<small>'+esc(t("voice.voice."+S.gender))+'</small></span></button></div>';
+  if(showToggle)h+='<label class="tog"><span>'+esc(t("voice.persona.seriousToggle"))+'</span><span class="switch'+(S.serious?" on":"")+'"><input type="checkbox" role="switch" '+(S.serious?"checked":"")+' onchange="toggleSerious(this.checked)" aria-label="'+esc(t("voice.persona.seriousToggle"))+'"><span class="tr2"></span><span class="kn">'+(S.serious?I.ok:"")+'</span></span></label>';
+  h+='</div>'+progHtml()+curBlockHtml()+trHtml();
+  const mood=eff()==="neutral"?"neutral":V.mood;
+  h+='<div class="vbot"><div class="vstat">'+avatar(mood)+'<div class="wave'+(V.phase==="listening"?" on":"")+'" aria-hidden="true">'+"<i></i>".repeat(8)+'</div>'+statusHtml()+'</div><div class="vacts">'+
+    (V.phase==="paused"?'<button class="btn btn-outline" onclick="resume()">'+I.play+esc(t("voice.action.resume"))+'</button>':'<button class="btn btn-outline" onclick="pause()">'+I.pause+esc(t("voice.action.pause"))+'</button>')+
+    '<button class="btn btn-light" onclick="switchToTyping()">'+I.kb+esc(t("voice.action.switchToTyping"))+'</button></div></div>';
+  if(V.sheet)h+=readbackHtml();
+  if(V.voiceSheet)h+=voiceSheetHtml();
+  return h+'</div>';}
+
+/* ===== SCR-VOI-05: tóm tắt ===== */
+function summaryHtml(){const V=S.V;const lastA=V.tr.filter(x=>x.w==="a").pop();
+  let h='<div class="page"><div class="topbar"><h1>'+esc(t("voice.summary.title"))+'</h1><span class="aichip">'+I.spark+esc(t("voice.label.aiVoice"))+'</span></div><div class="content">';
+  if(lastA)h+='<div class="who">'+esc(t("voice.label.assistant"))+'</div><div class="lastline">'+esc(lastA.t)+'</div>';
+  S.blocks.forEach((b,i)=>{const ty=b.type;const bad=Object.values(b.errs).some(e=>e.c==="err");
+    h+='<div class="scard'+(bad?" err":"")+'" role="button" onclick="tapSummaryCard('+i+')"><div class="ttl">'+esc(blockTitle(i))+'</div><div class="sum">'+esc(t("pax.summary.collapsed",{lastName:norm(b.v.ln),firstName:norm(b.v.fn),dob:b.v.dob,docLast4:b.v.doc.slice(-4)}))+'</div>'+
+      (ty==="infant"?'<div class="sub">'+esc(t("pax.infant.with",{n:withAdult(i)}))+'</div>':'')+'</div>';});
+  const c=S.contact;h+='<div class="scard"><div class="ttl">'+esc(t("voice.progress.contact"))+'</div><div class="sum">'+esc(c.name)+'</div><div class="sub">'+esc(groups4(c.phone))+' · '+esc(c.email)+'</div></div>';
+  if(V.phase==="paused")h+='<div class="annot" style="margin-top:8px">'+esc(NOTE.pausedTaps)+'</div>';   /* OQ-VOI-18 */
+  h+=simHtml()+'</div><div class="foot"><button class="btn btn-primary" onclick="tapConfirmAll()">'+I.ok+esc(t("voice.action.confirmAll"))+'</button><button class="btn btn-ghost" onclick="switchToTyping()">'+esc(t("voice.action.switchToTyping"))+'</button></div></div>';
+  return h;}
+function noteScreen(msg){return'<div class="appbar"><div class="row">'+I.back+'<span>'+esc(APP.route)+'</span></div></div><div class="body"><div class="annot" style="margin:16px">'+esc(msg)+'</div></div>';}
+function step2Html(){return'<div class="appbar"><div class="row">'+I.back+'<span>'+esc(APP.route)+'</span></div><div class="stepper"><span class="off"><b>1</b>'+esc(APP.step1)+'</span><span><b>2</b>'+esc(APP.step2)+'</span><span class="off"><b>3</b>'+esc(APP.step3)+'</span></div></div><div class="body"><div class="annot" style="margin:16px">'+esc(NOTE.step2)+'</div></div>';}
+
+function render(){const ph=document.getElementById("phone");let h="";
+  switch(S.screen){case"form":h=formHtml();break;case"consent":h=consentHtml();break;case"voice":h=voiceHtml();break;case"summary":h=summaryHtml();break;case"step2":h=step2Html();break;case"left":h=noteScreen(NOTE.leftStep);break;}
+  ph.innerHTML=h;
+  const tr=document.getElementById("tr");if(tr)tr.scrollTop=tr.scrollHeight;
+  const rbw=ph.querySelector(".rbwrap"),pg=ph.querySelector(".prog");if(rbw&&pg)rbw.style.top=(pg.offsetTop+pg.offsetHeight)+"px";   /* tấm đọc lại không che dải tiến độ (WF SCR-VOI-04) */
+  if(S.scrollTo!=null){const sc=document.getElementById("scroller"),bl=document.getElementById("blk-"+S.scrollTo);if(sc&&bl)sc.scrollTop=bl.offsetTop-8;
+    const fe=S.focus&&document.getElementById("in-"+S.focus.i+"-"+S.focus.f);if(sc&&fe)sc.scrollTop=Math.max(0,fe.offsetTop-260);S.scrollTo=null;}
+  if(S.focus&&!SHOT()){const el=document.getElementById("in-"+S.focus.i+"-"+S.focus.f);if(el)el.focus({preventScroll:true});}
+  renderPanel();}
+
+/* ===== Trạng thái mở bằng #state= (WF-VOI mục 3) ===== */
+function go3(){S.consent=true;S.micGranted=true;}
+function prefill(list,withContact){list.forEach(i=>{const b=S.blocks[i];FIELDS.forEach(f=>{b.v[f]=HK[i][f];b.src[f]="voice";b.conf[f]=true;});b.collapsed=true;validate(i,false);});
+  if(withContact){const c=S.contact;c.isPax1=true;c.name="NGUYEN VAN MAU";c.phone=CONTACT.phone;c.email=CONTACT.email;["name","phone","email"].forEach(k=>{c.src[k]="voice";c.conf[k]=true;});}}
+const STATES={
+  form:{g:"SCR-VOI-01",d:"Form có nút Nói để điền (luồng chính bắt đầu ở đây)",ac:"AC-VOI-01",f(){}},
+  micDenied:{g:"SCR-VOI-01",d:"Quyền micro bị từ chối",ac:"AC-VOI-06",f(){S.consent=true;S.micDeniedCond=true;S.micSheet=true;}},
+  typingField:{g:"SCR-VOI-01",d:"Sai 2 lần: ô số giấy tờ chuyển sang gõ",ac:"AC-VOI-32, AC-VOI-56",f(){go3();startSession(null);userSays(1);userSays(1);}},
+  afterSwitch:{g:"SCR-VOI-01",d:"Chuyển sang gõ khi đang hỏi Hành khách 3",ac:"AC-VOI-43",f(){go3();prefill([0,1]);startSession(null);switchToTyping();}},
+  consent:{g:"SCR-VOI-02",d:"Màn đồng ý, ô chưa chọn",ac:"AC-VOI-03",f(){S.screen="consent";}},
+  consentChecked:{g:"SCR-VOI-02",d:"Màn đồng ý, ô đã chọn",ac:"AC-VOI-05",f(){S.screen="consent";S.consentChecked=true;}},
+  intro:{g:"SCR-VOI-03",d:"Câu mở đầu, trợ lý đang nói",ac:"AC-VOI-52, AC-VOI-07",f(){go3();startSession(null);S.V.phase="speaking";}},
+  listening:{g:"SCR-VOI-03",d:"Đang nghe Hành khách 1",ac:"AC-VOI-10",f(){go3();startSession(null);S.V.phase="listening";}},
+  docShort:{g:"SCR-VOI-03",d:"Đọc số giấy tờ 11 chữ số",ac:"AC-VOI-57, AC-VOI-55, AC-VOI-21",f(){go3();startSession(null);userSays(1);}},
+  spell:{g:"SCR-VOI-03",d:"Hỏi đánh vần LÊ / NÊ",ac:"AC-VOI-60, AC-VOI-24",f(){go3();prefill([0]);startSession(null);userSays(1);}},
+  ageMismatch:{g:"SCR-VOI-03",d:"Ngày sinh trẻ em lệch loại khách",ac:"AC-VOI-22, AC-VOI-58",f(){go3();prefill([0,1]);startSession(null);userSays(1);}},
+  assigned:{g:"SCR-VOI-03",d:"Nói thông tin trẻ em khi đang hỏi Hành khách 1",ac:"AC-VOI-19",f(){go3();startSession(null);userSays(2);}},
+  offline:{g:"SCR-VOI-03",d:"Mất mạng khi đang hỏi Hành khách 2",ac:"AC-VOI-46",f(){go3();prefill([0]);startSession(null);triggerOffline();}},
+  paused:{g:"SCR-VOI-03",d:"Tạm dừng",ac:"AC-VOI-44",f(){go3();startSession(null);pause();}},
+  serious:{g:"SCR-VOI-03",d:"Chế độ nghiêm túc bật",ac:"AC-VOI-63",f(){go3();S.serious=true;startSession(null);S.V.phase="listening";}},
+  voicePick:{g:"SCR-VOI-03",d:"Chọn giọng nam hoặc nữ",ac:"AC-VOI-67",f(){go3();startSession(null);S.V.phase="listening";S.V.voiceSheet=true;}},
+  email:{g:"SCR-VOI-03",d:"Email chờ chạm Xác nhận",ac:"AC-VOI-37",f(){go3();prefill([0,1,2,3]);startSession(null);for(let k=0;k<5;k++)userSays(0);}},
+  emailReadback:{g:"SCR-VOI-03",d:"Trợ lý đọc lại email (OQ-VOI-15)",ac:"AC-VOI-37",f(){go3();prefill([0,1,2,3]);startSession(null);for(let k=0;k<4;k++)userSays(0);}},
+  contactName:{g:"SCR-VOI-03",d:"Người liên hệ không phải Hành khách 1: trợ lý đọc lại tên",ac:"AC-VOI-75",f(){go3();prefill([0,1,2,3]);startSession(null);userSays(1);userSays(0);}},
+  contactFix:{g:"SCR-VOI-03",d:"Sửa tên người liên hệ bằng lời sau lượt đọc lại",ac:"AC-VOI-84",f(){go3();prefill([0,1,2,3]);startSession(null);userSays(1);userSays(0);userSays(1);}},
+  readback1:{g:"SCR-VOI-04",d:"Đọc lại Hành khách 1",ac:"AC-VOI-26",f(){go3();startSession(null);userSays(0);}},
+  readback4:{g:"SCR-VOI-04",d:"Đọc lại em bé, đi cùng Hành khách 1",ac:"AC-VOI-27",f(){go3();prefill([0,1,2]);startSession(null);userSays(0);}},
+  correct:{g:"SCR-VOI-04",d:"Sửa họ bằng lời: NE thành LE",ac:"AC-VOI-31, AC-VOI-59",f(){go3();prefill([0]);startSession(null);S.V.tr.push({w:"u",t:speech(1,{say:"Lê Thị Mẫu"})});
+    write(1,Object.assign({},HK[1],{ln:"NE"}));openReadback(1);userSays(1);}},
+  reask:{g:"SCR-VOI-04",d:"Hỏi lại Hành khách 1 đã xác nhận, nói lại số giấy tờ",ac:"AC-VOI-69, AC-VOI-70",f(){go3();prefill([0,1,2,3]);startSession(null);tapProgress(0);userSays(0);}},
+  readbackOffline:{g:"SCR-VOI-04",d:"Mất mạng khi tấm đọc lại Hành khách 1 đang mở (OQ-VOI-18)",ac:"AC-VOI-26, AC-VOI-46",f(){go3();startSession(null);userSays(0);triggerOffline();}},
+  reaskTyping:{g:"SCR-VOI-01",d:"Chạm Hành khách 1 đã xác nhận rồi chuyển sang gõ (OQ-VOI-16)",ac:"AC-VOI-69, AC-VOI-43",f(){go3();prefill([0,1,2,3]);startSession(null);tapProgress(0);switchToTyping();S.blocks[0].collapsed=false;S.scrollTo=0;}},
+  summary:{g:"SCR-VOI-05",d:"Tóm tắt cả đoàn",ac:"AC-VOI-39",f(){go3();prefill([0,1,2,3],true);startSession(null);}},
+  blocked:{g:"SCR-VOI-05",d:"Còn lỗi chặn ở Hành khách 2",ac:"AC-VOI-42",f(){go3();prefill([0,1,2,3],true);const b=S.blocks[1];b.v.doc="00119000000";b.src.doc="typed";b.conf.doc=true;validate(1,false);
+    S.screen="voice";S.V=freshV(null);openSummary();userSays(0);}},
+  step2:{g:"Tiện ích",d:"Đã sang Tiện ích",ac:"AC-VOI-40",f(){S.screen="step2";}}
+};
+function keepOf(){return{persona:S?S.persona:"attendant",gender:S?S.gender:"female",serious:false,consent:false,micDeniedCond:false};}
+function setState(name,keep){if(!STATES[name])name="form";curState=name;clearTimeout(timer);S=fresh(keep||keepOf());FAST=true;try{STATES[name].f();}finally{FAST=false;}render();}
+function renderPanel(){const p=document.getElementById("panel");if(SHOT()){p.innerHTML="";return;}
+  let h='<h2>Bảng điều khiển của prototype</h2><div class="small">Không thuộc giao diện app. Luồng chính bấm được ngay trên điện thoại: Nói để điền → chọn ô đồng ý, Bắt đầu nói → Cho phép → chạm câu trong khung tím → Xác nhận từng người → liên hệ → chạm Xác nhận cạnh email → Xác nhận cả đoàn.</div>';
+  h+='<div style="margin-top:8px">Đang xem: <b>'+esc(curState)+'</b> · '+esc(STATES[curState].g)+' · '+esc(STATES[curState].ac)+'</div>';
+  h+='<h3>Bộ tính cách (PO cấu hình; người dùng thật không có nút này, BR-VOI-39)</h3>';
+  Object.keys(PERSONA).forEach(k=>{h+='<button class="'+(S.persona===k?"on":"")+'" onclick="setPersona(\''+k+'\')">'+esc(PERSONA[k].label)+'</button>';});
+  h+='<div class="small">Đổi bộ sẽ mở lại trạng thái đang xem với bộ mới.</div><div class="small">'+esc(NOTE.teaseNote)+'</div>';
+  h+='<h3>Giọng đọc (người dùng chọn trong app, BR-VOI-47)</h3><button class="'+(S.gender==="female"?"on":"")+'" onclick="pickVoice(\'female\')">Giọng nữ</button><button class="'+(S.gender==="male"?"on":"")+'" onclick="pickVoice(\'male\')">Giọng nam</button><div class="small">Prototype không phát âm thanh; lựa chọn hiện dưới nút Giọng trợ lý.</div>';
+  if(S.V&&S.screen==="voice"){h+='<h3>Mô phỏng trong phiên nói</h3><button onclick="triggerOffline()">Mất mạng quá voiceNetworkTimeoutSec (BR-VOI-33)</button><button onclick="leaveStep()">App rời bước 1 (BR-VOI-55)</button>';
+    if(S.V.phase==="paused")h+='<button onclick="pauseTimeout()">Tạm dừng quá voicePausedTimeoutMin (BR-VOI-56)</button>';
+    if(S.persona!=="neutral"&&!S.serious)h+='<button onclick="saySerious()">Người dùng nói «Đừng trêu nữa» (BR-VOI-46)</button>';}
+  const gm={};Object.keys(STATES).forEach(k=>{const g=STATES[k].g;(gm[g]=gm[g]||[]).push(k);});
+  Object.keys(gm).forEach(g=>{h+='<h3>'+esc(g)+'</h3>';gm[g].forEach(k=>{h+='<button class="'+(k===curState?"on":"")+'" title="'+esc(STATES[k].ac)+'" onclick="location.hash=\'state='+k+'&persona='+S.persona+'&voice='+S.gender+'\'">'+esc(k)+': '+esc(STATES[k].d)+'</button>';});});
+  h+='<h3>Điều kiện khi bắt đầu lại từ form</h3><label><input type="checkbox" '+(S.consent?"checked":"")+' onchange="S.consent=this.checked;S.micGranted=this.checked;go()"> Thiết bị đã có consentRecord giọng nói</label>'+
+    '<label><input type="checkbox" '+(S.micDeniedCond?"checked":"")+' onchange="S.micDeniedCond=this.checked;go()"> Quyền micro đã bị từ chối</label>';
+  h+='<h3>Event giả lập (không chứa họ tên, ngày sinh, số giấy tờ; GBR-PAX-30)</h3><div class="small">'+esc(NOTE.evNote)+'</div><div class="ev">'+(S.events.length?S.events.slice(-12).map(esc).join("\n"):"(chưa có)")+'</div>';
+  p.innerHTML=h;}
+function setPersona(k){location.hash="state="+curState+"&persona="+k+"&voice="+S.gender;}
+function fromHash(){const q=new URLSearchParams(location.hash.replace(/^#/,""));document.body.classList.toggle("shot",q.get("shot")==="1");
+  const k=keepOf();if(q.get("persona")&&PERSONA[q.get("persona")])k.persona=q.get("persona");if(q.get("voice")==="male"||q.get("voice")==="female")k.gender=q.get("voice");
+  if(q.get("serious")==="1")k.serious=true;
+  setState(q.get("state")||"form",k);}
+window.addEventListener("hashchange",fromHash);
+fromHash();
+</script>
+</body>
+</html>
