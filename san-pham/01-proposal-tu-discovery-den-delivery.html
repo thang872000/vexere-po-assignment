@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vexere Flight · Nhập thông tin hành khách · Proposal từ discovery tới delivery</title>
+<!--
+  Ghi chú cho người sửa (không hiện trên trang):
+  - Nguồn nội dung: plan/P1-P3, P5, P6, P7 (§ 12, § 12.1 cho ước lượng sau M2-1, M2-8, M2-9), P7-DAU-VAO, P8-DAU-VAO-TINH-CACH-VUNG-MIEN, CAU-HOI (M2-1 → M2-21, P8-1, P8-2).
+  - Tên cũ: concept-tu-discovery-den-delivery.html; đổi thành 01-proposal-tu-discovery-den-delivery.html ngày 20/12/2026 (P8-3).
+  - Rà lại ngày 20/12/2026 cho khớp bộ PRD, WF, LAUNCH bản 1.3.4 ở 001-dien-thong-tin-hanh-khach-ai/ (P8-2: trang này nộp kèm). Bản trước khi rà: _luu-tru/vexere-concept-html-truoc-1.3.4-2026-12-20.html.
+  - Sửa ngày 21/12/2026 theo kết quả kiểm B2 (58 mục PH, SAU), thêm CSS in, khớp bộ PRD, WF, LAUNCH bản 1.3.5. Bản trước khi sửa: _luu-tru/vexere-truoc-phien-dem-2026-12-20/.
+  - Sửa lần 2 ngày 21/12/2026 theo rà soát độc lập trước khi nộp (hội đồng, số liệu và thí nghiệm, pháp lý); mặc định phiên đêm ghi ở plan/CAU-HOI-CAN-XAC-NHAN.md.
+  - Mã BR-VOI, DL-VOI theo số đã đánh lại ở bản 1.3.2 (M2-19).
+  - Giả định riêng của tài liệu này: G-01 → G-10 (mục 9).
+  - Trang không nhúng ảnh app. Ảnh app đã che (12 ảnh, duyệt ở P8-1) nằm ở image UI/App-da-che/, phụ lục bằng chứng mục 10 dùng 11 ảnh. Mọi khối "Hành khách" trên trang là sơ đồ, không phải giao diện Vexere.
+-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
@@ -344,7 +355,7 @@ footer{margin-top:50px;padding-top:16px;border-top:1px solid var(--rule);font-si
   <p>Journey Map của nhánh S-B1 có hai điểm gãy. Điểm #6, hộp lệch cơ cấu, nằm trong con số 50%. Điểm #9, tên bị từ chối ở bước 3, nằm ngoài. Hai điểm có chung một gốc: <b>kiểm tra đến sau khi người dùng đã nhập xong, và không nói sai ở đâu</b>.</p>
 
   <h3>2.8 Pain Anchor</h3>
-  <div class="box anchor"><p>Người đặt vé cho người khác trên điện thoại, nhất là cho gia đình có trẻ em hoặc em bé <span class="t a">ASSUMPTION · M1-2</span> bị form đòi họ tên, ngày sinh, giấy tờ của từng người trong các khối "Hành khách N" giống nhau, không ghi khối nào là ai, và chỉ báo tên không hợp lệ khi đã giữ chỗ ở bước 3 <span class="t f">FACT · R-10, RA-32, RA-48, RA-52</span> (bên từ chối là hãng hay Vexere chưa biết <span class="t a">ASSUMPTION · I-28</span>, OQ-PAX-03) gây ra việc phải tự dò khối lệch, sửa nhiều lần hoặc tìm lại chuyến và gõ lại cả 4 khách <span class="t f">FACT · Q-H9, Q-H10, QS-tác giả</span>, trong bối cảnh 50% người vào bước không sang được Tiện ích <span class="t f">FACT · ĐỀ</span> và cơ cấu khách đã bị chốt từ ô tìm kiếm <span class="t f">FACT · R-06</span>.</p></div>
+  <div class="box anchor"><p>Người đặt vé cho người khác trên điện thoại, nhất là cho gia đình có trẻ em hoặc em bé <span class="t a">ASSUMPTION · M1-2</span> bị form đòi họ tên, ngày sinh, giấy tờ của từng người trong các khối "Hành khách N" giống nhau, không ghi khối nào là ai, và chỉ báo tên không hợp lệ khi đã giữ chỗ ở bước 3 <span class="t f">FACT · R-10, RA-32, RA-48, RA-52</span> (bên từ chối là hãng hay Vexere chưa biết <span class="t a">ASSUMPTION · I-28</span>, OQ-PAX-03) gây ra việc phải tự dò khối lệch, sửa nhiều lần hoặc tìm lại chuyến và gõ lại cả 4 khách <span class="t f">FACT · Q-H9, Q-H10, QS-tác giả</span>, trong khi 50% người vào bước không sang được Tiện ích <span class="t f">FACT · ĐỀ</span> và cơ cấu khách đã bị chốt từ ô tìm kiếm <span class="t f">FACT · R-06</span>.</p></div>
   <p class="note">Vế hậu quả ("tìm lại chuyến và gõ lại cả 4 khách") dựa trên một lần người làm bài tự đặt thử trên app (Q-H9, Q-H10), không suy rộng thành hành vi chung của phân khúc.</p>
 </section>
 

@@ -55,7 +55,7 @@ sources:
 
 ## Overview
 
-> **Pain Anchor:** Người đặt vé cho người khác trên điện thoại, nhất là cho gia đình có trẻ em hoặc em bé `ASSUMPTION · M1-2` bị form đòi họ tên, ngày sinh, giấy tờ của từng người trong các khối "Hành khách N" giống nhau, không ghi khối nào là ai, và chỉ báo tên không hợp lệ khi đã giữ chỗ ở bước 3 `FACT · R-10, RA-32, RA-48, RA-52` (bên từ chối là hãng hay Vexere chưa biết `ASSUMPTION · I-28`, OQ-PAX-03) gây ra việc phải tự dò khối lệch, sửa nhiều lần hoặc tìm lại chuyến và gõ lại cả 4 khách `FACT · Q-H9, Q-H10, QS-tác giả`, trong bối cảnh 50% người vào bước không sang được Tiện ích `FACT · ĐỀ` và cơ cấu khách đã bị chốt từ ô tìm kiếm `FACT · R-06`.
+> **Pain Anchor:** Người đặt vé cho người khác trên điện thoại, nhất là cho gia đình có trẻ em hoặc em bé `ASSUMPTION · M1-2` bị form đòi họ tên, ngày sinh, giấy tờ của từng người trong các khối "Hành khách N" giống nhau, không ghi khối nào là ai, và chỉ báo tên không hợp lệ khi đã giữ chỗ ở bước 3 `FACT · R-10, RA-32, RA-48, RA-52` (bên từ chối là hãng hay Vexere chưa biết `ASSUMPTION · I-28`, OQ-PAX-03) gây ra việc phải tự dò khối lệch, sửa nhiều lần hoặc tìm lại chuyến và gõ lại cả 4 khách `FACT · Q-H9, Q-H10, QS-tác giả`, trong khi 50% người vào bước không sang được Tiện ích `FACT · ĐỀ` và cơ cấu khách đã bị chốt từ ô tìm kiếm `FACT · R-06`.
 
 > Vế hậu quả (tự dò khối lệch, tìm lại chuyến và gõ lại cả đoàn) lấy từ một lần người làm bài tự đặt thử (Q-H9, Q-H10), chưa suy rộng cho mọi người dùng.
 
