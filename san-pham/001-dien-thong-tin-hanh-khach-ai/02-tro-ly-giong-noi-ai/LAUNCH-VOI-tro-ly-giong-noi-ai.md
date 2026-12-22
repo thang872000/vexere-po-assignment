@@ -3,7 +3,7 @@ title: "Trợ lý giọng nói AI điền thông tin hành khách: kế hoạch 
 code: VOI
 prd: "PRD-VOI-tro-ly-giong-noi-ai.md"
 status: draft
-version: "1.3.6"
+version: "1.4"
 date_created: 2026-12-19
 date_updated: 2026-12-23
 ---
@@ -174,6 +174,7 @@ Trước nấc 1, mỗi dòng có người xác nhận:
 - [ ] Nhà cung cấp nhận dạng, đọc giọng nói và mô hình ngôn ngữ đặt tại Việt Nam (OQ-VOI-04), có giọng nữ, giọng nam, giọng biểu cảm; thoả thuận xử lý dữ liệu: không lưu âm thanh, không lưu chữ chép, không dùng để huấn luyện, tắt nhận diện người nói; mã hoá khi lưu và khi truyền, phân quyền truy cập chặt (NĐ 356/2025 Điều 12 khoản 4); thoả thuận cung cấp thông tin kỹ thuật phục vụ minh bạch, giải trình (NĐ 142/2026 Điều 16 khoản 6). Người xác nhận: PO Flight, pháp chế, đội hạ tầng.
 - [ ] V0 ra PASS, kể cả PASS khi chấm lại sau hành động FAIL (mục 3), và ngưỡng độ đúng đã chốt (OQ-VOI-05). Người xác nhận: QC.
 - [ ] Bộ câu của (a), (b), (c) qua rà giọng văn thương hiệu Vexere và pháp chế, có ngày duyệt; QC rà theo AC-VOI-66 và thử chặn lưu bộ chưa duyệt theo AC-VOI-87, AC-VOI-90; đã chốt ai nhập ngày duyệt (BR-VOI-41, BR-VOI-59, OQ-VOI-09, OQ-VOI-14). Người xác nhận: thương hiệu, pháp chế.
+- [ ] Thương hiệu Vexere đồng ý dùng mascot làm hình của trợ lý; đã có bộ nét mặt và chuyển động cho app iOS, Android, gồm bản đứng yên khi máy bật giảm chuyển động (OQ-VOI-23, DL-VOI-14 của PRD-VOI).
 - [ ] Đội tích hợp hãng xác nhận dữ liệu gửi giữ chỗ không đổi định dạng. Người xác nhận: đội tích hợp.
 - [ ] CSKH có kịch bản trả lời: trợ lý có phải người thật không; âm thanh đi đâu, có lưu không; khách phàn nàn câu trêu thì chỉ cách bật Chế độ nghiêm túc; nghe sai tên thì sửa ở đâu; vì sao không còn hộp xác nhận cuối bước 1 (OQ-VOI-07). Người xác nhận: trưởng nhóm CSKH.
 - [ ] Công cụ CSKH có nhãn "trợ lý AI" để đếm guardrail liên hệ CSKH theo `personaId`. Người xác nhận: trưởng nhóm CSKH, data analyst.
@@ -265,3 +266,4 @@ Phần của U3 trong tổng: 22,5 tuần-người (Dev 13,5 · QC 4,5 · Khác 
 | 1.3.4 | 2026-12-20 | Chỉ số chính của TN-VM thành câu hỏi mở OQ-VOI-21 của PRD-VOI, bỏ nhãn ASSUMPTION "đề xuất"; chỉ số phụ và cỡ mẫu minh hoạ ghi theo lựa chọn đó. Biên không kém hơn dùng đúng tên "% trường bị sửa sau khi nói" và trỏ định nghĩa ở PRD-VOI (mi-e). H1 bỏ gạch dài | Audit nhanh bản 1.3.3 (mi-e, câu hỏi về TN-VM); quyết định của tôi ngày 20/12/2026 |
 | 1.3.5 | 2026-12-21 | Đồng bộ số phiên bản với bộ tài liệu 1.3.5. Sửa lần 2 trước khi nộp: fake door nút nói chạy trên form hiện tại, song song E0, người thấy nút không vào E0 và TN-1, tắt sớm theo khoảng tin cậy; mục 3 ghi hành động khi một bước ra FAIL thay cho thứ tự cứng; V0 có luật cho lần đo lại vẫn GRAY và chấm lại sau FAIL, ô GRAY của tên thêm tên, họ vào `vnNameLexicon`; CA-VOI-01 bỏ mã không tra được, CA-VOI-02 thêm lỗi âm cuối n/ng, c/t; TN-3 chạy sau khi TN-1 ra PASS, giữ nhánh khi đăng nhập, không nhận người đã dùng trợ lý ở nấc 1, lỗi giữ chỗ do tên so theo ITT, thêm cỡ mẫu cho biên vé xuất, H1 dùng ngưỡng Pocock cho hai lần đọc; điều kiện chặn so bằng khoảng tin cậy, mốc % trường bị sửa lấy từ 7 ngày đầu của nấc 1, sự cố dữ liệu cá nhân báo pháp chế xét mốc 72 giờ; nấc 1 chạy bộ (c) chỉ khi bộ này đã được phân loại; go/no-go thêm vai của Vexere theo Luật 134/2025, mã hoá, thoả thuận thông tin kỹ thuật, nội dung màn đồng ý (OQ-VOI-22); chi phí mỗi phiên ghi nguồn giá và vế chưa tính backend; điều kiện hoà vốn viết theo r × v; bước giọng vùng đổi từ K1 → K4 thành GV-1 → GV-4, bỏ chữ cái phương án cũ; mục 8 thêm điểm chưa chốt | Rà soát trước khi nộp |
 | 1.3.6 | 2026-12-23 | Bỏ mã quyết định, câu hỏi và bước làm bài không tra được trong bộ nộp; lý do lựa chọn viết lại thành câu của tác giả. Không đổi quy tắc. | Bản nộp cho PO dễ đọc hơn |
+| 1.4 | 2026-12-23 | Đồng bộ với PRD-VOI 1.4: điều kiện go/no-go của nấc 1 thêm mục thương hiệu duyệt mascot và bộ chuyển động (OQ-VOI-23) | SCR-VOI-03 đổi sang kiểu cuộc gọi có mascot, quyết định của tôi ngày 23/12/2026 |

@@ -3,7 +3,7 @@ title: "Trợ lý giọng nói AI: luồng và đặc tả màn hình"
 code: VOI
 prd: "PRD-VOI-tro-ly-giong-noi-ai.md"
 status: draft
-version: "1.3.6"
+version: "1.4"
 date_created: 2026-12-19
 date_updated: 2026-12-23
 ---
@@ -175,7 +175,7 @@ Dữ liệu mẫu (giả): NGUYEN VAN MAU 12/03/1988; TRAN THI MAU 05/08/1990.
 
 **2. Mục tiêu và bối cảnh (JTBD):** Trước lần nói đầu tiên trên thiết bị, người dùng muốn biết mình nói với ai, lời nói đi đâu và bị giữ bao lâu, rồi quyết định nói hay gõ. Bối cảnh: người đặt sắp nói thông tin của người thân, kể cả trẻ em. Tần suất: một lần mỗi thiết bị, và khi `consentTextVersion.voice` đổi (GBR-PAX-26).
 
-**3. Bố cục và phân cấp thị giác:** Màn toàn trang. Trên xuống: tiêu đề `voice.consent.title` → biểu tượng trợ lý → bốn dòng có biểu tượng: `voice.consent.ai`, `voice.consent.noRecording`, `voice.consent.location`, `voice.consent.data` → ô chọn `voice.consent.checkbox` → nút chính `voice.consent.start` ở nửa dưới → nút chữ `voice.consent.cancel`. Chưa quyết màn có cần thêm dòng về bên kiểm soát dữ liệu, quyền của người dùng, cách rút đồng ý và việc trợ lý có thể nghe nhầm (OQ-VOI-22 của PRD-VOI); tới khi chốt, màn giữ bốn dòng trên.
+**3. Bố cục và phân cấp thị giác:** Màn toàn trang. Trên xuống: tiêu đề `voice.consent.title` → mascot của trợ lý (UI/UX Notes của PRD-VOI) → bốn dòng có biểu tượng: `voice.consent.ai`, `voice.consent.noRecording`, `voice.consent.location`, `voice.consent.data` → ô chọn `voice.consent.checkbox` → nút chính `voice.consent.start` ở nửa dưới → nút chữ `voice.consent.cancel`. Chưa quyết màn có cần thêm dòng về bên kiểm soát dữ liệu, quyền của người dùng, cách rút đồng ý và việc trợ lý có thể nghe nhầm (OQ-VOI-22 của PRD-VOI); tới khi chốt, màn giữ bốn dòng trên.
 
 **4. Bảng Element**
 
@@ -217,7 +217,7 @@ Dữ liệu mẫu (giả): NGUYEN VAN MAU 12/03/1988; TRAN THI MAU 05/08/1990.
 ```
 Bối cảnh: màn đồng ý trước lần đầu điền thông tin hành khách bằng giọng nói với trợ lý AI trên app đặt vé máy bay.
 Ràng buộc: 390px, chữ ≥16px, nút chính cao ≥48px ở nửa dưới, nút chính xám và có chữ khi chưa chọn ô.
-Bố cục: tiêu đề; biểu tượng trợ lý là vòng tròn trừu tượng, không phải hình người; bốn dòng có biểu tượng (trợ lý AI không phải nhân viên; không lưu bản ghi âm; xử lý tại Việt Nam; dữ liệu chỉ dùng cho vé này); ô chọn đồng ý; nút Bắt đầu nói; nút chữ Để sau, tôi sẽ gõ.
+Bố cục: tiêu đề; mascot Vexere (thân xanh, mặt màn hình trắng, tai nghe) đang vẫy chào, không phải hình người; bốn dòng có biểu tượng (trợ lý AI không phải nhân viên; không lưu bản ghi âm; xử lý tại Việt Nam; dữ liệu chỉ dùng cho vé này); ô chọn đồng ý; nút Bắt đầu nói; nút chữ Để sau, tôi sẽ gõ.
 Trạng thái phải có: ô chưa chọn; ô đã chọn.
 ```
 
@@ -232,38 +232,39 @@ Trạng thái phải có: ô chưa chọn; ô đã chọn.
 | Vai trò | Khách chưa đăng nhập và khách đã đăng nhập |
 | US liên kết | US-VOI-01, US-VOI-02, US-VOI-03, US-VOI-05 → US-VOI-08, US-VOI-11 → US-VOI-13 |
 | Flow | Mục 2, các nút `SCR-VOI-03` |
-| Phiên bản | v1.3.5 · 2026-12-21 |
+| Phiên bản | v1.4 · 2026-12-23 |
 
 **2. Mục tiêu và bối cảnh (JTBD):** Khi đã bắt đầu nói, người đặt muốn nghe trợ lý hỏi từng người, nói tự nhiên và thấy ngay giá trị được ghi vào đúng khối, để không phải nhìn từng ô. Bối cảnh: cầm máy hoặc đặt máy trên bàn, có thể bị ngắt bởi cuộc gọi, tiếng ồn hay trẻ nhỏ. Tần suất: một màn cho cả phiên, 4 khối hành khách và khối liên hệ.
 
-**3. Bố cục và phân cấp thị giác:** Trên xuống: thanh tiêu đề có nhãn `voice.label.aiVoice`, nút `voice.voice.label` và công tắc `voice.persona.seriousToggle` → dải tiến độ (Hành khách 1 → 4, `voice.progress.contact`) với trạng thái bằng chữ và biểu tượng → khối đang hỏi ở dạng thu gọn, ô tự điền khi trợ lý ghi → chữ chép theo lượt (vùng cuộn, chiếm phần lớn màn) → dưới cùng: biểu tượng trợ lý, sóng âm, chữ trạng thái, hai nút `voice.action.pause` và `voice.action.switchToTyping`. Điểm nhìn đầu tiên là câu trợ lý đang nói trong chữ chép; nút dừng và nút chuyển sang gõ nằm nửa dưới, trong tầm ngón cái.
+**3. Bố cục và phân cấp thị giác:** Màn kiểu cuộc gọi trên nền xanh đậm (DL-VOI-14 của PRD-VOI). Trên xuống: hàng trên cùng có nhãn `voice.label.aiVoice` và công tắc `voice.persona.seriousToggle` → dải tiến độ (Hành khách 1 → 4, `voice.progress.contact`) với trạng thái bằng chữ và biểu tượng → sân khấu: mascot lớn trên quầng sáng, chữ `voice.label.assistant` uốn cong dưới mascot, dải chỉ báo, chữ trạng thái → phụ đề lượt gần nhất → khối đang hỏi ở dạng thu gọn, ô tự điền khi trợ lý ghi (phần từ sân khấu tới khối đang hỏi cuộn được) → đáy màn: ba nút tròn có chữ, `voice.action.switchToTyping`, nút micro ở giữa, nút chọn giọng. Điểm nhìn đầu tiên là mascot và phụ đề của câu trợ lý đang nói; ba nút ở đáy, trong tầm ngón cái.
 
 **4. Bảng Element**
 
 | ID | Thành phần | Mô tả, hành vi | Rule | Component |
 |---|---|---|---|---|
 | E1 | Nhãn giọng AI | `voice.label.aiVoice` kèm biểu tượng | BR-VOI-06 | Nhãn |
-| E2 | Nút giọng trợ lý | `voice.voice.label`; chạm mở hai lựa chọn `voice.voice.female`, `voice.voice.male`; lựa chọn đang dùng có dấu chọn | BR-VOI-47 | Nút chữ, tấm chọn |
+| E2 | Nút giọng trợ lý | Nút tròn ở góc phải đáy màn, chữ dưới nút là giọng đang dùng (`voice.voice.female` hoặc `voice.voice.male`), tên đọc cho trình đọc màn hình là `voice.voice.label`; chạm mở tấm chọn hai giọng, lựa chọn đang dùng có dấu chọn | BR-VOI-47 | Nút tròn, tấm chọn |
 | E3 | Công tắc nghiêm túc | `voice.persona.seriousToggle`; chỉ hiện khi bộ đang dùng không phải (c); trình đọc màn hình đọc trạng thái như công tắc hệ thống | BR-VOI-45, BR-VOI-46 | Công tắc |
 | E4 | Dải tiến độ | Một ô cho mỗi khối và ô `voice.progress.contact`; mỗi ô có chữ `voice.progress.done`, `voice.progress.current` hoặc `voice.progress.todo` kèm biểu tượng; chạm ô của một khối hành khách thì trợ lý hỏi lại khối đó, kể cả khối đã xác nhận; chạm khi phiên ở Đọc lại, Đang xử lý, Tạm dừng, hoặc khi SCR-VOI-04 đang mở, không có tác dụng; trong các lượt đọc lại họ tên, số điện thoại, email liên hệ thì theo OQ-VOI-15 của PRD-VOI | BR-VOI-08, BR-VOI-48, BR-VOI-49, BR-VOI-50, State Machine của PRD-VOI | Thanh bước |
 | E5 | Khối đang hỏi | `pax.title.block`; các ô Họ, Tên đệm và tên, Ngày sinh, Nam/Nữ, ô giấy tờ, chỉ đọc; tiêu đề khối có `pax.badge.source.voice` khi có ô do trợ lý ghi và `pax.badge.unconfirmed` khi còn ô chưa xác nhận (khối thu gọn nên nhãn gộp lên tiêu đề; trên SCR-PAX-01 nhãn vẫn ở từng ô); ô lỗi chữ đỏ, câu `pax.error.*` hiện dưới lưới ô | BR-VOI-10, BR-VOI-15, BR-VOI-16, GBR-PAX-19, GBR-PAX-20, GBR-PAX-22 | Khối hành khách thu gọn |
 | E6 | Khối liên hệ | Khi tới khối liên hệ, E5 thay bằng ô chọn `pax.label.contactIsPax1`, ô họ tên, số điện thoại, email; họ tên nói bằng lời có nhãn `pax.badge.unconfirmed` tới khi người dùng xác nhận lượt đọc lại tên; họ tên chép từ khối 1 có nhãn này khi khối 1 chưa xác nhận; cạnh ô email, ngay dưới giá trị, có nhãn `pax.badge.unconfirmed` và nút `pax.action.confirm` | BR-VOI-24 → BR-VOI-26, BR-VOI-53, BR-VOI-54, BR-VOI-63, GBR-PAX-17, GBR-PAX-34 | Khối liên hệ |
-| E7 | Chữ chép | Lời trợ lý bên trái có nhãn `voice.label.assistant`; lời người dùng bên phải có nhãn `voice.label.you`; lượt đang nói hiện dần; xoá khi phiên kết thúc | BR-VOI-05, BR-VOI-37 | Bong bóng hội thoại |
-| E8 | Biểu tượng trợ lý | Vòng tròn trừu tượng có mắt và miệng; biểu cảm đổi theo lượt; bộ (c) và Chế độ nghiêm túc dùng một biểu cảm | UI/UX Notes của PRD-VOI | Hình vẽ vector |
-| E9 | Sóng âm và chữ trạng thái | `voice.status.listening`, `voice.status.thinking`, `voice.status.speaking`, `voice.status.paused`, mỗi trạng thái một biểu tượng; sóng âm chỉ chạy khi Đang nghe | BR-VOI-36, BR-VOI-31, BR-VOI-32 | Chỉ báo trạng thái |
-| E10 | Nút dừng | `voice.action.pause`; khi đã tạm dừng thì thành `voice.action.resume` | BR-VOI-31 | Nút phụ, cao 48px |
-| E11 | Nút chuyển sang gõ | `voice.action.switchToTyping`; kết thúc phiên, về SCR-PAX-01 | BR-VOI-30 | Nút phụ, cao 48px |
+| E7 | Phụ đề | Dòng nhỏ: `voice.label.you` và câu người dùng vừa nói, hiện dần theo kết quả nhận dạng tạm thời. Dòng lớn: câu trợ lý đang nói, sáng dần theo từng chữ đang đọc; chạm vào thì trợ lý ngừng đọc, phụ đề hiện đủ câu, phiên sang Đang nghe. Không hiện lượt cũ hơn; xoá khi phiên kết thúc | BR-VOI-05, BR-VOI-37, State Machine và UI/UX Notes của PRD-VOI | Phụ đề, vùng thông báo cho trình đọc màn hình |
+| E8 | Mascot | Mascot Vexere lớn giữa màn trên quầng sáng, dưới có chữ `voice.label.assistant` uốn cong; nét mặt và động tác theo trạng thái phiên như UI/UX Notes của PRD-VOI; chạm thì mascot phản ứng, không đổi dữ liệu; bộ (c) và Chế độ nghiêm túc giữ nét mặt trung tính | UI/UX Notes của PRD-VOI, BR-VOI-40 | Hình vector có chuyển động |
+| E9 | Dải chỉ báo và chữ trạng thái | Dải 4 chấm hoặc 4 cột: chấm xanh lá khi `voice.status.listening`, cột xanh dương nhún khi `voice.status.speaking`, chấm nhảy lần lượt khi `voice.status.thinking`, chấm cam khi `voice.status.paused`; dưới dải là chữ trạng thái kèm biểu tượng | BR-VOI-36, BR-VOI-31, BR-VOI-32 | Chỉ báo trạng thái |
+| E10 | Nút micro | Nút tròn lớn ở giữa đáy màn, chữ `voice.action.pause`, xanh lá và có vòng lan khi Đang nghe; khi đã tạm dừng thì màu cam, biểu tượng phát, chữ `voice.action.resume` | BR-VOI-31 | Nút tròn, đường kính 66px |
+| E11 | Nút chuyển sang gõ | Nút tròn ở góc trái đáy màn, biểu tượng bàn phím, chữ `voice.action.switchToTyping`; kết thúc phiên, về SCR-PAX-01 | BR-VOI-30 | Nút tròn, đường kính 52px |
 | E12 | Hộp mất mạng | `voice.error.offline` kèm `voice.action.retry`, `voice.action.switchToTyping` | BR-VOI-33 | Hộp báo đỏ có biểu tượng |
 
 **5. Ma trận trạng thái**
 
 | Trạng thái | Hành vi màn | Rule |
 |---|---|---|
-| Default | Trợ lý đọc `voice.prompt.intro` của bộ (a), rồi `voice.prompt.askPax` cho khối đầu; E9 là `voice.status.speaking` | BR-VOI-05, BR-VOI-08, BR-VOI-09 |
-| Loading | E9 là `voice.status.thinking`; micro tắt | BR-VOI-36 |
-| Đang nghe | E9 là `voice.status.listening`, sóng âm chạy; chỉ báo micro của hệ điều hành bật | BR-VOI-36 |
+| Default | Trợ lý đọc `voice.prompt.intro` của bộ (a), rồi `voice.prompt.askPax` cho khối đầu; E9 là `voice.status.speaking`, E7 sáng dần theo chữ, E8 mấp máy miệng | BR-VOI-05, BR-VOI-08, BR-VOI-09 |
+| Loading | E9 là `voice.status.thinking`, E8 nhìn lên; micro tắt | BR-VOI-36 |
+| Đang nghe | E9 là `voice.status.listening`, dải chấm xanh lá, micro của E8 sáng xanh lá; chỉ báo micro của hệ điều hành bật | BR-VOI-36 |
+| Chạm phụ đề khi trợ lý đang nói | Trợ lý ngừng đọc; E7 hiện đủ câu; E9 thành `voice.status.listening`; khi SCR-VOI-04 mở thì phụ đề bị che, không chạm được | State Machine của PRD-VOI |
 | Success (một khối) | Đủ trường và qua VR-PAX: mở SCR-VOI-04 | BR-VOI-18 |
-| Exception: hỏi đánh vần LÊ/NÊ | Trợ lý nói `voice.own.spell` của bộ đang dùng; E8 cúi mắt; cách viết người dùng đánh vần ghi vào ô theo GBR-PAX-36. Ô Họ hiện gì trong lúc hỏi: chưa quyết, OQ-VOI-19 của PRD-VOI | BR-VOI-17, BR-VOI-43, GBR-PAX-36 |
+| Exception: hỏi đánh vần LÊ/NÊ | Trợ lý nói `voice.own.spell` của bộ đang dùng; E8 mặt buồn; cách viết người dùng đánh vần ghi vào ô theo GBR-PAX-36. Ô Họ hiện gì trong lúc hỏi: chưa quyết, OQ-VOI-19 của PRD-VOI | BR-VOI-17, BR-VOI-43, GBR-PAX-36 |
 | Exception: số giấy tờ 11 chữ số | Lỗi nhập (độ tin cậy từ `voiceFieldConfidence` trở lên) và còn lượt trêu, bộ (a): "Dạ, em mới nghe được 11 số thôi ạ, còn thiếu một số. Anh/chị đọc lại giúp em số căn cước, đủ 12 số nhé." Dưới ngưỡng hoặc hết lượt trêu: câu `voice.err.docDigits`, không trêu (BR-VOI-42, BR-VOI-44, AC-VOI-78). Ô giấy tờ hiện `pax.error.docDigits`; số người dùng đọc lại thay số lỗi, ô hết lỗi khi đủ 12 chữ số | BR-VOI-15, BR-VOI-42, BR-VOI-44, GBR-PAX-36 |
 | Exception: ngày sinh trẻ em lệch loại khách | Trợ lý nói `voice.err.ageMismatch`, không có câu nhắc nhẹ; ô ngày sinh hiện `pax.error.ageMismatch` kèm `pax.action.searchAgain`; ngày sinh người dùng nói lại thay giá trị lỗi | BR-VOI-16, BR-VOI-42, GBR-PAX-36 |
 | Exception: ngày sinh khớp một khối trống khác | Ghi vào khối đó; trợ lý nói `voice.prompt.assignedTo`; ô khối đó trong E4 đổi chữ | BR-VOI-13 |
@@ -300,23 +301,26 @@ Trạng thái phải có: ô chưa chọn; ô đã chọn.
 | Số điện thoại, email liên hệ | Text | Có | Quy tắc hiện tại của form | Tự điền (nói); email xác nhận bằng chạm |
 | `voiceSessionState`, `currentPaxIndex`, `reaskPaxIndex`, `fieldRetryCount`, `transcript` | Theo Data Model của PRD-VOI | Có | Không áp dụng | Hệ thống |
 
-**8. Phi chức năng:** Time-to-task: thời gian từ câu mở đầu tới SCR-VOI-05, theo số khách và `personaId`; độ trễ từ lúc ngừng nói tới lúc trợ lý trả lời p75 không quá 1,5 giây là mục tiêu thiết kế `ASSUMPTION`, chốt ở nấc 0 · Độ mới dữ liệu: E5 đổi ngay khi tác tử ghi một trường · Truy cập: chữ chép luôn hiện cùng lời trợ lý; chữ từ 16px, trừ nhãn phụ (từ 14px) và chữ phụ của E4 (13px) theo UI/UX Notes của PRD-VOI; trạng thái có chữ kèm biểu tượng; người không nói được vẫn chuyển sang gõ bằng E11.
+**8. Phi chức năng:** Time-to-task: thời gian từ câu mở đầu tới SCR-VOI-05, theo số khách và `personaId`; độ trễ từ lúc ngừng nói tới lúc trợ lý trả lời p75 không quá 1,5 giây là mục tiêu thiết kế `ASSUMPTION`, chốt ở nấc 0 · Độ mới dữ liệu: E5 đổi ngay khi tác tử ghi một trường · Truy cập: phụ đề luôn hiện cùng lời trợ lý và được đọc như vùng thông báo; phụ đề của trợ lý từ 18px; chữ từ 16px, trừ nhãn phụ (từ 14px) và chữ phụ của E4 (13px) theo UI/UX Notes của PRD-VOI; trạng thái có chữ kèm biểu tượng; người không nói được vẫn chuyển sang gõ bằng E11.
 
 **9. Acceptance criteria:** AC-VOI-07 → AC-VOI-25, AC-VOI-32 → AC-VOI-38, AC-VOI-43 → AC-VOI-72, AC-VOI-75 → AC-VOI-81, AC-VOI-84 → AC-VOI-86, AC-VOI-89, AC-VOI-91, AC-VOI-92. AC riêng của màn:
 
 | AC | Bối cảnh | Hành động | Kết quả |
 |---|---|---|---|
-| AC-SCR-VOI-03-01 | Trợ lý đang hỏi khối 2, chữ chép dài hơn màn | Trợ lý nói câu mới | Vùng chữ chép cuộn tới câu mới; E4, E5 không cuộn theo (UI/UX Notes) |
+| AC-SCR-VOI-03-01 | Trợ lý đang hỏi khối 2 | Trợ lý nói câu mới | E7 thay bằng câu mới, sáng dần theo chữ; câu cũ không còn trên màn; E4 giữ vị trí (UI/UX Notes) |
 | AC-SCR-VOI-03-02 | Khối 1, 2 đã xác nhận, trợ lý đang hỏi khối 3 | Người dùng chạm ô Hành khách 1 trong E4 | Ô Hành khách 1 trong E4 thành `voice.progress.current`; E5 hiện khối 1 với giá trị cũ; trợ lý nói `voice.prompt.askPax` cho khối 1 (BR-VOI-49). Nhãn `pax.badge.unconfirmed` ngay sau khi chạm theo OQ-VOI-16 của PRD-VOI (BR-VOI-50) |
+| AC-SCR-VOI-03-03 | Trợ lý đang đọc `voice.prompt.askPax` cho khối 1, SCR-VOI-04 đóng | Người dùng chạm E7 | Trợ lý ngừng đọc; E7 hiện đủ câu; E9 là `voice.status.listening`, dải chấm xanh lá; chỉ báo micro của hệ điều hành bật (BR-VOI-36) |
+| AC-SCR-VOI-03-04 | Phiên lần lượt ở Trợ lý đang nói, Đang nghe, Đang xử lý, Tạm dừng | QC xem E8, E9 | E9 lần lượt là cột xanh dương nhún, chấm xanh lá, chấm nhảy, chấm cam, mỗi trạng thái kèm đúng chữ `voice.status.*`; E8 lần lượt mấp máy miệng, micro xanh lá, nhìn lên, nhắm mắt |
+| AC-SCR-VOI-03-05 | Chế độ nghiêm túc bật | Trợ lý nói câu nhận lỗi, rồi người dùng chạm E8 | E8 giữ nét mặt trung tính, không đổi sang mặt buồn; chạm E8 chỉ làm mascot nhún nhẹ; dữ liệu của phiên không đổi |
 
 **10. Design system và prompt-seed**
 
-Biểu tượng trợ lý là hình mới, không có trong app hiện tại; các ô của E5 dùng component ô nhập của SCR-PAX-01 ở chế độ chỉ đọc.
+Mascot là nhân vật của Vexere; bộ nét mặt và chuyển động là phần mới, chờ thương hiệu theo OQ-VOI-23 của PRD-VOI; các ô của E5 dùng component ô nhập của SCR-PAX-01 ở chế độ chỉ đọc.
 
 ```
 Bối cảnh: màn hội thoại với trợ lý AI điền thông tin hành khách bằng giọng nói, bước 1 đặt vé máy bay nội địa trên app, đơn 2 người lớn, 1 trẻ em, 1 em bé.
 Ràng buộc: 390px dọc; chữ ≥16px; nút cao ≥48px ở nửa dưới; trạng thái có chữ và biểu tượng, không dựa riêng vào màu; chữ lấy nguyên từ i18n voice.* và pax.*; trợ lý xưng "em", gọi "anh/chị".
-Bố cục: thanh tiêu đề có nhãn "Giọng nói do AI tạo", nút "Giọng trợ lý", công tắc "Chế độ nghiêm túc"; dải 5 bước (4 hành khách, Liên hệ) có chữ trạng thái; khối đang hỏi thu gọn với các ô tự điền và nhãn "Điền bằng giọng nói", "Chưa xác nhận"; chữ chép dạng bong bóng (trợ lý trái, người dùng phải); dưới cùng vòng tròn trợ lý có mắt và miệng, sóng âm, chữ trạng thái, nút "Tạm dừng" và "Chuyển sang gõ".
+Bố cục: màn kiểu cuộc gọi nền xanh đậm; hàng trên có nhãn "Giọng nói do AI tạo", công tắc "Chế độ nghiêm túc"; dải 5 bước (4 hành khách, Liên hệ) có chữ trạng thái; giữa màn là mascot Vexere lớn trên quầng sáng, chữ "Trợ lý AI" uốn cong bên dưới, dải 4 chấm xanh lá khi nghe hoặc 4 cột xanh dương khi trợ lý nói, chữ trạng thái; phụ đề: câu người dùng vừa nói chữ nhỏ, câu trợ lý đang nói chữ lớn sáng dần theo chữ; khối đang hỏi thu gọn với các ô tự điền và nhãn "Điền bằng giọng nói", "Chưa xác nhận"; đáy màn ba nút tròn có chữ: "Chuyển sang gõ", micro "Tạm dừng" ở giữa, "Giọng nữ".
 Trạng thái phải có: trợ lý đang nói câu mở đầu; đang nghe; số giấy tờ 11 chữ số; ngày sinh trẻ em lệch loại khách; hỏi đánh vần LÊ/NÊ; tạm dừng; mất mạng; Chế độ nghiêm túc bật; hỏi lại một khối đã xác nhận; đọc lại tên người liên hệ; sửa tên người liên hệ bằng lời; khối liên hệ với email chờ chạm Xác nhận.
 Dữ liệu mẫu (giả): NGUYEN VAN MAU 12/03/1988 Nam 001099000000; TRAN THI MAU 05/08/1990 Nữ 001190000000.
 ```
@@ -336,7 +340,7 @@ Dữ liệu mẫu (giả): NGUYEN VAN MAU 12/03/1988 Nam 001099000000; TRAN THI 
 
 **2. Mục tiêu và bối cảnh (JTBD):** Sau khi nói xong một người, người đặt muốn nghe và nhìn lại đúng điều sẽ gửi hãng, nhất là tên in trên vé và số giấy tờ, để sửa trước khi đi tiếp. Bối cảnh: đang nói nhiều người liên tiếp nên dễ xác nhận theo thói quen `ASSUMPTION · CA-VOI-03`. Tần suất: một lần cho mỗi hành khách, thêm một lần sau mỗi lần sửa.
 
-**3. Bố cục và phân cấp thị giác:** Tấm trượt từ dưới, không che E4 của SCR-VOI-03. Trên xuống: `pax.title.block` và E1 nhãn giọng AI → dòng `pax.label.ticketName` cỡ chữ lớn nhất màn → các dòng trường (nhãn trái, giá trị phải) → dòng `pax.infant.with` với khối em bé → cảnh báo nếu có → nút chính `pax.action.confirm` → nút chữ `voice.action.switchToTyping`.
+**3. Bố cục và phân cấp thị giác:** Tấm trượt từ dưới, không che E4 của SCR-VOI-03. Trên xuống: mascot nhỏ, `pax.title.block` và E1 nhãn giọng AI → dòng `pax.label.ticketName` cỡ chữ lớn nhất màn → các dòng trường (nhãn trái, giá trị phải) → dòng `pax.infant.with` với khối em bé → cảnh báo nếu có → nút chính `pax.action.confirm` → nút chữ `voice.action.switchToTyping`.
 
 **4. Bảng Element**
 
@@ -399,7 +403,7 @@ Trạng thái phải có: khối người lớn; khối em bé có dòng đi cù
 
 **2. Mục tiêu và bối cảnh (JTBD):** Khi mọi người đã được đọc lại, người đặt muốn xem cả đoàn một lần theo đúng thứ tự sẽ gửi hãng, xác nhận rồi sang Tiện ích. Tần suất: một lần mỗi phiên nói.
 
-**3. Bố cục và phân cấp thị giác:** Màn toàn trang. Trên xuống: tiêu đề `voice.summary.title` và E1 nhãn giọng AI → danh sách khối theo thứ tự GBR-PAX-05, mỗi khối một thẻ: `pax.title.block`, dòng `pax.summary.collapsed`, dòng `pax.infant.with` với em bé → thẻ liên hệ → nút chính `voice.action.confirmAll` ở nửa dưới → nút chữ `voice.action.switchToTyping`.
+**3. Bố cục và phân cấp thị giác:** Màn toàn trang. Trên xuống: tiêu đề `voice.summary.title` và E1 nhãn giọng AI → mascot nhỏ cạnh câu trợ lý vừa đọc → danh sách khối theo thứ tự GBR-PAX-05, mỗi khối một thẻ: `pax.title.block`, dòng `pax.summary.collapsed`, dòng `pax.infant.with` với em bé → thẻ liên hệ → nút chính `voice.action.confirmAll` ở nửa dưới → nút chữ `voice.action.switchToTyping`.
 
 **4. Bảng Element**
 
@@ -516,10 +520,10 @@ Luồng chính bấm được ngay trên khung điện thoại từ `form`: Nói
 |---|---|---|---|
 | 1 | Phân cấp thị giác | Đạt | SCR-VOI-04: "Tên in trên vé" cỡ 20px, lớn nhất tấm trượt, vì đây là giá trị hãng kiểm |
 | 2 | Nhất quán | Đạt | Lỗi trên ô dùng `pax.error.*` như SCR-PAX-01; nhãn nguồn và nhãn chưa xác nhận giống quét giấy tờ |
-| 3 | Tối giản | Chưa | SCR-VOI-03 có 12 thành phần; E2 (giọng) và E3 (nghiêm túc) cùng nằm trên thanh tiêu đề. Bỏ E2 khỏi thanh, chuyển vào một nút "thêm" là phương án cần test |
-| 4 | Gần nhau | Đạt | E5 khối đang hỏi nằm ngay trên chữ chép, nên giá trị vừa nói và ô được ghi cùng trong một vùng nhìn |
-| 5 | Phản hồi | Đạt | Mỗi lượt có chữ chép hiện dần, chữ trạng thái đổi, ô được ghi có nhãn nguồn |
-| 6a | Một tay | Đạt | E10, E11 của SCR-VOI-03 và nút chính của SCR-VOI-04, SCR-VOI-05 ở nửa dưới, cao 48px |
+| 3 | Tối giản | Chưa | SCR-VOI-03 có 12 thành phần; bản 1.4 đưa E2 xuống đáy màn cùng E10, E11 nên hàng trên chỉ còn E1, E3, nhưng khối đang hỏi E5 nằm dưới sân khấu và phụ đề, có thể phải cuộn mới thấy. Thu nhỏ mascot khi khối có lỗi là phương án cần test |
+| 4 | Gần nhau | Đạt | Phụ đề E7 nằm ngay trên khối đang hỏi E5, nên câu vừa nói và ô được ghi cùng trong một vùng nhìn |
+| 5 | Phản hồi | Đạt | Mỗi lượt có phụ đề sáng dần, dải chỉ báo và nét mặt mascot đổi, chữ trạng thái đổi, ô được ghi có nhãn nguồn |
+| 6a | Một tay | Đạt | E2, E10, E11 của SCR-VOI-03 ở đáy màn, đường kính từ 52px; nút chính của SCR-VOI-04, SCR-VOI-05 ở nửa dưới, cao 48px |
 | 6b | Truy cập | Chưa | Chữ nội dung từ 16px, nút cao từ 48px; nhãn phụ từ 14px và chữ phụ của dải tiến độ 13px là miễn trừ ghi ở UI/UX Notes của PRD-VOI. Cách tránh chồng âm giữa trợ lý và VoiceOver, TalkBack chưa có (OQ-VOI-06) |
 | 6c | Mất mạng, hết phiên | Đạt | E12 báo mất mạng, dữ liệu giữ; im lặng và app ra nền đưa về Tạm dừng; Tạm dừng quá `voicePausedTimeoutMin` thì phiên kết thúc, dữ liệu giữ (BR-VOI-56) |
 | 6d | Trạng thái lỗi | Đạt | Prototype mở được qua `#state=` các trạng thái: micro bị từ chối, hỏi đánh vần, số giấy tờ 11 chữ số, ngày sinh trẻ em lệch loại khách, sai hai lần chuyển sang gõ, mất mạng, chuyển sang gõ giữa chừng, email chờ chạm xác nhận, đọc lại tên liên hệ, sửa tên liên hệ bằng lời, hỏi lại một khối đã xác nhận, còn lỗi chặn ở tóm tắt; các chỗ PRD-VOI còn câu hỏi mở có trạng thái riêng kèm ghi chú (`emailReadback`, `readbackOffline`, `reaskTyping`) |
@@ -534,8 +538,9 @@ Luồng chính bấm được ngay trên khung điện thoại từ `form`: Nói
 | # | Liên quan | Quyết định vẽ | Lý do | Ngày |
 |---|---|---|---|---|
 | DL-WF-VOI-01 | SCR-VOI-04 | Đọc lại là tấm trượt trên SCR-VOI-03, không phải màn mới | Giữ dải tiến độ trong tầm nhìn để người dùng biết còn mấy người; một màn mới làm mất vị trí trong phiên | 2026-12-19 |
-| DL-WF-VOI-02 | SCR-VOI-03, E5 | Khối đang hỏi hiện thu gọn trên chữ chép, không hiện cả form | Màn 390px không đủ chỗ cho 4 khối và chữ chép; người dùng chỉ cần thấy khối đang được ghi | 2026-12-19 |
-| DL-WF-VOI-03 | SCR-VOI-03, E8 | Hình trợ lý là vòng tròn trừu tượng, không phải hình người | Tôi quyết định ngày 19/12/2026: dùng biểu tượng, không mô tả ngoại hình; tránh người dùng tưởng là nhân viên thật (BR-VOI-40) | 2026-12-19 |
+| DL-WF-VOI-02 | SCR-VOI-03, E5 | Khối đang hỏi hiện thu gọn (bản 1.4: dưới phụ đề), không hiện cả form | Màn 390px không đủ chỗ cho 4 khối và chữ chép; người dùng chỉ cần thấy khối đang được ghi | 2026-12-19 |
+| DL-WF-VOI-03 | SCR-VOI-03, E8 | Hình trợ lý là vòng tròn trừu tượng, không phải hình người. Thay bằng DL-WF-VOI-04 từ bản 1.4 | Tôi quyết định ngày 19/12/2026: dùng biểu tượng, không mô tả ngoại hình; tránh người dùng tưởng là nhân viên thật (BR-VOI-40) | 2026-12-19 |
+| DL-WF-VOI-04 | SCR-VOI-03, E2, E7 → E11; SCR-VOI-02, SCR-VOI-04, SCR-VOI-05 | SCR-VOI-03 vẽ theo kiểu cuộc gọi: mascot lớn giữa màn, dải chỉ báo, phụ đề lượt gần nhất, ba nút tròn ở đáy; mascot thay vòng tròn trên các màn của phiên | Theo DL-VOI-14 của PRD-VOI, tôi quyết định ngày 23/12/2026. Mascot vẫn không phải hình người nên giữ được lý do của DL-WF-VOI-03 (BR-VOI-40). Phương án bị loại: khung chat bong bóng với vòng tròn trừu tượng của bản 1.3.6 | 2026-12-23 |
 
 ## Version History
 
@@ -550,3 +555,4 @@ Luồng chính bấm được ngay trên khung điện thoại từ `form`: Nói
 | 1.3.4 | 2026-12-20 | Đồng bộ với PRD-VOI 1.3.4. SCR-VOI-03: E4 bỏ vế "kể cả lượt đọc lại họ tên, số điện thoại liên hệ", các lượt đọc lại liên hệ trỏ OQ-VOI-15 (M-A); hàng hỏi đánh vần ghi giá trị theo GBR-PAX-36 và trỏ OQ-VOI-19 (mi-b); hàng email trỏ OQ-VOI-18. SCR-VOI-04, SCR-VOI-05: hàng Tạm dừng trỏ OQ-VOI-18 (M-C). Phiên bản của SCR-VOI-03, SCR-VOI-04, SCR-VOI-05 lên v1.3.4 (mi-f). Bảng trạng thái prototype ghi các ghi chú "minh hoạ, chưa quyết"; thêm trạng thái `emailReadback`, `readbackOffline`, `reaskTyping`. Prototype: tên liên hệ đổi theo khối 1 khi gõ trên SCR-PAX-01, khối 1 trống thì tên liên hệ trống (M-B, GBR-PAX-17, GBR-PAX-34); ghi chú `NOTE.contactRbState`, `NOTE.emailState`, `NOTE.pausedTaps`, `NOTE.spellBlank`, `NOTE.reaskSame`; `NOTE.reaskTiming` hiện cả trên SCR-PAX-01 khi khối đang chờ hỏi lại | Audit nhanh bản 1.3.3 (M-A → M-C, mi-b, mi-f); quyết định của tôi ngày 20/12/2026 |
 | 1.3.5 | 2026-12-21 | Mục 3: thêm "Ảnh các màn chính", tám ảnh PNG của prototype (`form`, `consent`, `intro`, `listening`, `readback1`, `ageMismatch`, `correct`, `summary`). Mục 2: danh mục kiểm của sơ đồ tách mỗi mục một dòng, giữ nguyên chữ. H1 bỏ gạch dài, khớp `title`. Sửa lần 2 trước khi nộp: nút lỗi số giấy tờ của sơ đồ và hàng số giấy tờ 11 chữ số của SCR-VOI-03 chỉ trêu khi là lỗi nhập (độ tin cậy từ `voiceFieldConfidence` trở lên) và còn lượt trêu, các trường hợp khác dùng `voice.err.docDigits` (BR-VOI-42, BR-VOI-44, AC-VOI-78); `consentRecord` thêm mã tài khoản (nếu có) theo GBR-PAX-26; SCR-VOI-02 trỏ câu hỏi mở về nội dung màn đồng ý (OQ-VOI-22); phiên bản của SCR-VOI-02, SCR-VOI-03 lên v1.3.5 | Rà soát trước khi nộp |
 | 1.3.6 | 2026-12-23 | Bỏ mã quyết định, câu hỏi và bước làm bài không tra được trong bộ nộp; lý do lựa chọn viết lại thành câu của tác giả. Không đổi quy tắc. | Bản nộp cho PO dễ đọc hơn |
+| 1.4 | 2026-12-23 | Đồng bộ với PRD-VOI 1.4. SCR-VOI-03 vẽ lại theo kiểu cuộc gọi: bố cục, E2 xuống đáy màn, E7 phụ đề thay chữ chép, E8 mascot, E9 dải chỉ báo, E10, E11 nút tròn; ma trận thêm chạm phụ đề, Default, Loading, Đang nghe ghi nét mặt mascot; AC-SCR-VOI-03-01 viết lại, thêm AC-SCR-VOI-03-03 → AC-SCR-VOI-03-05; prompt-seed vẽ lại. SCR-VOI-02, SCR-VOI-04, SCR-VOI-05 dùng mascot. Review mục 3 → 6a cập nhật. Thêm DL-WF-VOI-04 | Quyết định của tôi ngày 23/12/2026 |
