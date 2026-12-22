@@ -3,16 +3,16 @@ title: "Quét giấy tờ bằng AI, xử lý trong nước: luồng và đặc 
 code: SCN
 prd: "PRD-SCN-quet-giay-to-ai.md"
 status: draft
-version: "1.3.5"
+version: "1.3.6"
 date_created: 2026-12-19
-date_updated: 2026-12-21
+date_updated: 2026-12-23
 ---
 
 # Quét giấy tờ bằng AI, xử lý trong nước: luồng và đặc tả màn hình
 
 > Số hiệu màn mang tiền tố `SCR-SCN`. Rule trích từ `PRD-SCN-quet-giay-to-ai.md` và `../mod-dien-thong-tin-hanh-khach-ai-overview.md`; file này không đặt rule riêng.
 
-> Chuẩn ở `_quy-chuan/san-pham/05-mockup.md`. Chữ giao diện lấy nguyên từ `### i18n` của PRD-SCN (khoá `scan.*`) và của overview (khoá `pax.*`). Prototype: `mockup/quet-giay-to-ai.html`, mở từng trạng thái bằng `#state=<tên>` (bảng ở cuối mục 3).
+> Chữ giao diện lấy nguyên từ `### i18n` của PRD-SCN (khoá `scan.*`) và của overview (khoá `pax.*`). Prototype: `mockup/quet-giay-to-ai.html`, mở từng trạng thái bằng `#state=<tên>` (bảng ở cuối mục 3).
 
 ## 1. Luồng hiện tại
 
@@ -21,7 +21,7 @@ date_updated: 2026-12-21
 | # | Bước | Màn / ảnh | Cảm xúc (–2…+2) | Điểm gãy | Nhãn |
 |---|---|---|---|---|---|
 | 1 | Vào bước 1; "Chọn nhanh từ danh sách đã lưu" báo 0/4 với khách chưa lưu ai | Ảnh 1, Ảnh 2 | 0 | Không có cách điền nào khác ngoài gõ | FACT · RA-29 |
-| 2 | Lấy thông tin người đi cùng: tìm thẻ, ảnh hoặc tin nhắn, rồi quay lại app | Không có ảnh | –1 | Chuyển qua lại giữa app và nơi lưu thông tin | ASSUMPTION · M2-8 |
+| 2 | Lấy thông tin người đi cùng: tìm thẻ, ảnh hoặc tin nhắn, rồi quay lại app | Không có ảnh | –1 | Chuyển qua lại giữa app và nơi lưu thông tin | ASSUMPTION |
 | 3 | Gõ 19 ô cho 4 khách; bàn phím che khoảng 70% form | Ảnh 4, Ảnh 5, Ảnh 7 | –1 | Gõ lại từng chữ số của số định danh 12 số | FACT · RA-35, RA-45 |
 | 4 | Gõ ngày sinh và số giấy tờ; ô giấy tờ không kiểm định dạng | Ảnh 5, Ảnh 6 | –1 | Gõ thiếu một chữ số không bị báo | FACT · RA-43, RA-44 |
 | 5 | Bấm `Tiếp tục`; ngày sinh lệch cơ cấu thì gặp hộp "Bạn có thay đổi hành khách ?" | Ảnh 8 (lần 11:56) | –2 | Không nói khối nào lệch | FACT · RA-48 |
@@ -584,7 +584,7 @@ Trạng thái phải có: đang đọc; ảnh mờ; không có hành khách; m�
 |---|---|---|---|---|
 | Cách điền | Chỉ gõ hoặc chọn từ danh sách đã lưu `FACT · RA-29, RA-35` | Thêm nút "Quét giấy tờ" trong mỗi khối | RC-3 | BR-SCN-01 |
 | Số định danh 12 số | Gõ từng chữ số, không kiểm `FACT · RA-44` | Đọc từ mã QR trên máy, rồi qua VR-PAX-07 | RC-3, RC-2 | BR-SCN-06, GBR-PAX-22 |
-| Thông tin cả đoàn trong ảnh người thân gửi | Mở ảnh, gõ lại từng người `ASSUMPTION · M2-8` | Một ảnh, một màn soát, gán khối theo loại khách | RC-3, RC-1 | BR-SCN-16, BR-SCN-28 |
+| Thông tin cả đoàn trong ảnh người thân gửi | Mở ảnh, gõ lại từng người `ASSUMPTION` | Một ảnh, một màn soát, gán khối theo loại khách | RC-3, RC-1 | BR-SCN-16, BR-SCN-28 |
 | Người lớn vào khối trẻ em | Báo bằng hộp "Bạn có thay đổi hành khách ?" sau `Tiếp tục` `FACT · RA-48` | Báo ở màn soát, kèm khối trống cùng loại | RC-1 | BR-SCN-26 |
 | Tên trước khi giữ chỗ | Không có dòng tên in trên vé `FACT · RA-52` | Dòng "Tên in trên vé" ngay ở màn soát | RC-2 | GBR-PAX-11 |
 
@@ -620,8 +620,9 @@ Trạng thái phải có: đang đọc; ảnh mờ; không có hành khách; m�
 |---|---|---|---|
 | 1.0 | 2026-12-19 | Bản đầu: luồng A và B, SCR-SCN-01 → SCR-SCN-07, bảng trạng thái của prototype | Đi cùng PRD-SCN 1.0 |
 | 1.1 | 2026-12-19 | SCR-SCN-04: E11 khoá E15, E16 tới khi chọn; E15 ghi nút xác nhận theo từng thẻ và trường hợp không còn bản ghi được gán; thêm trạng thái `picker` (30 trạng thái) | Khớp prototype và BR-SCN-26 bản 1.1 |
-| 1.2 | 2026-12-20 | Luồng: nhánh Quét lại theo BR-SCN-39. SCR-SCN-04: E18 (Huỷ), E11 thêm trường hợp B (BR-SCN-41), hai dòng ma trận trạng thái mới. SCR-SCN-07: E9 (Nhập tay ở pha chụp), E2 trỏ BR-SCN-38. SCR-SCN-03: E6 đủ nút, nhãn trình đọc màn hình theo `scan.a11y.codeRead`. SCR-SCN-01: nhãn theo `scan.a11y.startFor`. Trạng thái prototype `wrongBlockB` (31 trạng thái) | Audit độc lập ngày 20/12/2026 (AF-02, AF-03, AF-08, BR-SCN-31 ở trường hợp B), M2-17; đi cùng PRD-SCN 1.2 |
-| 1.3 | 2026-12-20 | SCR-SCN-04: E10 hiện khi trường đã có giá trị khác giá trị đọc được, do người dùng gõ hay do AI điền (GBR-PAX-23 "chỉ ghi vào trường trống", GBR-PAX-35); E13 ghi thẻ bị đẩy theo BR-SCN-31; E5 dùng `pax.label.gender`; thêm dòng ma trận "Mở lại bằng Kiểm tra thông tin đã quét"; AC thêm AC-SCN-57, AC-SCN-58, AC-PAX-40, AC-PAX-41, AC-PAX-59. SCR-SCN-01: AC-SCN-57. Trạng thái prototype `reviewAgain` (32 trạng thái) | Audit nhanh bản 1.2 (N-01, N-03, N-13); quyết định M2-18; đi cùng PRD-SCN 1.3 |
-| 1.3.1 | 2026-12-20 | Luồng: thêm đường "Kiểm tra thông tin đã quét" → SCR-SCN-04 mở lại → Xác nhận (BR-SCN-36, BR-SCN-42, BR-SCN-43). SCR-SCN-04: ma trận "khối đã có giá trị" ghi trường trùng chuyển `confirmed = true` khi xác nhận (BR-SCN-35); dòng "Mở lại" ghi cờ và xoá giá trị đã bỏ; E3 trỏ điều kiện hiện sau khi đổi khối; E5 ghi bỏ giá trị ở màn mở lại; phi chức năng trỏ BR-SCN-44; AC tới AC-SCN-61. SCR-SCN-01: E19, AC-SCN-59. `title` bỏ gạch dài | Audit nhanh bản 1.3 (N-15, N-16 và nhận xét thêm); quyết định M2-19; đi cùng PRD-SCN 1.3.1 |
-| 1.3.4 | 2026-12-20 | H1 bỏ gạch dài. Luồng và dòng "Mở lại" của SCR-SCN-04 ghi màn mở lại không mang lựa chọn của lượt soát trước (BR-SCN-43). Dòng "khối đã có giá trị" thu về phạm vi BR-SCN-35 bản 1.3.4, phần còn lại trỏ OQ-SCN-10. AC tới AC-SCN-63; SCR-SCN-01 thêm AC-SCN-62. Trạng thái `reviewAgain` trỏ thêm AC-SCN-63; thêm trạng thái `rescanPending` có ghi chú OQ-SCN-10 (33 trạng thái) | Audit nhanh bản 1.3.3 (N-22, N-26); quyết định M2-21; đi cùng PRD-SCN 1.3.4 |
-| 1.3.5 | 2026-12-21 | Mục 3: thêm "Ảnh các màn chính", tám ảnh PNG của prototype (`form`, `method`, `consentB`, `reviewB`, `wrongBlock`, `lowConf`, `later`, `filledB`). Mục 2: danh mục kiểm của sơ đồ tách mỗi mục một dòng, giữ nguyên chữ. Sửa lần 2 trước khi nộp: mục 1 dẫn ảnh theo số Ảnh N của phụ lục bằng chứng discovery, mục 10, là ảnh có trong bộ nộp; SCR-SCN-02 dòng Loading và Mất mạng theo GBR-PAX-26, bản ghi đồng ý gửi lên máy chủ khi có mạng, bỏ chữ "trên thiết bị" | Rà soát trước khi nộp (P9) |
+| 1.2 | 2026-12-20 | Luồng: nhánh Quét lại theo BR-SCN-39. SCR-SCN-04: E18 (Huỷ), E11 thêm trường hợp B (BR-SCN-41), hai dòng ma trận trạng thái mới. SCR-SCN-07: E9 (Nhập tay ở pha chụp), E2 trỏ BR-SCN-38. SCR-SCN-03: E6 đủ nút, nhãn trình đọc màn hình theo `scan.a11y.codeRead`. SCR-SCN-01: nhãn theo `scan.a11y.startFor`. Trạng thái prototype `wrongBlockB` (31 trạng thái) | Audit độc lập ngày 20/12/2026 (AF-02, AF-03, AF-08, BR-SCN-31 ở trường hợp B), quyết định của tôi ngày 20/12/2026; đi cùng PRD-SCN 1.2 |
+| 1.3 | 2026-12-20 | SCR-SCN-04: E10 hiện khi trường đã có giá trị khác giá trị đọc được, do người dùng gõ hay do AI điền (GBR-PAX-23 "chỉ ghi vào trường trống", GBR-PAX-35); E13 ghi thẻ bị đẩy theo BR-SCN-31; E5 dùng `pax.label.gender`; thêm dòng ma trận "Mở lại bằng Kiểm tra thông tin đã quét"; AC thêm AC-SCN-57, AC-SCN-58, AC-PAX-40, AC-PAX-41, AC-PAX-59. SCR-SCN-01: AC-SCN-57. Trạng thái prototype `reviewAgain` (32 trạng thái) | Audit nhanh bản 1.2 (N-01, N-03, N-13); quyết định của tôi ngày 20/12/2026; đi cùng PRD-SCN 1.3 |
+| 1.3.1 | 2026-12-20 | Luồng: thêm đường "Kiểm tra thông tin đã quét" → SCR-SCN-04 mở lại → Xác nhận (BR-SCN-36, BR-SCN-42, BR-SCN-43). SCR-SCN-04: ma trận "khối đã có giá trị" ghi trường trùng chuyển `confirmed = true` khi xác nhận (BR-SCN-35); dòng "Mở lại" ghi cờ và xoá giá trị đã bỏ; E3 trỏ điều kiện hiện sau khi đổi khối; E5 ghi bỏ giá trị ở màn mở lại; phi chức năng trỏ BR-SCN-44; AC tới AC-SCN-61. SCR-SCN-01: E19, AC-SCN-59. `title` bỏ gạch dài | Audit nhanh bản 1.3 (N-15, N-16 và nhận xét thêm); quyết định của tôi ngày 20/12/2026; đi cùng PRD-SCN 1.3.1 |
+| 1.3.4 | 2026-12-20 | H1 bỏ gạch dài. Luồng và dòng "Mở lại" của SCR-SCN-04 ghi màn mở lại không mang lựa chọn của lượt soát trước (BR-SCN-43). Dòng "khối đã có giá trị" thu về phạm vi BR-SCN-35 bản 1.3.4, phần còn lại trỏ OQ-SCN-10. AC tới AC-SCN-63; SCR-SCN-01 thêm AC-SCN-62. Trạng thái `reviewAgain` trỏ thêm AC-SCN-63; thêm trạng thái `rescanPending` có ghi chú OQ-SCN-10 (33 trạng thái) | Audit nhanh bản 1.3.3 (N-22, N-26); quyết định của tôi ngày 20/12/2026; đi cùng PRD-SCN 1.3.4 |
+| 1.3.5 | 2026-12-21 | Mục 3: thêm "Ảnh các màn chính", tám ảnh PNG của prototype (`form`, `method`, `consentB`, `reviewB`, `wrongBlock`, `lowConf`, `later`, `filledB`). Mục 2: danh mục kiểm của sơ đồ tách mỗi mục một dòng, giữ nguyên chữ. Sửa lần 2 trước khi nộp: mục 1 dẫn ảnh theo số Ảnh N của phụ lục bằng chứng discovery, mục 10, là ảnh có trong bộ nộp; SCR-SCN-02 dòng Loading và Mất mạng theo GBR-PAX-26, bản ghi đồng ý gửi lên máy chủ khi có mạng, bỏ chữ "trên thiết bị" | Rà soát trước khi nộp |
+| 1.3.6 | 2026-12-23 | Bỏ mã quyết định, câu hỏi và bước làm bài không tra được trong bộ nộp; lý do lựa chọn viết lại thành câu của tác giả. Không đổi quy tắc. | Người đọc bài không tra được các mã này |

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype · Form nền C1: hiện tại và đề xuất</title>
+<!--
+  Prototype cho bài take-home Vexere Flight: form nền C1 của bước "Nhập thông tin hành khách".
+  Đặc tả: ../mod-dien-thong-tin-hanh-khach-ai-overview.md (GBR-PAX, VR-PAX, i18n pax.*), ../WF-PAX-form-nen.md (SCR-PAX-01).
+  HTML + CSS + JS thuần, mở offline. Không fetch, không font ngoài, không gửi dữ liệu đi đâu. Dữ liệu là dữ liệu giả.
+  Mở một trạng thái: #mode=c1&state=<tên> hoặc #mode=cur&state=<tên>; #mode=compare là ảnh trước/sau. Thêm &shot=1 để ẩn bảng điều khiển.
+-->
+<style>
+  :root{
+    --blue:#1559c5; --ink:#1d2433; --ink2:#4a5468; --line:#d6dbe4; --bg:#eef1f6;
+    --red:#b3261e; --red-bg:#fdecea; --org:#8a4b00; --org-line:#e08a00; --org-bg:#fff4e0;
+    --green:#1e6b3a; --green-bg:#e6f4ea; --navy:#0e2d5c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;color:var(--ink);background:#c9ced8}
+  #banner{position:sticky;top:0;z-index:50;background:#20242c;color:#fff;font-size:14px;line-height:20px;padding:8px 12px;text-align:center}
+  #wrap{display:flex;gap:24px;align-items:flex-start;padding:16px;flex-wrap:wrap}
+  .device{width:410px;height:864px;border:10px solid #14171c;border-radius:36px;overflow:hidden;background:var(--bg);flex:none;position:relative}
+  .phone{width:100%;height:100%;position:relative;display:flex;flex-direction:column;overflow:hidden}
+  body.shot{background:var(--bg)}
+  body.shot #wrap{padding:0;gap:0}
+  body.shot #panel{display:none}
+  body.shot .device{border:0;border-radius:0;width:390px;height:844px}
+  body.shot:not(.cmp) #banner{width:390px;font-size:13px;padding:8px 6px}
+
+  .appbar{background:var(--blue);color:#fff;flex:none}
+  .appbar .row{display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:17px;font-weight:600}
+  .stepper{display:flex;justify-content:space-between;padding:4px 16px 12px;font-size:16px;color:#dfe8fb}
+  .stepper span b{display:inline-block;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--blue);text-align:center;line-height:26px;margin-right:4px}
+  .stepper span.off b{background:#7fa2df;color:#fff}
+  .trip{background:#fff;margin:0 12px 12px;border-radius:10px;padding:10px 12px;color:var(--ink)}
+  .trip .r1{display:flex;justify-content:space-between;font-weight:600}
+  .trip .r1 a{color:var(--blue)}
+  .trip .r2{color:var(--ink2);margin-top:2px}
+  .body{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scroll-behavior:smooth}
+  .sec-title{font-size:18px;font-weight:700;margin:16px 16px 4px}
+  .age-hint{margin:0 16px 12px;color:var(--ink2)}
+  .guide{margin:0 12px 12px;border:1px solid var(--blue);border-radius:8px;background:#fff;padding:8px 12px;font-size:15px;color:var(--ink2)}
+  .guide b{color:var(--ink)}
+
+  .block{background:#fff;margin:0 12px 12px;border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+  .block.has-err{border-color:var(--red);border-width:2px}
+  .blk-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;cursor:pointer}
+  .blk-title{font-weight:700;font-size:17px;line-height:22px}
+  .blk-sub{color:var(--ink2);margin-top:2px}
+  .field{margin-top:12px}
+  .lbl{font-size:16px;color:var(--ink2);margin-bottom:4px}
+  .lbl .req{color:var(--red)}
+  .inp{width:100%;font:inherit;font-size:17px;min-height:48px;border:1px solid #b9c1cf;border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink)}
+  .inp::placeholder{color:#8a93a6}
+  .inp.e{border-color:var(--red);border-width:2px}
+  .inp.w{border-color:var(--org-line);border-width:2px}
+  .ticket{margin-top:8px;font-size:16px;font-weight:700}
+  .msg{display:flex;gap:6px;align-items:flex-start;margin-top:6px;line-height:21px}
+  .msg svg{flex:none;width:18px;height:18px;margin-top:2px}
+  .msg.err{color:var(--red)}
+  .msg.warn{color:var(--org)}
+  .msg.hint{color:var(--ink2)}
+  .msg .lnk{color:var(--blue);font-weight:600;text-decoration:underline;margin-left:4px;cursor:pointer}
+  .gender{display:flex;gap:24px;margin-top:12px}
+  .gender label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:17px}
+  .gender input{width:22px;height:22px}
+  .collapsed{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+  .collapsed .sum{font-weight:600;line-height:22px}
+  .collapsed .t{font-weight:700;font-size:17px}
+  .contact{background:#fff;margin:0 12px 12px;border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+  .chk{display:flex;gap:10px;align-items:flex-start;min-height:48px;padding:8px 0;cursor:pointer}
+  .chk input{width:22px;height:22px;flex:none;margin-top:1px}
+  .total{background:#fff;padding:12px 16px 16px;border-top:1px solid var(--line);flex:none}
+  .total .r{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .total .r b{font-size:18px}
+  .total .sub{color:var(--ink2)}
+  .btn{font:inherit;font-size:16px;min-height:48px;border-radius:10px;padding:10px 16px;cursor:pointer;border:1px solid transparent;font-weight:600}
+  .btn-primary{background:var(--blue);color:#fff;width:100%}
+  .cur .btn-primary{background:var(--navy)}
+  .btn-outline{background:#fff;color:var(--blue);border-color:var(--blue)}
+  .scrim{position:absolute;inset:0;background:rgba(10,15,25,.55);z-index:20;display:flex;align-items:center}
+  .dialog{background:#fff;margin:auto 16px;border-radius:14px;padding:18px;width:100%;max-height:90%;overflow:auto}
+  .dialog h2{font-size:19px;margin:0 0 10px;text-align:center}
+  .dialog p{margin:6px 0;line-height:22px}
+  .dialog ul{margin:4px 0 8px 0;padding-left:20px;line-height:22px}
+  .dlg-actions{display:flex;gap:12px;margin-top:16px}
+  .dlg-actions .btn{flex:1}
+  .dlg-row{padding:8px 0;border-bottom:1px solid var(--line);line-height:22px}
+  .dlg-row .k{font-weight:700}
+  .tag{display:inline-block;font-size:13px;font-weight:600;background:#e8eefb;color:var(--blue);border-radius:10px;padding:1px 8px;margin-left:6px}
+
+  #panel{width:330px;background:#fff;border-radius:12px;padding:14px 16px;font-size:15px;line-height:21px}
+  #panel h3{margin:4px 0 8px;font-size:16px}
+  #panel button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;padding:7px 10px;margin:3px 0;border:1px solid var(--line);border-radius:8px;background:#f7f8fb;cursor:pointer}
+  #panel button.on{background:#e3ecfd;border-color:var(--blue);font-weight:600}
+  #note{margin-top:12px;padding:10px 12px;background:#f4f1fb;border-radius:8px;color:#3d2a6b}
+  #note code{font-size:13px}
+
+  /* ảnh trước / sau */
+  body.cmp .device{display:none}
+  #cmp{display:none}
+  body.cmp #cmp{display:flex;gap:28px;padding:20px 24px 24px;background:var(--bg);align-items:flex-start}
+  body.cmp.shot #cmp{width:860px}
+  .cmp-col{width:390px}
+  .cmp-cap{font-size:16px;font-weight:700;margin:0 0 4px}
+  .cmp-sub{font-size:14px;color:var(--ink2);margin:0 0 10px;min-height:40px}
+  .cmp-col .block{margin:0}
+  .cmp-arrow{align-self:center;font-size:32px;color:var(--ink2)}
+  .cmp-foot{font-size:14px;color:var(--ink2);margin-top:10px;line-height:20px}
+</style>
+</head>
+<body>
+<div id="banner">Prototype cho bài take-home, không phải trang của Vexere. Dữ liệu là dữ liệu giả.</div>
+<div id="wrap">
+  <div class="device"><div class="phone" id="phone"></div></div>
+  <div id="cmp"></div>
+  <div id="panel">
+    <h3>Đề xuất · form nền C1</h3>
+    <button data-go="mode=c1&state=default">1. Form trống, khối ghi loại khách</button>
+    <button data-go="mode=c1&state=ticket">2. "Tên in trên vé" và cảnh báo họ lặp</button>
+    <button data-go="mode=c1&state=mismatch">3. Ngày sinh lệch loại khách, báo ngay tại ô</button>
+    <button data-go="mode=c1&state=contact">4. Khối đã xong tự gấp, liên hệ lấy từ Hành khách 1</button>
+    <button data-go="mode=c1&state=blocked">5. Bấm Tiếp tục khi còn khối lệch</button>
+    <button data-go="mode=c1&state=confirm">6. Hộp xác nhận theo thứ tự khối</button>
+    <h3 style="margin-top:14px">Hiện tại · mô phỏng lại app</h3>
+    <button data-go="mode=cur&state=default">7. Bốn khối "Hành khách N" giống nhau</button>
+    <button data-go="mode=cur&state=mismatch">8. Ngày sinh 14 tuổi ở khối trẻ em: không báo gì</button>
+    <button data-go="mode=cur&state=dialog">9. Bấm Tiếp tục: hộp "Bạn có thay đổi hành khách ?"</button>
+    <h3 style="margin-top:14px">So sánh</h3>
+    <button data-go="mode=compare">10. Hành khách 3: trước và sau</button>
+    <div id="note"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const FLIGHT = new Date(2027, 0, 7);               // ngày bay chặng đầu, dữ liệu giả
+const TODAY = new Date(2026, 11, 23);
+const PAX = [
+  {n:1, type:'adult'}, {n:2, type:'adult'}, {n:3, type:'child'}, {n:4, type:'infant', with:1}
+];
+const T = { // chữ lấy nguyên từ bảng i18n pax.* của tệp tổng quan
+  type:{adult:'Người lớn', child:'Trẻ em', infant:'Em bé'},
+  range:{adult:'từ 12 tuổi', child:'2–11 tuổi', infant:'dưới 2 tuổi'},
+  ageRule: d => `Tuổi tính vào ngày bay ${d}.`,
+  lastName:'Họ', firstName:'Tên đệm và tên', dob:'Ngày sinh (DD/MM/YYYY)',
+  docAdult:'Số định danh (CCCD) hoặc số hộ chiếu', docChild:'Số định danh của trẻ',
+  hintDocChild:'Thường in trên giấy khai sinh cấp từ năm 2016, hoặc trên thẻ căn cước của trẻ.',
+  ticket:(l,f)=>`Tên in trên vé: ${l} / ${f}`,
+  contactIsPax1:'Người liên hệ là Hành khách 1',
+  infantWith:n=>`đi cùng Hành khách ${n}`,
+  required:f=>`Vui lòng nhập ${f}.`, nameNoLetter:f=>`${f} phải có ít nhất 1 chữ cái A–Z.`,
+  dobFormat:'Nhập ngày sinh có thật theo dạng DD/MM/YYYY.', dobFuture:'Ngày sinh không được sau hôm nay.',
+  ageMismatch:(age,type,range)=>`Ngày sinh này ứng với ${age} tuổi vào ngày bay. Khối này dành cho ${type} ${range}. Kiểm tra lại ngày sinh, hoặc tìm vé mới nếu cơ cấu khách đã đổi.`,
+  searchAgain:'Tìm vé mới',
+  nameOneChar:'Tên chỉ có 1 chữ cái. Hãng có thể từ chối tên này; kiểm tra lại theo giấy tờ.',
+  surnameRepeated:l=>`Họ ${l} đang lặp lại ở đầu ô Tên đệm và tên. Ô này chỉ ghi tên đệm và tên.`,
+  nonLatin:c=>`Tên chỉ gồm chữ cái A–Z. Kiểm tra lại các ký tự: ${c}.`,
+  docDigits:'Số định danh gồm 12 chữ số. Kiểm tra lại xem có gõ nhầm số nào không.',
+  docChars:'Số hộ chiếu chỉ gồm chữ cái A–Z và chữ số, không có khoảng trắng.',
+  genderRequired:'Chọn Nam hoặc Nữ.', continue:'Tiếp tục'
+};
+const SAMPLE = {
+  1:{l:'Nguyễn', f:'Văn Mẫu', dob:'12/03/1988', g:'m', doc:'001099000000'},
+  2:{l:'Trần', f:'Thị Mẫu', dob:'05/08/1990', g:'f', doc:'001190000000'},
+  3:{l:'Nguyễn', f:'Minh Mẫu', dob:'02/05/2018', g:'m', doc:'001218000000'},
+  4:{l:'Nguyễn', f:'An Mẫu', dob:'10/10/2025', g:'f', doc:'001225000000'}
+};
+const NOTES = {
+  'c1-default':'Mỗi khối ghi loại khách và khoảng tuổi theo cơ cấu đã chọn khi tìm chuyến (<code>GBR-PAX-01, 02</code>). Dòng "Tuổi tính vào ngày bay" ở đầu form (<code>GBR-PAX-06</code>). Khối trẻ em, em bé có nhãn giấy tờ riêng (<code>GBR-PAX-15</code>). Khối em bé ghi người lớn đi cùng (<code>GBR-PAX-03</code>). Gõ thử vào form: mọi quy tắc đang chạy.',
+  'c1-ticket':'Tên được chuẩn hoá (in hoa, bỏ dấu, Đ thành D) và hiện thành dòng "Tên in trên vé" sau mỗi ký tự (<code>GBR-PAX-10, 11</code>). Họ lặp ở đầu ô Tên đệm và tên là cảnh báo mềm, vẫn cho đi tiếp (<code>GBR-PAX-13</code>). Hiện nay tên kiểu này qua được bước 1 và bị từ chối ở bước 3 (<code>FACT · RA-46, RA-52</code>).',
+  'c1-mismatch':'Ngày sinh 02/05/2012 ứng với 14 tuổi vào ngày bay, trong khi khối 3 dành cho trẻ em. Lỗi hiện ngay khi rời ô, ở đúng khối, kèm "Tìm vé mới" (<code>VR-PAX-05, GBR-PAX-07</code>). Hiện nay app chỉ báo sau khi bấm Tiếp tục và không nói khối nào (<code>FACT · RA-48</code>).',
+  'c1-contact':'Khối đủ trường, không lỗi, không cảnh báo thì gấp thành một dòng khi rời khối (<code>GBR-PAX-18</code>); chạm để mở lại. Ô "Người liên hệ là Hành khách 1" mặc định không chọn; chọn thì họ tên liên hệ lấy từ khối 1 và đổi theo khối 1 (<code>GBR-PAX-17</code>). Hiện nay phải gõ lại họ tên (<code>FACT · RA-37</code>).',
+  'c1-blocked':'Còn khối lệch loại khách thì Tiếp tục không sang Tiện ích; form cuộn tới khối lỗi đầu tiên (<code>GBR-PAX-08</code>). Hộp "Bạn có thay đổi hành khách ?" được gỡ khi cờ C1 bật (<code>GBR-PAX-09</code>).',
+  'c1-confirm':'Hộp xác nhận cuối bước dùng cùng thứ tự khối và ghi loại khách, tên in trên vé, ngày sinh, số giấy tờ (<code>GBR-PAX-05</code>). Chữ của hộp xác nhận là minh hoạ; app hiện tại có hộp xác nhận họ tên và ngày sinh (<code>FACT · RA-50</code>).',
+  'cur-default':'Mô phỏng lại app Vexere iOS theo ảnh chụp ngày 17/12/2026 (ảnh đã che ở <code>image UI/App-da-che/</code>). Bốn khối chỉ ghi "Hành khách N", không ghi ai là trẻ em hay em bé (<code>FACT · R-10, RA-32</code>). Ô giấy tờ còn chữ CMND (<code>FACT · R-08</code>).',
+  'cur-mismatch':'Gõ ngày sinh 14 tuổi vào khối thứ 3 (khối dành cho trẻ em): app không báo gì khi rời ô (<code>FACT · RA-48</code>).',
+  'cur-dialog':'Chỉ khi bấm Tiếp tục mới hiện hộp này. Hộp không nói khối nào lệch; chỉ có "Trở lại" và "Tìm vé mới" (<code>FACT · RA-48</code>). Chữ trong hộp chép theo ảnh 5484.',
+  'compare':'Ảnh trước/sau dùng ở README. Bên trái mô phỏng lại app hiện tại theo ảnh chụp 17/12/2026; bên phải là đề xuất C1.'
+};
+
+const ICON = {
+  err:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>',
+  up:'▲', down:'▼'
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDate = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+
+/* ---------- quy tắc ---------- */
+function norm(s){
+  return s.replace(/[Đđ]/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+}
+function parseDob(s){
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s||''); if(!m) return null;
+  const d = new Date(+m[3], +m[2]-1, +m[1]);
+  return (d.getDate()==+m[1] && d.getMonth()==+m[2]-1) ? d : null;
+}
+function ageYears(dob){ let a = FLIGHT.getFullYear()-dob.getFullYear(); const m = FLIGHT.getMonth()-dob.getMonth(); if(m<0 || (m===0 && FLIGHT.getDate()<dob.getDate())) a--; return a; }
+function ageDays(dob){ return Math.floor((FLIGHT-dob)/86400000); }
+function inBand(type, dob){
+  const y = ageYears(dob);
+  if(type==='adult') return y>=12;
+  if(type==='child') return y>=2 && y<12;
+  return y<2 && ageDays(dob)>=14;
+}
+function nameChecks(p){
+  const out = {l:[], f:[]};
+  const L = norm(p.l||''), F = norm(p.f||'');
+  [['l',L],['f',F]].forEach(([k,v])=>{
+    const letters = (v.match(/[A-Z]/g)||[]).length;
+    if(letters>=1 && letters<2) out[k].push({lv:'warn', t:T.nameOneChar});
+    const bad = [...new Set((v.match(/[^A-Z ]/g)||[]))];
+    if(letters>=1 && bad.length) out[k].push({lv:'warn', t:T.nonLatin(bad.join(' '))});
+  });
+  if(L && F && (F===L || F.startsWith(L+' '))) out.f.push({lv:'warn', t:T.surnameRepeated(L)});
+  return out;
+}
+function validate(p, type, touched, all){
+  const e = {}; // field -> [{lv,t,act}]
+  const add=(k,o)=>{(e[k]=e[k]||[]).push(o);};
+  const show = k => all || touched[k];
+  if(show('l')){ const L=norm(p.l||''); if(!L) add('l',{lv:'err',t:T.required('Họ')}); else if(!/[A-Z]/.test(L)) add('l',{lv:'err',t:T.nameNoLetter('Họ')}); }
+  if(show('f')){ const F=norm(p.f||''); if(!F) add('f',{lv:'err',t:T.required('Tên đệm và tên')}); else if(!/[A-Z]/.test(F)) add('f',{lv:'err',t:T.nameNoLetter('Tên đệm và tên')}); }
+  const nc = nameChecks(p);
+  if(show('l')) nc.l.forEach(o=>add('l',o));
+  if(show('f')) nc.f.forEach(o=>add('f',o));
+  if(show('dob')){
+    if(!p.dob) add('dob',{lv:'err',t:T.required('Ngày sinh')});
+    else { const d=parseDob(p.dob);
+      if(!d) add('dob',{lv:'err',t:T.dobFormat});
+      else if(d>TODAY) add('dob',{lv:'err',t:T.dobFuture});
+      else if(!inBand(type,d)) add('dob',{lv:'err',t:T.ageMismatch(ageYears(d),T.type[type],T.range[type]),act:true});
+    }
+  }
+  if(all && !p.g) add('g',{lv:'err',t:T.genderRequired});
+  if(show('doc')){
+    const v=(p.doc||'').trim(); const lbl = type==='adult'?T.docAdult:T.docChild;
+    if(!v) add('doc',{lv:'err',t:T.required(lbl)});
+    else if(/^\d+$/.test(v)){ if(v.length!==12) add('doc',{lv:'err',t:T.docDigits}); }
+    else if(!/^[A-Za-z0-9]+$/.test(v)) add('doc',{lv:'err',t:T.docChars});
+  }
+  return e;
+}
+const hasErr = e => Object.values(e).some(a=>a.some(o=>o.lv==='err'));
+const hasAny = e => Object.values(e).some(a=>a.length);
+const complete = p => p.l && p.f && p.dob && p.g && p.doc;
+
+/* ---------- trạng thái ---------- */
+let S;
+function fresh(){ return {data:{1:{},2:{},3:{},4:{}}, touched:{1:{},2:{},3:{},4:{}}, collapsed:{}, contactIs1:false, contact:{name:'',phone:'',email:''}, all:false, dialog:null}; }
+function fill(n, over){ S.data[n] = Object.assign({}, SAMPLE[n], over||{}); S.touched[n]={l:1,f:1,dob:1,doc:1}; }
+
+/* ---------- vẽ: đề xuất C1 ---------- */
+function msgHtml(list){
+  return (list||[]).map(o=>`<div class="msg ${o.lv==='err'?'err':'warn'}" role="${o.lv==='err'?'alert':'status'}">${o.lv==='err'?ICON.err:ICON.warn}<span>${esc(o.t)}${o.act?`<span class="lnk">${T.searchAgain}</span>`:''}</span></div>`).join('');
+}
+function cls(list){ if(!list||!list.length) return ''; return list.some(o=>o.lv==='err')?'e':'w'; }
+function c1Block(px, opts){
+  opts = opts||{};
+  const p = S.data[px.n], e = validate(p, px.type, S.touched[px.n], S.all);
+  const title = `Hành khách ${px.n} · ${T.type[px.type]} ${T.range[px.type]}`;
+  if(S.collapsed[px.n] && !opts.forceOpen){
+    const doc = (p.doc||''); 
+    return `<div class="block" data-n="${px.n}"><div class="collapsed" data-open="${px.n}"><div><div class="t">${esc(title)}</div><div class="sum">${esc(norm(p.l))} ${esc(norm(p.f))} · ${esc(p.dob)} · ${esc(doc.slice(-4))}</div></div><span>${ICON.down}</span></div></div>`;
+  }
+  const L = norm(p.l||''), F = norm(p.f||'');
+  const docLbl = px.type==='adult'?T.docAdult:T.docChild;
+  return `<div class="block ${hasErr(e)?'has-err':''}" data-n="${px.n}" id="blk${px.n}">
+    <div class="blk-head"><div><div class="blk-title">${esc(title)}</div>${px.with?`<div class="blk-sub">${esc(T.infantWith(px.with))}</div>`:''}</div><span>${ICON.up}</span></div>
+    <div class="field"><div class="lbl">${T.lastName} <span class="req">*</span></div>
+      <input class="inp ${cls(e.l)}" data-k="l" value="${esc(p.l||'')}" autocomplete="family-name">${msgHtml(e.l)}</div>
+    <div class="field"><div class="lbl">${T.firstName} <span class="req">*</span></div>
+      <input class="inp ${cls(e.f)}" data-k="f" value="${esc(p.f||'')}" autocomplete="given-name">${msgHtml(e.f)}</div>
+    ${(L||F)?`<div class="ticket" data-ticket>${esc(T.ticket(L,F))}</div>`:'<div class="ticket" data-ticket></div>'}
+    <div class="field"><div class="lbl">${T.dob} <span class="req">*</span></div>
+      <input class="inp ${cls(e.dob)}" data-k="dob" inputmode="numeric" value="${esc(p.dob||'')}" placeholder="DD/MM/YYYY">${msgHtml(e.dob)}</div>
+    <div class="gender" role="radiogroup" aria-label="Giới tính">
+      <label><input type="radio" name="g${px.n}" data-k="g" value="m" ${p.g==='m'?'checked':''}>Nam</label>
+      <label><input type="radio" name="g${px.n}" data-k="g" value="f" ${p.g==='f'?'checked':''}>Nữ</label></div>${msgHtml(e.g)}
+    <div class="field"><div class="lbl">${docLbl} <span class="req">*</span></div>
+      <input class="inp ${cls(e.doc)}" data-k="doc" value="${esc(p.doc||'')}" ${px.type!=='adult'?'inputmode="numeric"':''}>
+      ${px.type!=='adult'?`<div class="msg hint"><span>${esc(T.hintDocChild)}</span></div>`:''}${msgHtml(e.doc)}</div>
+  </div>`;
+}
+function contactName(){ return S.contactIs1 ? (norm(S.data[1].l||'')+' '+norm(S.data[1].f||'')).trim() : S.contact.name; }
+function appbar(){
+  return `<div class="appbar"><div class="row">← Hà Nội ⇄ Hồ Chí Minh</div>
+    <div class="stepper"><span><b>1</b>Nhập thông tin</span><span class="off"><b>2</b>Tiện ích</span><span class="off"><b>3</b>Thanh toán</span></div>
+    <div class="trip"><div class="r1"><span>HAN - Nội Bài → SGN - Tân Sơn Nhất</span><a>Chi tiết</a></div><div class="r2">ĐI · Thứ Năm, 07/01/2027 · Vietjet</div></div></div>`;
+}
+function total(){ return `<div class="total"><div class="r"><span>Tổng cộng cho 4 người<div class="sub">Đã bao gồm thuế, phí</div></span><b>6.308.453đ</b></div><button class="btn btn-primary" id="cont">${T.continue}</button></div>`; }
+function renderC1(){
+  const ph = document.getElementById('phone');
+  ph.className = 'phone';
+  ph.innerHTML = appbar() + `<div class="body" id="body">
+    <div class="sec-title">Thông tin hành khách</div>
+    <div class="age-hint">${esc(T.ageRule(fmtDate(FLIGHT)))}</div>
+    <div class="guide"><b>Hướng dẫn nhập tên:</b> ghi in hoa, không dấu, đúng như trên giấy tờ. Ví dụ: NGUYEN / VAN A.</div>
+    ${PAX.map(px=>c1Block(px)).join('')}
+    <div class="sec-title">Thông tin liên hệ</div>
+    <div class="contact">
+      <label class="chk"><input type="checkbox" id="c1chk" ${S.contactIs1?'checked':''}><span>${T.contactIsPax1}</span></label>
+      <div class="field" style="margin-top:4px"><div class="lbl">Họ và tên <span class="req">*</span></div><input class="inp" id="cname" value="${esc(contactName())}"></div>
+      <div class="field"><div class="lbl">Số điện thoại <span class="req">*</span></div><input class="inp" id="cphone" inputmode="tel" value="${esc(S.contact.phone)}"></div>
+      <div class="field"><div class="lbl">Email nhận vé điện tử <span class="req">*</span></div><input class="inp" id="cmail" inputmode="email" value="${esc(S.contact.email)}"></div>
+    </div><div style="height:8px"></div></div>` + total() + dialogHtml();
+  bindC1();
+}
+function dialogHtml(){
+  if(S.dialog==='confirm'){
+    return `<div class="scrim"><div class="dialog"><h2>Kiểm tra thông tin hành khách</h2>
+      ${PAX.map(px=>{const p=S.data[px.n]; return `<div class="dlg-row"><div class="k">Hành khách ${px.n} · ${T.type[px.type]}</div>${esc(norm(p.l))} / ${esc(norm(p.f))}<br>${esc(p.dob)} · ${esc(p.doc)}</div>`;}).join('')}
+      <div class="dlg-actions"><button class="btn btn-outline" data-close>Sửa lại</button><button class="btn btn-primary" data-close>Xác nhận</button></div></div></div>`;
+  }
+  if(S.dialog==='curMismatch'){
+    return `<div class="scrim"><div class="dialog"><h2>Bạn có thay đổi hành khách ?</h2>
+      <p>Tìm kiếm ban đầu là 2 Người lớn, 1 Trẻ em, 1 Em bé<br>Tuy nhiên, bạn đang chọn 3 Người lớn, 1 Em bé</p>
+      <p><b>Tuổi được tính vào ngày khởi hành.</b> Quy ước:</p>
+      <ul><li>Người lớn: từ 12 tuổi trở lên</li><li>Trẻ em: từ 2 đến dưới 12 tuổi</li><li>Em bé: dưới 2 tuổi</li></ul>
+      <p>Bạn muốn tìm vé mới cho những hành khách đã thay đổi không?</p>
+      <div class="dlg-actions"><button class="btn btn-outline" data-close style="color:var(--navy);border-color:#c3cad6">Trở lại</button><button class="btn btn-primary" style="background:var(--navy)" data-close>Tìm vé mới</button></div></div></div>`;
+  }
+  return '';
+}
+function focusFieldAfterRender(n,k){ const el=document.querySelector(`.block[data-n="${n}"] [data-k="${k}"]`); if(el && el.type!=='radio'){ el.focus(); const v=el.value; el.setSelectionRange && el.setSelectionRange(v.length,v.length);} }
+function bindC1(){
+  const body = document.getElementById('body');
+  body.querySelectorAll('.block').forEach(b=>{
+    const n = +b.dataset.n;
+    b.querySelectorAll('[data-k]').forEach(inp=>{
+      const k = inp.dataset.k;
+      if(k==='g'){ inp.addEventListener('change',()=>{ S.data[n].g=inp.value; maybeCollapse(n); }); return; }
+      inp.addEventListener('input',()=>{
+        let v = inp.value;
+        if(k==='dob'){ const d=v.replace(/\D/g,'').slice(0,8); v = d.length>4? d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4) : d.length>2? d.slice(0,2)+'/'+d.slice(2) : d; inp.value=v; }
+        S.data[n][k]=v;
+        if(k==='l'||k==='f'){ const L=norm(S.data[n].l||''),F=norm(S.data[n].f||''); b.querySelector('[data-ticket]').textContent = (L||F)?T.ticket(L,F):''; if(n===1&&S.contactIs1) document.getElementById('cname').value=contactName(); }
+      });
+      inp.addEventListener('blur',()=>{ S.touched[n][k]=1; setTimeout(()=>{ const a=document.activeElement; const stay = a && b.contains(a); const nk = stay? a.dataset.k:null; if(!stay) maybeCollapse(n,true); else { render(); focusFieldAfterRender(n,nk);} },0); });
+    });
+    const head = b.querySelector('.blk-head'); if(head) head.addEventListener('click',()=>{ S.collapsed[n]=true; render(); });
+    const open = b.querySelector('[data-open]'); if(open) open.addEventListener('click',()=>{ S.collapsed[n]=false; render(); });
+    b.querySelectorAll('.lnk').forEach(l=>l.addEventListener('click',e=>{e.preventDefault(); alertless('Mở lại ô tìm kiếm với cơ cấu khách mới (ngoài phạm vi prototype).');}));
+  });
+  document.getElementById('c1chk').addEventListener('change',e=>{ S.contactIs1=e.target.checked; if(!S.contactIs1) S.contact.name=document.getElementById('cname').value; render(); });
+  document.getElementById('cname').addEventListener('input',e=>{ S.contact.name=e.target.value; });
+  document.getElementById('cphone').addEventListener('input',e=>{ S.contact.phone=e.target.value; });
+  document.getElementById('cmail').addEventListener('input',e=>{ S.contact.email=e.target.value; });
+  document.getElementById('cont').addEventListener('click',onContinueC1);
+  document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',()=>{S.dialog=null; render();}));
+}
+function maybeCollapse(n, leaving){
+  const px = PAX[n-1], p=S.data[n];
+  const e = validate(p, px.type, {l:1,f:1,dob:1,doc:1}, true);
+  if(leaving && complete(p) && !hasAny(e)) S.collapsed[n]=true;
+  render();
+}
+function onContinueC1(){
+  S.all = true;
+  let first = null;
+  PAX.forEach(px=>{ const e=validate(S.data[px.n],px.type,{},true); if(hasErr(e)){ S.collapsed[px.n]=false; if(first===null) first=px.n; } });
+  if(first===null) S.dialog='confirm';
+  render();
+  if(first!==null){ const el=document.getElementById('blk'+first); const body=document.getElementById('body'); if(el) body.scrollTop = el.offsetTop - 8; }
+}
+function alertless(t){ const n=document.getElementById('note'); n.innerHTML = esc(t); }
+
+/* ---------- vẽ: hiện tại (mô phỏng) ---------- */
+function curBlock(n, p, open){
+  return `<div class="block" data-n="${n}"><div class="blk-head"><div class="blk-title">Hành khách ${n}</div><span>${open?ICON.up:ICON.down}</span></div>
+   ${open?`<div class="field"><input class="inp" data-k="l" placeholder="Họ (VD: NGUYEN)*" value="${esc(p.l||'')}"></div>
+    <div class="field"><input class="inp" data-k="f" placeholder="Tên đệm và tên (VD: VAN A)*" value="${esc(p.f||'')}"></div>
+    <div class="field"><input class="inp" data-k="dob" placeholder="Ngày sinh (VD: 31/03/1992)*" value="${esc(p.dob||'')}"></div>
+    <div class="field"><input class="inp" data-k="doc" placeholder="Số CCCD/CMND/Hộ chiếu*" value="${esc(p.doc||'')}"></div>
+    <div class="gender"><label><input type="radio" name="cg${n}" ${p.g==='m'?'checked':''}>Nam</label><label><input type="radio" name="cg${n}" ${p.g==='f'?'checked':''}>Nữ</label></div>`:''}</div>`;
+}
+function renderCur(){
+  const ph = document.getElementById('phone');
+  ph.className = 'phone cur';
+  const openN = S.curOpen || 1;
+  ph.innerHTML = appbar() + `<div class="body" id="body">
+    <div class="sec-title">Thông tin hành khách</div>
+    <div class="guide"><b>Hướng dẫn nhập thông tin hành khách</b><br>Vui lòng nhập tên đúng với giấy tờ khi làm thủ tục,</div>
+    ${[1,2,3,4].map(n=>curBlock(n, S.data[n], n===openN)).join('')}
+    <div class="sec-title">Thông tin liên hệ</div>
+    <div class="contact"><div class="field" style="margin-top:0"><input class="inp" placeholder="Họ và tên*"></div><div class="field"><input class="inp" placeholder="Số điện thoại*"></div><div class="field"><input class="inp" placeholder="Email nhận vé điện tử*"></div></div>
+    </div>` + total() + dialogHtml();
+  document.getElementById('cont').addEventListener('click',()=>{ S.dialog='curMismatch'; render(); });
+  document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',()=>{S.dialog=null; render();}));
+  ph.querySelectorAll('.blk-head').forEach(h=>h.addEventListener('click',()=>{ S.curOpen=+h.parentElement.dataset.n; render(); }));
+}
+
+/* ---------- ảnh so sánh ---------- */
+function renderCompare(){
+  const keep = S;
+  S = fresh(); fill(3,{dob:'02/05/2012', doc:'001212000000'});
+  const right = c1Block(PAX[2],{forceOpen:true});
+  S = keep;
+  const p = {l:'Nguyễn', f:'Minh Mẫu', dob:'02/05/2012', g:'m', doc:'001212000000'};
+  document.getElementById('cmp').innerHTML = `
+   <div class="cmp-col"><p class="cmp-cap">Hiện tại</p><p class="cmp-sub">Khối không ghi loại khách. Ngày sinh 14 tuổi ở khối dành cho trẻ em: không báo gì cho tới khi bấm Tiếp tục.</p>
+     ${curBlock(3,p,true)}<p class="cmp-foot">Mô phỏng lại app Vexere iOS theo ảnh chụp 17/12/2026 (FACT · R-10, RA-32, RA-48). Dữ liệu giả.</p></div>
+   <div class="cmp-arrow">→</div>
+   <div class="cmp-col"><p class="cmp-cap">Đề xuất C1</p><p class="cmp-sub">Khối ghi loại khách và khoảng tuổi. Lỗi hiện ngay khi rời ô ngày sinh, ở đúng khối. Dòng "Tên in trên vé" hiện tên sẽ gửi hãng.</p>
+     ${right}<p class="cmp-foot">Prototype của bài, chữ theo bảng i18n của PRD tổng quan (GBR-PAX-02, VR-PAX-05, GBR-PAX-11).</p></div>`;
+  document.getElementById('cmp').querySelectorAll('input').forEach(i=>i.setAttribute('tabindex','-1'));
+}
+
+/* ---------- điều hướng ---------- */
+let MODE='c1';
+function render(){ if(MODE==='c1') renderC1(); else if(MODE==='cur') renderCur(); }
+function applyHash(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  MODE = h.get('mode')||'c1'; const st = h.get('state')||'default';
+  document.body.classList.toggle('shot', h.get('shot')==='1');
+  document.body.classList.toggle('cmp', MODE==='compare');
+  S = fresh();
+  if(MODE==='c1'){
+    if(st==='ticket'){ S.data[1]={l:'Nguyễn', f:'Nguyễn Văn Mẫu'}; S.touched[1]={l:1,f:1}; }
+    if(st==='mismatch'||st==='blocked'){ fill(1); fill(2); S.collapsed={1:true,2:true}; fill(3,{dob:'02/05/2012'}); if(st==='blocked'){ fill(4); S.collapsed[4]=true; } }
+    if(st==='contact'){ [1,2,3,4].forEach(n=>fill(n)); S.collapsed={1:true,2:true,3:true,4:true}; S.contactIs1=true; S.contact.phone='0900000000'; S.contact.email='mau@example.com'; }
+    if(st==='confirm'){ [1,2,3,4].forEach(n=>fill(n)); S.collapsed={1:true,2:true,3:true,4:true}; S.contactIs1=true; S.contact.phone='0900000000'; S.contact.email='mau@example.com'; S.dialog='confirm'; }
+    render();
+    if(st==='mismatch'){ const b=document.getElementById('blk3'); document.getElementById('body').scrollTop=b.offsetTop-60; }
+    if(st==='contact'){ const body=document.getElementById('body'); body.scrollTop=body.scrollHeight; }
+    if(st==='blocked'){ onContinueC1(); }
+  } else if(MODE==='cur'){
+    if(st==='mismatch'||st==='dialog'){ fill(1); fill(2); fill(4); S.data[3]={l:'Nguyễn', f:'Minh Mẫu', dob:'02/05/2012', g:'m', doc:'001212000000'}; S.curOpen=3; }
+    if(st==='dialog') S.dialog='curMismatch';
+    render();
+    if(st==='mismatch'){ const b=document.querySelector('.block[data-n="3"]'); document.getElementById('body').scrollTop=b.offsetTop-60; }
+  } else renderCompare();
+  const key = MODE==='compare'?'compare':`${MODE}-${st}`;
+  document.getElementById('note').innerHTML = NOTES[key]||'';
+  document.querySelectorAll('#panel [data-go]').forEach(b=>b.classList.toggle('on', ('#'+b.dataset.go)===location.hash.replace(/&shot=1/,'') || (!location.hash && b.dataset.go==='mode=c1&state=default')));
+}
+document.querySelectorAll('#panel [data-go]').forEach(b=>b.addEventListener('click',()=>{ location.hash = b.dataset.go; }));
+window.addEventListener('hashchange', applyHash);
+applyHash();
+})();
+</script>
+</body>
+</html>

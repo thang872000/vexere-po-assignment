@@ -3,18 +3,18 @@ title: "Trợ lý giọng nói AI điền thông tin hành khách: kế hoạch 
 code: VOI
 prd: "PRD-VOI-tro-ly-giong-noi-ai.md"
 status: draft
-version: "1.3.5"
+version: "1.3.6"
 date_created: 2026-12-19
-date_updated: 2026-12-21
+date_updated: 2026-12-23
 ---
 
 # Trợ lý giọng nói AI điền thông tin hành khách: kế hoạch ra mắt
 
-> Chuẩn ở `_quy-chuan/san-pham/06-launching-document.md`. Ngưỡng và ma trận quyết định chốt trước khi chạy. TN-1 (nền C1) và TN-2 (quét giấy tờ) ở `../01-quet-giay-to-ai/LAUNCH-SCN-quet-giay-to-ai.md`; tệp này chỉ trỏ tới, không chép lại. Độ dài 4–6 trang vì TN-3 có ba nhánh và đo cả tính cách của trợ lý.
+> Ngưỡng và ma trận quyết định chốt trước khi chạy. TN-1 (nền C1) và TN-2 (quét giấy tờ) ở `../01-quet-giay-to-ai/LAUNCH-SCN-quet-giay-to-ai.md`; tệp này chỉ trỏ tới, không chép lại. Độ dài 4–6 trang vì TN-3 có ba nhánh và đo cả tính cách của trợ lý.
 
 ## 1. Tóm tắt
 
-Tính năng thêm nút "Nói để điền" trên app: trợ lý AI hỏi lần lượt từng hành khách, đọc lại để người dùng xác nhận, đọc tóm tắt cả đoàn rồi sang Tiện ích. Trợ lý có tính cách cấu hình được, mặc định là (a) Tận tình (M2-13). Thứ tự kiểm theo lộ trình đã duyệt (M2-12): ở giai đoạn Now, bộ thử giọng nói 3 miền đo độ đúng tên riêng và dãy 12 chữ số (CA-VOI-02); trong quý MVP, bản nội bộ ở nấc 0, cùng test khả dụng 5–6 người và fake door ở 2–5% người dùng app để kiểm giả định nguy hiểm nhất CA-VOI-01 (G-07); sau quý MVP, TN-3 so ba nhánh: không trợ lý, trợ lý trung tính (c), trợ lý tận tình (a). Ra mắt hết khi ma trận của TN-3 ra PASS và không điều kiện chặn nào bật; bộ tính cách mặc định khi ra 100% chốt theo ma trận thứ hai, đọc sau 90 ngày. Giọng vùng miền cho bộ (b) Vui tính (M2-16) không thuộc MVP và TN-3: người bản xứ duyệt câu (GV-1) và bài chọn giọng (GV-3) làm ở giai đoạn Now, thí nghiệm riêng TN-VM chạy sau TN-3 (mục 3). Mọi số dưới đây là tham số thiết kế thí nghiệm, không phải mục tiêu cam kết (Q-D4).
+Tính năng thêm nút "Nói để điền" trên app: trợ lý AI hỏi lần lượt từng hành khách, đọc lại để người dùng xác nhận, đọc tóm tắt cả đoàn rồi sang Tiện ích. Trợ lý có tính cách cấu hình được, mặc định là (a) Tận tình. Thứ tự kiểm theo lộ trình tôi chốt ngày 19/12/2026: ở giai đoạn Now, bộ thử giọng nói 3 miền đo độ đúng tên riêng và dãy 12 chữ số (CA-VOI-02); trong quý MVP, bản nội bộ ở nấc 0, cùng test khả dụng 5–6 người và fake door ở 2–5% người dùng app để kiểm giả định nguy hiểm nhất CA-VOI-01 (G-07); sau quý MVP, TN-3 so ba nhánh: không trợ lý, trợ lý trung tính (c), trợ lý tận tình (a). Ra mắt hết khi ma trận của TN-3 ra PASS và không điều kiện chặn nào bật; bộ tính cách mặc định khi ra 100% chốt theo ma trận thứ hai, đọc sau 90 ngày. Giọng vùng miền cho bộ (b) Vui tính không thuộc MVP và TN-3: người bản xứ duyệt câu (GV-1) và bài chọn giọng (GV-3) làm ở giai đoạn Now, thí nghiệm riêng TN-VM chạy sau TN-3 (mục 3). Mọi số dưới đây là tham số thiết kế thí nghiệm, không phải mục tiêu cam kết.
 
 ## 2. Giả định sinh tử
 
@@ -33,7 +33,7 @@ Thí nghiệm người dùng đầu tiên kiểm CA-VOI-01: nếu người đặ
 
 ## 3. Thí nghiệm
 
-Bốn bước; V1 chạy song song nấc 0. Một bước ra FAIL thì làm theo hành động ở bảng ngưỡng dưới: FAIL của V0 và của test khả dụng V1 vẫn đi tiếp sau khi sửa; FAIL của fake door V1 dừng dựng trợ lý. Giọng vùng miền (M2-16) đi nhánh riêng: GV-1 → GV-4 rồi TN-VM sau TN-3, ở cuối mục này.
+Bốn bước; V1 chạy song song nấc 0. Một bước ra FAIL thì làm theo hành động ở bảng ngưỡng dưới: FAIL của V0 và của test khả dụng V1 vẫn đi tiếp sau khi sửa; FAIL của fake door V1 dừng dựng trợ lý. Giọng vùng miền đi nhánh riêng: GV-1 → GV-4 rồi TN-VM sau TN-3, ở cuối mục này.
 
 | Bước | Kiểm | Phương pháp | Khi nào |
 |---|---|---|---|
@@ -62,13 +62,13 @@ Ngưỡng FAIL của fake door bằng nửa mức thấp của s_voice, theo cù
 | Phương pháp | A/B ba nhánh trên sản phẩm thật, lớp thứ ba của thí nghiệm tách lớp (G-08): đo phần trợ lý thêm được trên nền C1 |
 | Asset | Nút "Nói để điền" ở đầu form và trong mỗi khối; SCR-VOI-02 → SCR-VOI-05 |
 | Giả thuyết | Nếu người đặt nói thay cho gõ 19 ô thì tỷ lệ qua bước 1 của nhóm có trợ lý tăng ít nhất δ so với nhóm không có, vì RC-3 |
-| Đơn vị chia nhóm | Người dùng (ID đăng nhập, không có thì ID thiết bị), theo kế hoạch đã duyệt (KE-HOACH-PHAN-TICH § 7.6); giữ một người ở một nhánh suốt thí nghiệm và suốt cửa sổ 90 ngày của chỉ số dùng lại. Gán nhánh ở lần `pax_step_viewed` đầu tiên; khi người dùng đăng nhập, nối ID thiết bị với ID đăng nhập và giữ nhánh đã gán. Bộ tính cách gán theo cùng đơn vị này (BR-VOI-39, DL-VOI-09 của PRD-VOI) |
+| Đơn vị chia nhóm | Người dùng (ID đăng nhập, không có thì ID thiết bị); giữ một người ở một nhánh suốt thí nghiệm và suốt cửa sổ 90 ngày của chỉ số dùng lại. Gán nhánh ở lần `pax_step_viewed` đầu tiên; khi người dùng đăng nhập, nối ID thiết bị với ID đăng nhập và giữ nhánh đã gán. Bộ tính cách gán theo cùng đơn vị này (BR-VOI-39, DL-VOI-09 của PRD-VOI) |
 | Phạm vi, loại trừ | Người dùng app iOS, Android có C1 (sau TN-1, ngoài holdout của C1); vé nội địa; loại tài khoản nội bộ, bot; người đã dùng trợ lý ở nấc 1 giữ bộ (a) và không vào TN-3; mobile web và desktop không có trợ lý (Out of Scope của PRD-VOI) |
 | Nhóm và tỷ lệ | A không trợ lý (nền C1, quét theo trạng thái đang chạy) 50% · B1 trợ lý (c) Trung tính 25% · B2 trợ lý (a) Tận tình 25% |
-| Chỉ số chính H1 (ITT, M2-14) | Tỷ lệ qua bước 1: người dùng có `pax_step_completed` / người dùng có `pax_step_viewed`, cửa sổ 24 giờ; so A với B1 + B2 gộp, tính trên mọi người được chia, kể cả không bấm nút |
-| Chỉ số phụ H2, quyết định bộ tính cách (M2-14) | Tỷ lệ dùng lại trong 90 ngày: người dùng có `voice_session_started` ở một đơn sau (`bookingAttemptId` khác đơn của phiên đầu) / người dùng có `voice_session_started` lần đầu; so B2 với B1 |
+| Chỉ số chính H1 (ITT) | Tỷ lệ qua bước 1: người dùng có `pax_step_completed` / người dùng có `pax_step_viewed`, cửa sổ 24 giờ; so A với B1 + B2 gộp, tính trên mọi người được chia, kể cả không bấm nút |
+| Chỉ số phụ H2, quyết định bộ tính cách | Tỷ lệ dùng lại trong 90 ngày: người dùng có `voice_session_started` ở một đơn sau (`bookingAttemptId` khác đơn của phiên đầu) / người dùng có `voice_session_started` lần đầu; so B2 với B1 |
 | Guardrail | (1) Tỷ lệ vé xuất không giảm quá δ_vx; (2) lỗi giữ chỗ do tên theo nguồn của tên; (3) % trường bị sửa sau khi nói; (4) thời gian hoàn tất bước 1 của B2 so với B1; (5) liên hệ CSKH về trợ lý trên 1.000 phiên; (6) chi phí mô hình mỗi phiên |
-| Không kém hơn | Vé xuất: biên δ_vx = 1 điểm % `ASSUMPTION`, như TN-1. Lỗi giữ chỗ do tên: nhóm B1 + B2 không cao hơn nhóm A quá biên ε = 0,5 điểm % (ITT, như TN-1) `ASSUMPTION`; phép so hành khách có tên điền bằng giọng nói với hành khách gõ tay chịu thiên lệch tự chọn, nên không dùng để kết luận về trợ lý, chỉ để phát hiện vấn đề dữ liệu, như điều kiện chặn ở mục 4. Thời gian hoàn tất: trung vị của B2 không dài hơn B1 quá 10%, cùng số khách mỗi đơn `ASSUMPTION · M2-13`. CSKH: liên hệ về trợ lý trên 1.000 phiên của B2 không cao hơn B1 quá 50% `ASSUMPTION` |
+| Không kém hơn | Vé xuất: biên δ_vx = 1 điểm % `ASSUMPTION`, như TN-1. Lỗi giữ chỗ do tên: nhóm B1 + B2 không cao hơn nhóm A quá biên ε = 0,5 điểm % (ITT, như TN-1) `ASSUMPTION`; phép so hành khách có tên điền bằng giọng nói với hành khách gõ tay chịu thiên lệch tự chọn, nên không dùng để kết luận về trợ lý, chỉ để phát hiện vấn đề dữ liệu, như điều kiện chặn ở mục 4. Thời gian hoàn tất: trung vị của B2 không dài hơn B1 quá 10%, cùng số khách mỗi đơn `ASSUMPTION`. CSKH: liên hệ về trợ lý trên 1.000 phiên của B2 không cao hơn B1 quá 50% `ASSUMPTION` |
 | MDE, cỡ mẫu | Bảng dưới |
 | Thời gian | H1: chạy tới khi đủ cỡ mẫu và tối thiểu 2 tuần trọn; không chạy trong 2 tuần quanh Tết. H2: đọc sau 90 ngày kể từ người cuối cùng vào thí nghiệm |
 | Kiểm tra sức khỏe | SRM bằng chi-square với tỷ lệ 50 · 25 · 25, kiểm riêng cho khách đã đăng nhập và khách chưa đăng nhập; event đủ ở cả ba nhánh; tỷ lệ bấm nút ở B1 và B2 phải như nhau (tính cách chỉ lộ ra sau khi bấm, nên lệch là lỗi chia nhóm); so tuần 1 với tuần 2 để thấy hiệu ứng mới lạ |
@@ -76,7 +76,7 @@ Ngưỡng FAIL của fake door bằng nửa mức thấp của s_voice, theo cù
 
 **Vì sao ba nhánh lồng nhau.** H1 trả lời "bật trợ lý cho mọi người thì bước 1 tăng bao nhiêu", là số dùng cho quyết định ra mắt; gộp B1 và B2 thành một nhóm 50% cho phép so A với B bằng một phép so, không cần hiệu chỉnh. H2 so hai tính cách trên người đã bấm nút: nút giống hệt ở B1 và B2, nên người bấm ở hai nhánh tương đương nhau, và phép so không lệch dù chỉ tính trên người bấm. Mẫu số của H2 là người bắt đầu phiên, không phải người hoàn tất, vì tỷ lệ hoàn tất có thể khác giữa hai bộ. Hai giả thuyết kiểm theo thứ bậc: H2 chỉ được kiểm khi H1 ra PASS, mỗi giả thuyết ở α = 0,05 (H1 chia α này cho hai lần đọc, mục 4), nên xác suất báo nhầm của cả họ giả thuyết vẫn giữ ở 0,05. Nếu thay vào đó so riêng từng nhánh trợ lý với A (ba nhánh bằng nhau, hiệu chỉnh Bonferroni cho 2 phép so), tổng cỡ mẫu tăng khoảng 1,8 lần: 1,5 lần vì ba nhánh thay hai, nhân 1,2 lần vì α giảm còn 0,025.
 
-**MDE minh hoạ cho H1** `ASSUMPTION · G-03, Q-F6`: p = 50% (con số của đề `FACT · ĐỀ`, dùng làm minh hoạ vì baseline sau C1 chưa có), α = 0,05, power 80%, n ≈ 16 · p(1 − p) / δ² = 4 / δ² mỗi nhóm. Hiệu ứng chung bị pha loãng: chỉ người bấm nút nhận tác động, nên δ_ITT = s_voice × Δ_u, với Δ_u là mức tăng ở người dùng trợ lý. Ví dụ Δ_u = 10 điểm %:
+**MDE minh hoạ cho H1** `ASSUMPTION · G-03`: p = 50% (con số của đề `FACT · ĐỀ`, dùng làm minh hoạ vì baseline sau C1 chưa có), α = 0,05, power 80%, n ≈ 16 · p(1 − p) / δ² = 4 / δ² mỗi nhóm. Hiệu ứng chung bị pha loãng: chỉ người bấm nút nhận tác động, nên δ_ITT = s_voice × Δ_u, với Δ_u là mức tăng ở người dùng trợ lý. Ví dụ Δ_u = 10 điểm %:
 
 | s_voice (G-03) | δ_ITT (điểm %) | n mỗi nhóm A, B (ước lượng) | Người mỗi nhánh B1, B2 | Người bắt đầu phiên mỗi nhánh | δ_r phát hiện được cho H2 |
 |---|---|---|---|---|---|
@@ -88,11 +88,11 @@ Cột cuối tính bằng cùng công thức với p_r = 50%, trường hợp ph
 
 Vì vậy TN-3 báo hai số cho H1. ITT là số dùng cho quyết định. CACE (Complier Average Causal Effect) = ITT chia tỷ lệ người bấm nút ở nhóm B; nhóm A không có nút nên không có người dùng trợ lý ở A. CACE ước lượng tác động trên người thật sự nói, chỉ để giải thích, không dùng để quyết định.
 
-Biên vé xuất δ_vx cần cùng cỡ mẫu như ở LAUNCH-SCN: phép kiểm không kém hơn với biên 1 điểm % cần khoảng 20.000 đến 31.000 người mỗi nhóm khi tỷ lệ vé xuất từ 20% đến 50% (chênh lệch thật bằng 0, α một phía 0,05, power 80%) `ASSUMPTION · Q-F6`. Ở s_voice 20% (10.000 người mỗi nhóm), power của phép kiểm này chỉ khoảng 0,41 đến 0,55. TN-3 chạy tới khi đủ số lớn hơn trong hai phép kiểm, như TN-1.
+Biên vé xuất δ_vx cần cùng cỡ mẫu như ở LAUNCH-SCN: phép kiểm không kém hơn với biên 1 điểm % cần khoảng 20.000 đến 31.000 người mỗi nhóm khi tỷ lệ vé xuất từ 20% đến 50% (chênh lệch thật bằng 0, α một phía 0,05, power 80%) `ASSUMPTION`. Ở s_voice 20% (10.000 người mỗi nhóm), power của phép kiểm này chỉ khoảng 0,41 đến 0,55. TN-3 chạy tới khi đủ số lớn hơn trong hai phép kiểm, như TN-1.
 
 **Chồng với TN-2.** TN-2 (quét) và TN-3 cùng chạy sau quý MVP. Nếu hệ thống thí nghiệm của Vexere cho phép hai lần chia ngẫu nhiên độc lập, TN-3 chia độc lập với TN-2 và báo tương tác quét × trợ lý như một nhóm con định trước; nếu không, TN-3 chạy sau khi TN-2 xong `ASSUMPTION`.
 
-**Giọng vùng miền (M2-16).** Người làm bài chọn cách sau: bộ (b) Vui tính, người dùng tự chọn giọng vùng do người bản xứ đọc. Vùng nào được làm chưa chọn: GV-3 quyết, kết hợp số khách theo vùng khi có (M2-16, OQ-VM-03 của P8). Mỗi vùng có giọng nam và nữ, nút nghe thử một câu mẫu, nhãn chỉ ghi vùng. MVP và TN-3 không đổi. Bộ (b) không thuộc TN-3 nên chưa có số đo nào. Mọi ngưỡng dưới đây là đề xuất `ASSUMPTION · P8 § 7.2, § 7.3`, chốt trước khi chạy.
+**Giọng vùng miền.** Tôi quyết định cách sau, vì đây là cách vui nhất trong các ràng buộc đã đặt: bộ (b) Vui tính, người dùng tự chọn giọng vùng do người bản xứ đọc. Vùng nào được làm chưa chọn: GV-3 quyết, kết hợp số khách theo vùng khi có. Mỗi vùng có giọng nam và nữ, nút nghe thử một câu mẫu, nhãn chỉ ghi vùng. MVP và TN-3 không đổi. Bộ (b) không thuộc TN-3 nên chưa có số đo nào. Mọi ngưỡng dưới đây là đề xuất `ASSUMPTION`, chốt trước khi chạy.
 
 | Bước | Cách làm | Ngưỡng | Khi nào |
 |---|---|---|---|
@@ -180,9 +180,9 @@ Trước nấc 1, mỗi dòng có người xác nhận:
 
 ## 7. Sau ra mắt
 
-**North Star (đề xuất):** số vé xuất thành công mỗi tuần, chung với nhóm tính năng. Chỉ số theo dõi: chỉ số chính và guardrail ở mục 3; chỉ số đầu vào của PRD-VOI (tỷ lệ bấm "Nói để điền", tỷ lệ phiên hoàn tất theo tính cách, % phiên chuyển sang gõ, số lần hỏi lại mỗi hành khách). Thời gian ở lại app ngoài bước 1 chỉ để theo dõi, không làm mục tiêu (M2-13).
+**North Star (đề xuất):** số vé xuất thành công mỗi tuần, chung với nhóm tính năng. Chỉ số theo dõi: chỉ số chính và guardrail ở mục 3; chỉ số đầu vào của PRD-VOI (tỷ lệ bấm "Nói để điền", tỷ lệ phiên hoàn tất theo tính cách, % phiên chuyển sang gõ, số lần hỏi lại mỗi hành khách). Thời gian ở lại app ngoài bước 1 chỉ để theo dõi, không làm mục tiêu.
 
-**Dự toán tác động** theo 1.000 người vào bước 1. Mọi tham số là giả định minh hoạ `ASSUMPTION · G-03, Q-F6`, trừ baseline.
+**Dự toán tác động** theo 1.000 người vào bước 1. Mọi tham số là giả định minh hoạ `ASSUMPTION · G-03`, trừ baseline.
 
 | Tham số | Thấp | Giữa | Cao | Nguồn / nhãn |
 |---|---|---|---|---|
@@ -198,16 +198,16 @@ Trước nấc 1, mỗi dòng có người xác nhận:
 
 Tác động mỗi tháng = (số người vào bước 1 mỗi tháng / 1.000) × thêm người qua bước 1 × r × v. Điều kiện để chi phí mô hình không lớn hơn phần thu thêm: r × v ≥ chi phí chia thêm người qua bước 1, tức r × v phải đạt ít nhất 2–6 USD ở mức thấp, 1–3 USD ở mức giữa, 0,7–2 USD ở mức cao; vì r nhỏ hơn 1 nên doanh thu mỗi đơn v phải cao hơn các mức này. Chưa có r và v nên bài không đưa ra số tiền; hai số này cùng chi phí đo ở nấc 0 trả lời CA-VOI-05.
 
-**Nguồn lực và lịch** (lộ trình G-06 đã được duyệt ở M2-12, tuần-người, `ASSUMPTION · G-04`):
+**Nguồn lực và lịch** (lộ trình G-06, tôi chốt ngày 19/12/2026; tuần-người, `ASSUMPTION · G-04`):
 
 | Giai đoạn | Dev | QC | Khác | Việc của tính năng con này |
 |---|---|---|---|---|
-| Now (tới code freeze trước Tết) | 10,5 | 3,5 | 6 | V0: thu bộ thử giọng 3 miền với dữ liệu giả; chọn nhà cung cấp đặt tại Việt Nam; pháp chế bắt đầu rà Luật 134/2025, NĐ 142/2026, Luật 91/2025, NĐ 356/2025; viết bản nháp bộ câu (a), (b), (c); GV-1 người bản xứ duyệt câu vùng, GV-3 bài chọn giọng (M2-16) |
+| Now (tới code freeze trước Tết) | 10,5 | 3,5 | 6 | V0: thu bộ thử giọng 3 miền với dữ liệu giả; chọn nhà cung cấp đặt tại Việt Nam; pháp chế bắt đầu rà Luật 134/2025, NĐ 142/2026, Luật 91/2025, NĐ 356/2025; viết bản nháp bộ câu (a), (b), (c); GV-1 người bản xứ duyệt câu vùng, GV-3 bài chọn giọng |
 | Quý MVP (khoảng 02 → 04/2027) | 29,5 | 8 | 7 | Dựng trợ lý; nấc 0 bản nội bộ; V1 test khả dụng và fake door đầu quý; rà thương hiệu bộ câu; chốt ngưỡng độ tin cậy |
-| Sau MVP (khoảng 05 → 07/2027) | 3,5 | 1,5 | 0 | Nấc 1; TN-3 (nấc 2); nấc 3, holdout; bắt đầu đếm 90 ngày cho H2 (H2 đọc sau khung này, 90 ngày kể từ người cuối cùng vào TN-3, mục 3); GV-2, GV-4 rồi TN-VM sau TN-3 (M2-16) |
+| Sau MVP (khoảng 05 → 07/2027) | 3,5 | 1,5 | 0 | Nấc 1; TN-3 (nấc 2); nấc 3, holdout; bắt đầu đếm 90 ngày cho H2 (H2 đọc sau khung này, 90 ngày kể từ người cuối cùng vào TN-3, mục 3); GV-2, GV-4 rồi TN-VM sau TN-3 |
 | **Tổng nhóm tính năng** | **43,5** | **13** | **13** | **69,5** |
 
-Phần của U3 trong tổng: 22,5 tuần-người (Dev 13,5 · QC 4,5 · Khác 4,5), độ tin cậy của ước lượng thấp. RICE của U3 là 0,2 / 0,5 / 1,2; của gói C1 + U2 + U3 (Effort 51,5) là 2,5 / 3,9 / 5,3 (P7 § 12.1). Trợ lý ra người dùng sau quý MVP; đội nhỏ hơn thì trợ lý lùi trước, C1 và quét giữ nguyên. M2-16 thêm GV-1, GV-3 vào giai đoạn Now của lộ trình M2-12; công sức của GV-1 → GV-4 và TN-VM chưa ước lượng, không nằm trong 69,5 tuần-người.
+Phần của U3 trong tổng: 22,5 tuần-người (Dev 13,5 · QC 4,5 · Khác 4,5), độ tin cậy của ước lượng thấp. RICE của U3 là 0,2 / 0,5 / 1,2; của gói C1 + U2 + U3 (Effort 51,5) là 2,5 / 3,9 / 5,3 (ước lượng của tôi). Trợ lý ra người dùng sau quý MVP; đội nhỏ hơn thì trợ lý lùi trước, C1 và quét giữ nguyên. Tôi quyết định thêm GV-1, GV-3 vào giai đoạn Now của lộ trình; công sức của GV-1 → GV-4 và TN-VM chưa ước lượng, không nằm trong 69,5 tuần-người.
 
 **Ai làm gì**
 
@@ -242,7 +242,7 @@ Phần của U3 trong tổng: 22,5 tuần-người (Dev 13,5 · QC 4,5 · Khác 
 | Pháp chế xếp trợ lý có tính cách vào mức cần hồ sơ dài (VO-22) | OQ-VOI-02 còn mở cuối Now | Bộ (c) đã được phân loại, đủ hồ sơ theo mức được xếp: nấc 1 chạy bộ (c), TN-3 hai nhánh. Chưa có thì giữ nấc 0 |
 | Chi phí hoặc độ trễ cao hơn dự kiến (CA-VOI-05) | Đo ở nấc 0: chi phí mỗi phiên, p75 > 1,5 giây | Giới hạn thời lượng phiên; đổi nhà cung cấp; mô hình nhỏ hơn cho tác tử |
 | Hiệu ứng mới lạ của tính cách | B2 tốt ở tuần 1, giảm ở tuần 2 | H2 đọc trên 90 ngày, không đọc trên tuần đầu |
-| Câu hoặc giọng vùng miền bị coi là xúc phạm (M2-16) | Báo cáo trong app hoặc trên mạng xã hội trong 2 tuần đầu của TN-VM | Gỡ câu hoặc tắt chỗ chọn giọng vùng bằng cấu hình máy chủ; điều kiện chặn của TN-VM |
+| Câu hoặc giọng vùng miền bị coi là xúc phạm | Báo cáo trong app hoặc trên mạng xã hội trong 2 tuần đầu của TN-VM | Gỡ câu hoặc tắt chỗ chọn giọng vùng bằng cấu hình máy chủ; điều kiện chặn của TN-VM |
 
 ## 8. Giới hạn của bài
 
@@ -256,11 +256,12 @@ Phần của U3 trong tổng: 22,5 tuần-người (Dev 13,5 · QC 4,5 · Khác 
 
 | Version | Ngày | Thay đổi | Lý do |
 |---|---|---|---|
-| 0.1 | 2026-12-19 | Bản nháp đầu: V0, V1, nấc 0, TN-3 ba nhánh lồng nhau (H1 ITT, H2 tính cách), hai ma trận quyết định, điều kiện chặn, nấc 0 → 3, lộ trình đã duyệt | Đi cùng PRD-VOI 1.0; tính cách theo M2-13; lộ trình theo M2-12 |
-| 1.2 | 2026-12-20 | Đồng bộ số phiên bản với PRD-VOI 1.2. Thêm giọng vùng miền: K1 → K4 và TN-VM sau TN-3, K1, K3 ở giai đoạn Now; H1 là chỉ số chính, H2 là chỉ số phụ (M2-14); điều kiện chặn chi phí trỏ tới mục 7; nấc 0 chốt `voicePausedTimeoutMin`; go/no-go thêm nhãn "trợ lý AI" trên công cụ CSKH; theo dõi lỗi giữ chỗ theo `originalSource` | Quyết định M2-16; audit độc lập PRD-VOI 1.1 (AF-05, AF-06, AF-12); M2-17 |
-| 1.2.1 | 2026-12-20 | Giọng vùng miền: bỏ chỗ ghi cứng giọng Bắc, Nam, vùng do K3 chọn; chỉ số chính của TN-VM dẫn M2-16 | Audit nhanh bản 1.2 (N5): bản 1.2 lệch M2-16 |
-| 1.3 | 2026-12-20 | Đồng bộ số phiên bản với PRD-VOI 1.3. Đơn vị chia nhóm của TN-3 dẫn kế hoạch đã duyệt và ghi bộ tính cách gán theo cùng đơn vị (BR-VOI-39); go/no-go thêm thử chặn lưu bộ câu chưa duyệt (AC-VOI-87) | Audit nhanh bản 1.2 (m8, N7); quyết định M2-18 |
-| 1.3.1 | 2026-12-20 | Đồng bộ số phiên bản với PRD-VOI 1.3.1. Chỉ số chính của TN-VM ghi là đề xuất, bỏ chỗ gán cho M2-16 điều M2-16 không nói (N5-r); go/no-go thêm AC-VOI-90 và OQ-VOI-14 | Audit nhanh bản 1.3 (mã); quyết định M2-19 |
-| 1.3.2 | 2026-12-20 | Đánh số lại liền: BR-VOI-45 → BR-VOI-66 thành BR-VOI-44 → BR-VOI-65. Các hàng lịch sử ở trên giữ số cũ | Quy chuẩn QS-TRC-01 (đánh số liền trước lần nộp đầu); quyết định M2-19 (4) |
-| 1.3.4 | 2026-12-20 | Chỉ số chính của TN-VM thành câu hỏi mở OQ-VOI-21 của PRD-VOI, bỏ nhãn ASSUMPTION "đề xuất"; chỉ số phụ và cỡ mẫu minh hoạ ghi theo lựa chọn đó. Biên không kém hơn dùng đúng tên "% trường bị sửa sau khi nói" và trỏ định nghĩa ở PRD-VOI (mi-e). H1 bỏ gạch dài | Audit nhanh bản 1.3.3 (mi-e, câu hỏi về TN-VM); quyết định M2-21 |
-| 1.3.5 | 2026-12-21 | Đồng bộ số phiên bản với bộ tài liệu 1.3.5. Sửa lần 2 trước khi nộp: fake door nút nói chạy trên form hiện tại, song song E0, người thấy nút không vào E0 và TN-1, tắt sớm theo khoảng tin cậy; mục 3 ghi hành động khi một bước ra FAIL thay cho thứ tự cứng; V0 có luật cho lần đo lại vẫn GRAY và chấm lại sau FAIL, ô GRAY của tên thêm tên, họ vào `vnNameLexicon`; CA-VOI-01 bỏ mã không tra được, CA-VOI-02 thêm lỗi âm cuối n/ng, c/t; TN-3 chạy sau khi TN-1 ra PASS, giữ nhánh khi đăng nhập, không nhận người đã dùng trợ lý ở nấc 1, lỗi giữ chỗ do tên so theo ITT, thêm cỡ mẫu cho biên vé xuất, H1 dùng ngưỡng Pocock cho hai lần đọc; điều kiện chặn so bằng khoảng tin cậy, mốc % trường bị sửa lấy từ 7 ngày đầu của nấc 1, sự cố dữ liệu cá nhân báo pháp chế xét mốc 72 giờ; nấc 1 chạy bộ (c) chỉ khi bộ này đã được phân loại; go/no-go thêm vai của Vexere theo Luật 134/2025, mã hoá, thoả thuận thông tin kỹ thuật, nội dung màn đồng ý (OQ-VOI-22); chi phí mỗi phiên ghi nguồn giá và vế chưa tính backend; điều kiện hoà vốn viết theo r × v; bước giọng vùng đổi từ K1 → K4 thành GV-1 → GV-4, bỏ chữ cái phương án của P8; mục 8 thêm điểm chưa chốt | Rà soát trước khi nộp (P9) |
+| 0.1 | 2026-12-19 | Bản nháp đầu: V0, V1, nấc 0, TN-3 ba nhánh lồng nhau (H1 ITT, H2 tính cách), hai ma trận quyết định, điều kiện chặn, nấc 0 → 3, lộ trình đã chốt | Đi cùng PRD-VOI 1.0; tính cách và lộ trình theo quyết định của tôi ngày 19/12/2026 |
+| 1.2 | 2026-12-20 | Đồng bộ số phiên bản với PRD-VOI 1.2. Thêm giọng vùng miền: K1 → K4 và TN-VM sau TN-3, K1, K3 ở giai đoạn Now; H1 là chỉ số chính, H2 là chỉ số phụ; điều kiện chặn chi phí trỏ tới mục 7; nấc 0 chốt `voicePausedTimeoutMin`; go/no-go thêm nhãn "trợ lý AI" trên công cụ CSKH; theo dõi lỗi giữ chỗ theo `originalSource` | Quyết định của tôi về giọng vùng miền (19/12/2026); audit độc lập PRD-VOI 1.1 (AF-05, AF-06, AF-12); quyết định của tôi ngày 20/12/2026 |
+| 1.2.1 | 2026-12-20 | Giọng vùng miền: bỏ chỗ ghi cứng giọng Bắc, Nam, vùng do K3 chọn; chỉ số chính của TN-VM dẫn quyết định giọng vùng miền | Audit nhanh bản 1.2 (N5): bản 1.2 lệch quyết định giọng vùng miền |
+| 1.3 | 2026-12-20 | Đồng bộ số phiên bản với PRD-VOI 1.3. Đơn vị chia nhóm của TN-3 ghi căn cứ và ghi bộ tính cách gán theo cùng đơn vị (BR-VOI-39); go/no-go thêm thử chặn lưu bộ câu chưa duyệt (AC-VOI-87) | Audit nhanh bản 1.2 (m8, N7); quyết định của tôi ngày 20/12/2026 |
+| 1.3.1 | 2026-12-20 | Đồng bộ số phiên bản với PRD-VOI 1.3.1. Chỉ số chính của TN-VM ghi là đề xuất, bỏ chỗ gán cho quyết định giọng vùng miền điều quyết định đó không nói (N5-r); go/no-go thêm AC-VOI-90 và OQ-VOI-14 | Audit nhanh bản 1.3 (mã); quyết định của tôi ngày 20/12/2026 |
+| 1.3.2 | 2026-12-20 | Đánh số lại liền: BR-VOI-45 → BR-VOI-66 thành BR-VOI-44 → BR-VOI-65. Các hàng lịch sử ở trên giữ số cũ | Quy chuẩn QS-TRC-01 (đánh số liền trước lần nộp đầu); quyết định của tôi ngày 20/12/2026 |
+| 1.3.4 | 2026-12-20 | Chỉ số chính của TN-VM thành câu hỏi mở OQ-VOI-21 của PRD-VOI, bỏ nhãn ASSUMPTION "đề xuất"; chỉ số phụ và cỡ mẫu minh hoạ ghi theo lựa chọn đó. Biên không kém hơn dùng đúng tên "% trường bị sửa sau khi nói" và trỏ định nghĩa ở PRD-VOI (mi-e). H1 bỏ gạch dài | Audit nhanh bản 1.3.3 (mi-e, câu hỏi về TN-VM); quyết định của tôi ngày 20/12/2026 |
+| 1.3.5 | 2026-12-21 | Đồng bộ số phiên bản với bộ tài liệu 1.3.5. Sửa lần 2 trước khi nộp: fake door nút nói chạy trên form hiện tại, song song E0, người thấy nút không vào E0 và TN-1, tắt sớm theo khoảng tin cậy; mục 3 ghi hành động khi một bước ra FAIL thay cho thứ tự cứng; V0 có luật cho lần đo lại vẫn GRAY và chấm lại sau FAIL, ô GRAY của tên thêm tên, họ vào `vnNameLexicon`; CA-VOI-01 bỏ mã không tra được, CA-VOI-02 thêm lỗi âm cuối n/ng, c/t; TN-3 chạy sau khi TN-1 ra PASS, giữ nhánh khi đăng nhập, không nhận người đã dùng trợ lý ở nấc 1, lỗi giữ chỗ do tên so theo ITT, thêm cỡ mẫu cho biên vé xuất, H1 dùng ngưỡng Pocock cho hai lần đọc; điều kiện chặn so bằng khoảng tin cậy, mốc % trường bị sửa lấy từ 7 ngày đầu của nấc 1, sự cố dữ liệu cá nhân báo pháp chế xét mốc 72 giờ; nấc 1 chạy bộ (c) chỉ khi bộ này đã được phân loại; go/no-go thêm vai của Vexere theo Luật 134/2025, mã hoá, thoả thuận thông tin kỹ thuật, nội dung màn đồng ý (OQ-VOI-22); chi phí mỗi phiên ghi nguồn giá và vế chưa tính backend; điều kiện hoà vốn viết theo r × v; bước giọng vùng đổi từ K1 → K4 thành GV-1 → GV-4, bỏ chữ cái phương án cũ; mục 8 thêm điểm chưa chốt | Rà soát trước khi nộp |
+| 1.3.6 | 2026-12-23 | Bỏ mã quyết định, câu hỏi và bước làm bài không tra được trong bộ nộp; lý do lựa chọn viết lại thành câu của tác giả. Không đổi quy tắc. | Bản nộp cho PO dễ đọc hơn |

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài take-home PM Flight, Vexere · Thang Ho</title>
+<style>
+  body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1d2433;max-width:860px;margin:0 auto;padding:28px 20px 48px;line-height:1.55;font-size:16px}
+  h1{font-size:26px;margin:0 0 4px}
+  .meta{color:#4a5468;margin:0 0 20px}
+  h2{font-size:19px;margin:28px 0 8px;color:#1f3a5f}
+  img{max-width:100%;border:1px solid #d6dbe4;border-radius:8px}
+  ul{padding-left:20px} li{margin:6px 0}
+  a{color:#1559c5}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  td,th{border:1px solid #d6dbe4;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f3f5f9}
+  .note{background:#f4f6fa;border-left:4px solid #1f3a5f;padding:10px 14px;font-size:15px;color:#4a5468}
+  small{color:#4a5468}
+</style>
+</head>
+<body>
+<h1>Bài take-home PM Flight, Vexere</h1>
+<p class="meta">Bước "Thông tin hành khách" · Thang Ho · nộp 21/12/2026, sửa 23/12/2026 · <a href="https://github.com/thang872000/vexere-po-assignment">repo GitHub</a></p>
+
+<p class="note">Tài liệu của ứng viên cho bài take-home, không phải tài liệu của Vexere. Bài không có dữ liệu nội bộ Vexere; dữ liệu mẫu là giả. Bản đã nộp giữ ở tag <a href="https://github.com/thang872000/vexere-po-assignment/tree/nop-bai-2026-12-21"><code>nop-bai-2026-12-21</code></a>.</p>
+
+<h2>Đọc trong 5 phút</h2>
+<img src="san-pham/001-dien-thong-tin-hanh-khach-ai/mockup-nen-c1/png/10-truoc-sau-hanh-khach-3.png" alt="Hành khách 3, trước và sau: bên trái khối chỉ ghi Hành khách 3 và không báo gì khi nhập ngày sinh 14 tuổi; bên phải khối ghi Trẻ em 2–11 tuổi và báo lệch ngay dưới ô ngày sinh">
+<p><small>Cùng ngày sinh 14 tuổi ở khối thứ 3 (khối dành cho trẻ em). Trái: app hiện tại, mô phỏng lại theo ảnh chụp 17/12/2026. Phải: đề xuất.</small></p>
+<ul>
+  <li><b>Vấn đề.</b> 50% người vào bước Nhập thông tin không sang được Tiện ích. Người đặt cho cả nhà điền 4 khối "Hành khách N" giống nhau (19 ô gõ), không biết khối nào là trẻ em hay em bé. Lệch tuổi chỉ bị báo khi bấm Tiếp tục, không nói khối nào. Tên sai chỉ lộ ra khi giữ chỗ ở bước 3.</li>
+  <li><b>Nguyên nhân (giả thuyết).</b> Form không cho biết mỗi khối là ai và cần nhập gì; công sức gõ lặp lại tăng theo số khách; kiểm tra tên đến quá muộn.</li>
+  <li><b>Khuyến nghị.</b> Làm trước form nền C1: khối ghi loại khách, kiểm ngày sinh tại ô, dòng "Tên in trên vé", người liên hệ lấy từ Hành khách 1. Trên nền đó, app thêm quét giấy tờ và trợ lý giọng nói; hai cách này đi sau C1, có cờ riêng, kiểm nhu cầu bằng fake door trước khi dựng hết, và chỉ điền nháp để người dùng xác nhận.</li>
+  <li><b>Cách đo.</b> A/B trên tỷ lệ sang Tiện ích; thắng khi tăng có ý nghĩa thống kê mà vé xuất không giảm quá 1 điểm %, lỗi giữ chỗ không tăng quá 0,5 điểm %, độ chính xác không xấu đi.</li>
+  <li><b>Rủi ro lớn nhất.</b> Nếu trên 60% người rời bước 1 rời trước khi chạm ô nào (đo trong 4 tuần baseline), sửa form ít tác dụng: không chạy A/B, đo lại con số 50% và sửa lối từ web sang app.</li>
+</ul>
+
+<h2>Mở trên trình duyệt</h2>
+<table>
+  <tr><th>Tài liệu</th><th>Nội dung</th></tr>
+  <tr><td><a href="san-pham/00-tom-tat-1-trang.html">Tóm tắt 1 trang</a></td><td>Cách hiểu con số 50%, nguyên nhân ưu tiên, giải pháp, cách đo, rủi ro (2 phút)</td></tr>
+  <tr><td><a href="san-pham/01-proposal-tu-discovery-den-delivery.html">Proposal từ discovery tới delivery</a></td><td>Toàn bộ bài: discovery, nguyên nhân gốc, 12 giải pháp và RICE, tính năng chọn, đo lường, delivery</td></tr>
+  <tr><td><a href="san-pham/001-dien-thong-tin-hanh-khach-ai/mockup-nen-c1/form-nen-c1.html">Prototype form nền C1</a></td><td>Bản đề xuất và app hiện tại (mô phỏng); gõ thử để xem kiểm tại ô, "Tên in trên vé", gấp khối</td></tr>
+  <tr><td><a href="san-pham/001-dien-thong-tin-hanh-khach-ai/01-quet-giay-to-ai/mockup/quet-giay-to-ai.html">Prototype quét giấy tờ</a></td><td>Quét mã QR, chọn ảnh, màn soát nhiều người, các trường hợp lỗi</td></tr>
+  <tr><td><a href="san-pham/001-dien-thong-tin-hanh-khach-ai/02-tro-ly-giong-noi-ai/mockup/tro-ly-giong-noi-ai.html">Prototype trợ lý giọng nói</a></td><td>Hội thoại điền cả đoàn, đọc lại, xác nhận, chuyển sang gõ</td></tr>
+</table>
+
+<h2>Đọc trên GitHub (file .md)</h2>
+<table>
+  <tr><th>Artifact</th><th>File</th></tr>
+  <tr><td>PRD</td><td><a href="https://github.com/thang872000/vexere-po-assignment/blob/main/san-pham/001-dien-thong-tin-hanh-khach-ai/mod-dien-thong-tin-hanh-khach-ai-overview.md">10 · Tổng quan và nền C1</a> · <a href="https://github.com/thang872000/vexere-po-assignment/blob/main/san-pham/001-dien-thong-tin-hanh-khach-ai/01-quet-giay-to-ai/PRD-SCN-quet-giay-to-ai.md">20 · Quét giấy tờ</a> · <a href="https://github.com/thang872000/vexere-po-assignment/blob/main/san-pham/001-dien-thong-tin-hanh-khach-ai/02-tro-ly-giong-noi-ai/PRD-VOI-tro-ly-giong-noi-ai.md">30 · Trợ lý giọng nói</a></td></tr>
+  <tr><td>Mockup solution</td><td><a href="https://github.com/thang872000/vexere-po-assignment/blob/main/san-pham/001-dien-thong-tin-hanh-khach-ai/WF-PAX-form-nen.md">11 · Form nền</a> · <a href="https://github.com/thang872000/vexere-po-assignment/blob/main/san-pham/001-dien-thong-tin-hanh-khach-ai/01-quet-giay-to-ai/WF-SCN-quet-giay-to-ai.md">21 · Quét</a> · <a href="https://github.com/thang872000/vexere-po-assignment/blob/main/san-pham/001-dien-thong-tin-hanh-khach-ai/02-tro-ly-giong-noi-ai/WF-VOI-tro-ly-giong-noi-ai.md">31 · Giọng nói</a></td></tr>
+  <tr><td>Launching document</td><td><a href="https://github.com/thang872000/vexere-po-assignment/blob/main/san-pham/001-dien-thong-tin-hanh-khach-ai/LAUNCH-PAX-tong-hop.md">12 · Tổng hợp (đọc trước)</a> · <a href="https://github.com/thang872000/vexere-po-assignment/blob/main/san-pham/001-dien-thong-tin-hanh-khach-ai/01-quet-giay-to-ai/LAUNCH-SCN-quet-giay-to-ai.md">22 · Quét và nền C1</a> · <a href="https://github.com/thang872000/vexere-po-assignment/blob/main/san-pham/001-dien-thong-tin-hanh-khach-ai/02-tro-ly-giong-noi-ai/LAUNCH-VOI-tro-ly-giong-noi-ai.md">32 · Giọng nói</a></td></tr>
+  <tr><td>Bằng chứng</td><td><a href="https://github.com/thang872000/vexere-po-assignment/blob/main/san-pham/phu-luc-bang-chung-discovery.md">02 · Phụ lục bằng chứng discovery</a></td></tr>
+</table>
+</body>
+</html>

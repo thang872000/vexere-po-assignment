@@ -6,9 +6,9 @@ tags: [flight, checkout, passenger-info, id-scan, qr-code, ai-ocr, data-privacy]
 owner: "Thang Ho"
 audience: "Hội đồng tuyển dụng Vexere (PM lead, Head of Product); đội Flight (PO, dev app, QC, pháp chế)"
 status: draft
-version: "1.3.5"
+version: "1.3.6"
 date_created: 2026-12-19
-date_updated: 2026-12-21
+date_updated: 2026-12-23
 sources:
   - path: vexere/assignment/san-pham/001-dien-thong-tin-hanh-khach-ai/mod-dien-thong-tin-hanh-khach-ai-overview.md
     note: "Pain Anchor, GBR-PAX-01 → GBR-PAX-38 (GBR-PAX-38 và OQ-PAX-08 → OQ-PAX-11 từ bản 1.3.4), VR-PAX-01 → VR-PAX-09, Bối cảnh chung của AC, i18n pax.*, cờ, event chung"
@@ -16,24 +16,6 @@ sources:
   - path: vexere/assignment/san-pham/001-dien-thong-tin-hanh-khach-ai/WF-PAX-form-nen.md
     note: "SCR-PAX-01, phần tử E4 (hàng nút cách điền trong từng khối), DL-WF-PAX-02"
     version_read: 2026-12-20
-  - path: vexere/assignment/plan/P7-DAU-VAO-VNEID-OCR-GIONG-NOI.md
-    note: "§ 4 (biến thể, pháp lý, trẻ em, rủi ro), § 9 (việc cần kiểm trước khi viết PRD), Phụ lục A (mã OC, REG)"
-    version_read: 2026-12-19
-  - path: vexere/assignment/plan/P7-GIAI-PHAP-va-UU-TIEN.md
-    note: "§ 12: tham số s_mob, s_scan; cách chấm RICE"
-    version_read: 2026-12-19
-  - path: vexere/assignment/plan/CAU-HOI-CAN-XAC-NHAN.md
-    note: "M1-2, M2-1, M2-5; M2-8 (hai trường hợp A, B), M2-11 (giữ tiếng Việt), M2-12 (lộ trình), M2-17, M2-18, M2-19 (sửa theo audit), M2-20 (`originalSource` nhận nguồn của giá trị thay), M2-21 (tình huống biên chưa quyết thành câu hỏi mở); Q-H9, Q-H10, Q-D1, Q-D7"
-    version_read: 2026-12-20
-  - path: vexere/assignment/plan/KHAO-SAT-APP.md
-    note: "RA-29 → RA-54: hiện trạng bước 1 trên app"
-    version_read: 2026-12-19
-  - path: "vexere/assignment/VEXERE FLIGHT-TRAIN TAKE-HOME ASSIGNMENT.md"
-    note: "Tỷ lệ 50% qua bước Passenger Information (Pain Anchor, baseline)"
-    version_read: 2026-12-19
-  - path: vexere/assignment/plan/KE-HOACH-PHAN-TICH-va-CAU-HOI.md
-    note: "R-06, R-10"
-    version_read: 2026-12-19
   - path: vexere/assignment/san-pham/01-proposal-tu-discovery-den-delivery.html
     note: "G-03, G-04 (mục 9): giả định minh hoạ của RICE và Effort"
     version_read: 2026-12-19
@@ -51,9 +33,9 @@ sources:
 
 ## Overview
 
-> **Pain Anchor:** Người đặt vé cho người khác trên điện thoại, nhất là cho gia đình có trẻ em hoặc em bé `ASSUMPTION · M1-2` bị form đòi họ tên, ngày sinh, giấy tờ của từng người trong các khối "Hành khách N" giống nhau, không ghi khối nào là ai, và chỉ báo tên không hợp lệ khi đã giữ chỗ ở bước 3 `FACT · R-10, RA-32, RA-48, RA-52` (bên từ chối là hãng hay Vexere chưa biết `ASSUMPTION · I-28`, OQ-PAX-03) gây ra việc phải tự dò khối lệch, sửa nhiều lần hoặc tìm lại chuyến và gõ lại cả 4 khách `FACT · Q-H9, Q-H10, QS-tác giả`, trong khi 50% người vào bước không sang được Tiện ích `FACT · ĐỀ` và cơ cấu khách đã bị chốt từ ô tìm kiếm `FACT · R-06`.
+> **Pain Anchor:** Người đặt vé cho người khác trên điện thoại, nhất là cho gia đình có trẻ em hoặc em bé `ASSUMPTION` bị form đòi họ tên, ngày sinh, giấy tờ của từng người trong các khối "Hành khách N" giống nhau, không ghi khối nào là ai, và chỉ báo tên không hợp lệ khi đã giữ chỗ ở bước 3 `FACT · R-10, RA-32, RA-48, RA-52` (bên từ chối là hãng hay Vexere chưa biết `ASSUMPTION · I-28`, OQ-PAX-03) gây ra việc phải tự dò khối lệch, sửa nhiều lần hoặc tìm lại chuyến và gõ lại cả 4 khách `FACT · QS-tác giả`, trong khi 50% người vào bước không sang được Tiện ích `FACT · ĐỀ` và cơ cấu khách đã bị chốt từ ô tìm kiếm `FACT · R-06`.
 >
-> Ghi chú: vế hậu quả ("tìm lại chuyến và gõ lại cả 4 khách") dựa trên một lần người làm bài tự đặt thử trên app (Q-H9, Q-H10), không suy rộng thành hành vi chung của persona.
+> Ghi chú: vế hậu quả ("tìm lại chuyến và gõ lại cả 4 khách") dựa trên một lần tôi tự đặt thử trên app (QS-tác giả), không suy rộng thành hành vi chung của persona.
 
 Tính năng con 01 thêm nút "Quét giấy tờ" vào mỗi khối của form nền (SCR-PAX-01). Trường hợp A đọc mã QR trên CCCD gắn chip hoặc thẻ căn cước ngay trên điện thoại và điền một khối. Trường hợp B gửi một ảnh, chụp mới hoặc chọn có sẵn (ảnh thẻ, hộ chiếu, giấy khai sinh, ghi chú viết tay hay đánh máy), cho tác tử AI đọc ảnh đặt tại Việt Nam; tác tử tách từng người, hệ thống gán mỗi người vào khối trống cùng loại khách. Mọi giá trị qua màn soát và bộ kiểm của nền trước khi được dùng. Đo bằng chỉ số chính của nhóm, tỷ lệ đọc thành công theo loại ảnh và lỗi giữ chỗ của hành khách điền bằng quét so với gõ.
 
@@ -63,7 +45,7 @@ Tính năng con 01 thêm nút "Quét giấy tờ" vào mỗi khối của form n
 
 **Định nghĩa dùng trong tệp:**
 - **Trường hợp A (quét mã QR):** camera của app đọc mã QR trên CCCD gắn chip mẫu 2021 hoặc thẻ căn cước mẫu 2024 (cả hai có mã QR chứa họ tên, ngày sinh, số định danh `FACT · OC-01, OC-02`) và giải mã ngay trên điện thoại; việc giải mã được mã của thẻ mẫu 2024 và giải mã trên máy cấu hình thấp chưa kiểm chứng `ASSUMPTION · CA-SCN-02`.
-- **Trường hợp B (đọc từ ảnh):** app gửi một ảnh cho tác tử đọc ảnh; nguồn yêu cầu là M2-8.
+- **Trường hợp B (đọc từ ảnh):** app gửi một ảnh cho tác tử đọc ảnh; tôi quyết định thêm trường hợp này (DL-SCN-01).
 - **Tác tử đọc ảnh:** dịch vụ AI chạy trên máy chủ thuộc `approvedProcessingHosts` (GBR-PAX-27); nhận một ảnh, trả loại ảnh và các bản ghi.
 - **Bản ghi:** thông tin của một người đọc được từ mã QR hoặc từ ảnh, gồm năm trường của GBR-PAX-29, mỗi trường kèm độ tin cậy (trường hợp B).
 - **Khối trống:** khối hành khách chưa có giá trị ở cả năm trường.
@@ -113,21 +95,21 @@ Tính năng con 01 thêm nút "Quét giấy tờ" vào mỗi khối của form n
 | Hành động ERRC | Yếu tố | Liên hệ Pain Anchor |
 |---|---|---|
 | Eliminate | Gõ 12 chữ số định danh và họ tên khi người đặt đang cầm thẻ có mã QR `FACT · OC-01, OC-02` | "đòi họ tên, ngày sinh, giấy tờ của từng người" |
-| Reduce | Số ô phải gõ cho đơn nhiều khách khi người đặt có một ảnh ghi thông tin cả đoàn `ASSUMPTION · M2-8` | "gõ lại cả 4 khách" |
+| Reduce | Số ô phải gõ cho đơn nhiều khách khi người đặt có một ảnh ghi thông tin cả đoàn `ASSUMPTION` | "gõ lại cả 4 khách" |
 | Raise | Độ rõ khi giấy tờ không khớp khối: báo loại khách, khối trống cùng loại | "không ghi khối nào là ai", "tự dò khối lệch" |
 | Create | Màn soát nhiều người từ một ảnh; dòng "Tên in trên vé" ngay ở màn soát | "chỉ báo tên không hợp lệ khi đã giữ chỗ" |
 
 ### Phương án đã cân nhắc
 
-RICE tính trên 1.000 người vào bước 1, thấp / giữa / cao, là giả định minh hoạ của người phân tích `ASSUMPTION · G-03, G-04, P7 § 12`. Reach = 1.000 × s_mob × s_scan (P7 § 12). Effort tính bằng tuần-người.
+RICE tính trên 1.000 người vào bước 1, thấp / giữa / cao, là giả định minh hoạ của người phân tích `ASSUMPTION · G-03, G-04`. Reach = 1.000 × s_mob × s_scan. Effort tính bằng tuần-người.
 
 | Phương án | Tác động tới chỉ số chính | Tác động tới guardrail | RICE | Chọn / Loại |
 |---|---|---|---|---|
 | A. Chỉ quét mã QR trên thẻ, giải mã trên máy (U2b) | Giảm gõ cho người lớn và trẻ có thẻ gắn chip | Chuỗi QR xác định, có họ tên `FACT · OC-01`; rủi ro chính là tách họ tên, theo đánh giá của người phân tích từ định dạng chuỗi trong tài liệu nhà cung cấp `ASSUMPTION · OC-03` | 2,5 (overview) | Gộp vào phương án B làm trường hợp A |
-| B. Trường hợp A cộng trường hợp B (tác tử AI đọc ảnh tại Việt Nam), bản M2-8 | Thêm phần giảm gõ cho hộ chiếu, giấy khai sinh, ghi chú nhiều người | Tác tử có thể đọc sai hoặc bịa khi ảnh kém `FACT · OC-17`; giữ bằng màn soát và GBR-PAX-20 → GBR-PAX-24, GBR-PAX-35 | 0,6 / 1,6 / 2,8 (Reach 60 / 150 / 270, Impact 1, Confidence 20%, Effort 19) | Chọn (→ DL-SCN-01) |
+| B. Trường hợp A cộng trường hợp B (tác tử AI đọc ảnh tại Việt Nam) | Thêm phần giảm gõ cho hộ chiếu, giấy khai sinh, ghi chú nhiều người | Tác tử có thể đọc sai hoặc bịa khi ảnh kém `FACT · OC-17`; giữ bằng màn soát và GBR-PAX-20 → GBR-PAX-24, GBR-PAX-35 | 0,6 / 1,6 / 2,8 (Reach 60 / 150 / 270, Impact 1, Confidence 20%, Effort 19) | Chọn (→ DL-SCN-01) |
 | C. Gửi ảnh cho mô hình AI đặt ở nước ngoài | Như B | Chuyển dữ liệu xuyên biên giới `FACT · OC-19`; ảnh thẻ là dữ liệu nhạy cảm `FACT · OC-18` | Không chấm | Loại |
-| D. Đọc MRZ hộ chiếu trên máy | Giảm gõ cho người có hộ chiếu | Chữ số kiểm tra của MRZ phủ số hộ chiếu, ngày sinh, ngày hết hạn, không phủ họ tên `ASSUMPTION · OC-08`; tên dài bị cắt `FACT · OC-10` | Không chấm | Loại theo M2-8; ảnh hộ chiếu đi trường hợp B (→ DL-SCN-01) |
-| E. Dán chữ người thân gửi, tách bằng quy tắc trên máy | Giảm gõ khi thông tin đến bằng tin nhắn chữ | Tuỳ cách viết; phải soát | Không chấm | Out of Scope; xem lại sau 4 tuần baseline (P7-DAU-VAO § 4.6 mục 2) |
+| D. Đọc MRZ hộ chiếu trên máy | Giảm gõ cho người có hộ chiếu | Chữ số kiểm tra của MRZ phủ số hộ chiếu, ngày sinh, ngày hết hạn, không phủ họ tên `ASSUMPTION · OC-08`; tên dài bị cắt `FACT · OC-10` | Không chấm | Loại; ảnh hộ chiếu đi trường hợp B (→ DL-SCN-01) |
+| E. Dán chữ người thân gửi, tách bằng quy tắc trên máy | Giảm gõ khi thông tin đến bằng tin nhắn chữ | Tuỳ cách viết; phải soát | Không chấm | Out of Scope; xem lại sau 4 tuần baseline |
 
 Chia Effort 19 tuần-người (Dev 12 · QC 3,5 · Khác 3,5) `ASSUMPTION · G-04`: app quét QR trên máy (camera, giải mã, tách tên, 2 nền tảng) 3; chụp hoặc chọn ảnh 1; tác tử đọc ảnh đặt tại Việt Nam (bộ quy tắc, nhiều hành khách, độ tin cậy) 3; màn soát nhiều hành khách, gán khối 2; mobile web 1,5; backend 1,5.
 
@@ -135,8 +117,8 @@ Chia Effort 19 tuần-người (Dev 12 · QC 3,5 · Khác 3,5) `ASSUMPTION · G-
 
 | Loại | Chỉ số | Định nghĩa (tử số / mẫu số / cửa sổ) | Baseline | Mục tiêu | Nhãn |
 |---|---|---|---|---|---|
-| Chính | Tỷ lệ qua bước 1 (chỉ số chính của nhóm) | Theo overview: người dùng có `pax_step_completed` / người dùng có `pax_step_viewed`, cửa sổ 24 giờ; trong TN-2 tính theo ITT trên người dùng app | 50% là số của cả bước, mọi nền tảng. Baseline của TN-2 là nhóm A của TN-2 (người dùng app có C1, không có nút quét); ước lượng cỡ mẫu trước TN-2 dùng tỷ lệ của nhóm B trong TN-1, tính riêng trên người dùng app | Ngưỡng quyết định ở `LAUNCH-SCN-quet-giay-to-ai.md` mục 4; không hứa số | 50%: FACT · ĐỀ. Baseline TN-2: chưa có. Đơn vị đếm: ASSUMPTION · Q-D1. Cửa sổ 24 giờ: ASSUMPTION |
-| Guardrail (end-to-end) | Tỷ lệ vé xuất | Theo overview | Chưa có | Không giảm quá δ_vx (LAUNCH-SCN) | ASSUMPTION · Q-D7 |
+| Chính | Tỷ lệ qua bước 1 (chỉ số chính của nhóm) | Theo overview: người dùng có `pax_step_completed` / người dùng có `pax_step_viewed`, cửa sổ 24 giờ; trong TN-2 tính theo ITT trên người dùng app | 50% là số của cả bước, mọi nền tảng. Baseline của TN-2 là nhóm A của TN-2 (người dùng app có C1, không có nút quét); ước lượng cỡ mẫu trước TN-2 dùng tỷ lệ của nhóm B trong TN-1, tính riêng trên người dùng app | Ngưỡng quyết định ở `LAUNCH-SCN-quet-giay-to-ai.md` mục 4; không hứa số | 50%: FACT · ĐỀ. Baseline TN-2: chưa có. Đơn vị đếm: ASSUMPTION. Cửa sổ 24 giờ: ASSUMPTION |
+| Guardrail (end-to-end) | Tỷ lệ vé xuất | Theo overview | Chưa có | Không giảm quá δ_vx (LAUNCH-SCN) | ASSUMPTION |
 | Guardrail (chất lượng dữ liệu) | Lỗi giữ chỗ của hành khách điền bằng quét so với gõ | Số hành khách có `booking_hold_result` `result = rejected`, `reason` là `name` hoặc `document`, chia theo `originalSource` của trường tên và số giấy tờ (ghép với `pax_field_confirmed` qua `bookingAttemptId` và `paxIndex`; `originalSource` theo GBR-PAX-38 của overview; trường bỏ ở màn soát mở lại rồi gõ lại theo OQ-PAX-08) / số hành khách đã gửi giữ chỗ cùng nguồn. Chỉ lấy `pax_field_confirmed` cuối của mỗi (đơn, `paxIndex`, `field`). Hành khách có trường tên và số giấy tờ khác nguồn: xếp theo OQ-SCN-08. Khi lỗi giữ chỗ không trả `paxIndex` (OQ-PAX-03), so theo đơn: đơn có ít nhất một khối quét so với đơn chỉ gõ | Chưa có | Chỉ để phát hiện vấn đề dữ liệu; ngưỡng dừng ở LAUNCH-SCN mục 4. Phép kiểm không kém hơn của TN-2 so lỗi giữ chỗ của nhóm B với nhóm A theo ITT, dùng chỉ số (a) của overview (LAUNCH-SCN mục 3) | ASSUMPTION |
 | Guardrail (chất lượng dữ liệu) | % trường bị sửa hoặc bỏ sau quét | (Số khoá (đơn, `paxIndex`, `field`) của mẫu số nằm trong `clearedFields`, hoặc có `pax_field_edited` với `originalSource` là `scan_qr` hoặc `scan_image`, kể cả trường đã xác nhận rồi mới sửa) / số khoá (đơn, `paxIndex`, `field`) nằm trong `filledFields` hoặc `clearedFields` của `scan_review_action` có `action` là `confirm`, `confirm_all` hoặc `later`. Mỗi khoá đếm một lần. Giá trị thay qua `pax.action.replace` có vào tử số hay không tuỳ OQ-PAX-09; trường quét được nói lại cho trợ lý tuỳ OQ-PAX-07 (overview) | Chưa có | Theo dõi theo `method`, `docType`; ngưỡng dừng ở LAUNCH-SCN | ASSUMPTION |
 | Đầu vào | Tỷ lệ bấm quét | Người dùng có `pax_input_method_started` `method = scan` / người dùng có `pax_step_viewed` trên nền tảng thuộc `scanEnabledPlatforms` | Chưa có | Đo, không đặt mục tiêu trước nấc 1 | ASSUMPTION |
@@ -156,7 +138,7 @@ Thiết kế thí nghiệm: TN-1 (nền) và TN-2 (quét, tách nhánh A và B) 
 | CA-SCN-02 | Khả thi kỹ thuật | Chúng tôi giả định rằng mã QR của CCCD gắn chip mẫu 2021 và thẻ căn cước mẫu 2024 giải mã được trên máy Android cấu hình thấp, với thẻ trầy và thiếu sáng. | Chưa kiểm chứng; định dạng chuỗi chưa kiểm chứng `OC-03` | Thử thẻ thật ở Now (LAUNCH-SCN mục 6) |
 | CA-SCN-03 | Chất lượng dữ liệu | Chúng tôi giả định rằng quy tắc BR-SCN-23 tách đúng họ của phần lớn tên đã xuất vé. | Chưa kiểm chứng | Chạy quy tắc trên tên đã xuất vé trước nấc 1 |
 | CA-SCN-04 | Pháp lý | Chúng tôi giả định rằng pháp chế chấp nhận trường hợp A (giải mã trên máy) và trường hợp B với ảnh chọn từ thư viện có ô xác nhận đồng ý của người có thông tin. | Chưa hỏi | Ý kiến pháp chế trước nấc 1; B có cờ riêng `flag_pax_scan_image` |
-| CA-SCN-05 | Khả thi kỹ thuật | Chúng tôi giả định rằng ảnh giấy tờ và ghi chú thông tin hành khách thường có định dạng cố định, dễ nhận biết, nên tác tử đặt tại Việt Nam đọc đúng đủ để màn soát chỉ phải sửa ít trường (M2-8; `OC-16` chưa kiểm chứng; `FACT · OC-17`). | Chưa kiểm chứng | Tỷ lệ đọc thành công theo loại ảnh trên bộ ảnh thử giả ở nấc 0 (LAUNCH-SCN mục 5) và tỷ lệ trường sai mà không gắn cờ trên cùng bộ ảnh |
+| CA-SCN-05 | Khả thi kỹ thuật | Chúng tôi giả định rằng ảnh giấy tờ và ghi chú thông tin hành khách thường có định dạng cố định, dễ nhận biết, nên tác tử đặt tại Việt Nam đọc đúng đủ để màn soát chỉ phải sửa ít trường (`OC-16` chưa kiểm chứng; `FACT · OC-17`). | Chưa kiểm chứng | Tỷ lệ đọc thành công theo loại ảnh trên bộ ảnh thử giả ở nấc 0 (LAUNCH-SCN mục 5) và tỷ lệ trường sai mà không gắn cờ trên cùng bộ ảnh |
 | CA-SCN-06 | Onboarding ease | Chúng tôi giả định rằng người dùng hiểu màn soát nhiều người: đổi khối, bỏ người, chạm trường gắn cờ. | Chưa kiểm chứng | Kiểm thử khả dụng 5–6 người với prototype |
 
 ⚑ = giả định nguy hiểm nhất của tính năng con: nếu người đặt không có giấy tờ hay ảnh trong tay lúc điền, cả hai trường hợp không có người dùng. Giả định nguy hiểm nhất của nền là CA-PAX-01.
@@ -166,7 +148,7 @@ Thiết kế thí nghiệm: TN-1 (nền) và TN-2 (quét, tách nhánh A và B) 
 Ba persona ở overview, mục `## User Personas`. Bối cảnh riêng khi quét:
 
 - **Người đặt vé cho cả gia đình:** thẻ của người lớn đi cùng có thể ở trong tay khi cả nhà ngồi cạnh nhau; giấy khai sinh của con thường chỉ có ảnh chụp trong máy `ASSUMPTION`.
-- **Người đặt hộ:** thông tin của người đi đến bằng ảnh chụp thẻ hoặc ảnh ghi chú qua tin nhắn `ASSUMPTION · M2-8`.
+- **Người đặt hộ:** thông tin của người đi đến bằng ảnh chụp thẻ hoặc ảnh ghi chú qua tin nhắn `ASSUMPTION`.
 - **Người tự đặt một vé:** thẻ của mình thường ở trong ví `ASSUMPTION`.
 
 ## User Stories
@@ -596,7 +578,7 @@ Mọi event tuân GBR-PAX-30. `bookingAttemptId` là mã lượt đặt theo ove
 - Đọc MRZ hộ chiếu trên máy; chip NFC trên thẻ (→ DL-SCN-01).
 - Xác thực thẻ thật hay giả, xác thực danh tính qua dịch vụ của Bộ Công an.
 - Nhiều ảnh trong một lượt; video; tệp PDF.
-- Dán chữ người thân gửi rồi tách bằng quy tắc (P7-DAU-VAO § 4.6 mục 2): xem lại sau 4 tuần baseline.
+- Dán chữ người thân gửi rồi tách bằng quy tắc: xem lại sau 4 tuần baseline.
 - Quét trên desktop; chuyển từ desktop sang điện thoại bằng mã QR.
 - Lưu bản ghi đã quét thành hành khách đã lưu (C2).
 - Chặng quốc tế, khách mang hộ chiếu nước ngoài.
@@ -626,8 +608,8 @@ Mọi event tuân GBR-PAX-30. `bookingAttemptId` là mã lượt đặt theo ove
 
 | # | Liên quan | Quyết định | Lý do (kèm phương án bị loại) | Ngày |
 |---|---|---|---|---|
-| DL-SCN-01 | Phương án B, D; Out of Scope | Quét giấy tờ gồm trường hợp A (mã QR, giải mã trên máy) và trường hợp B (tác tử AI đọc ảnh tại Việt Nam); bỏ bước đọc MRZ trên máy, ảnh hộ chiếu đi trường hợp B | Yêu cầu của người làm bài ngày 19/12/2026 (M2-8), thay cách "QR hoặc MRZ trước, AI sau" của M2-5. Loại phương án chỉ QR (U2b) vì không phủ giấy khai sinh và ghi chú; MRZ không thay được màn soát tên vì chữ số kiểm tra không phủ họ tên (`ASSUMPTION · OC-08`) và tên dài bị cắt (`FACT · OC-10`) | 2026-12-19 |
-| DL-SCN-02 | BR-SCN-02, BR-SCN-04, `flag_pax_scan_image` | Cho chọn ảnh có sẵn trong thư viện, kèm ô xác nhận đồng ý của người có thông tin, xoá ảnh ngay và cờ riêng để pháp chế bật | Yêu cầu M2-8. Lệch đề xuất "MVP không cho tải ảnh từ thư viện" ở P7-DAU-VAO § 4.5; rủi ro ghi ở OQ-SCN-02 (`FACT · OC-18, OC-21`) | 2026-12-19 |
+| DL-SCN-01 | Phương án B, D; Out of Scope | Quét giấy tờ gồm trường hợp A (mã QR, giải mã trên máy) và trường hợp B (tác tử AI đọc ảnh tại Việt Nam); bỏ bước đọc MRZ trên máy, ảnh hộ chiếu đi trường hợp B | Tôi quyết định ngày 19/12/2026, thay cách "QR hoặc MRZ trước, AI sau" tôi chọn trước đó. Loại phương án chỉ QR (U2b) vì không phủ giấy khai sinh và ghi chú; MRZ không thay được màn soát tên vì chữ số kiểm tra không phủ họ tên (`ASSUMPTION · OC-08`) và tên dài bị cắt (`FACT · OC-10`) | 2026-12-19 |
+| DL-SCN-02 | BR-SCN-02, BR-SCN-04, `flag_pax_scan_image` | Cho chọn ảnh có sẵn trong thư viện, kèm ô xác nhận đồng ý của người có thông tin, xoá ảnh ngay và cờ riêng để pháp chế bật | Tôi quyết định ngày 19/12/2026. Lệch đề xuất "MVP không cho tải ảnh từ thư viện" ở bước phân tích giải pháp; rủi ro ghi ở OQ-SCN-02 (`FACT · OC-18, OC-21`) | 2026-12-19 |
 | DL-SCN-03 | BR-SCN-21 | Bản ghi từ CMND không được điền | CMND hết hiệu lực từ 01/01/2025 `FACT · REG-05` | 2026-12-19 |
 | DL-SCN-04 | BR-SCN-33 | Màn soát chỉ cho chọn "Đúng" hoặc bỏ giá trị; sửa chữ làm ở form | Form là nơi chạy VR-PAX-01 → VR-PAX-09 trên giá trị gõ (GBR-PAX-22); loại phương án gõ trong màn soát vì phải chạy bộ kiểm ở hai nơi | 2026-12-19 |
 | DL-SCN-05 | BR-SCN-01, `scanEnabledPlatforms` | Bật trên app trước; mobile web dựng cùng đợt, bật sau TN-2; không có trên desktop | Kênh MVP của cách điền AI là app (overview, Sub-features); camera trên web cần HTTPS và xin quyền `FACT · OC-14` | 2026-12-19 |
@@ -636,11 +618,12 @@ Mọi event tuân GBR-PAX-30. `bookingAttemptId` là mã lượt đặt theo ove
 
 | Version | Ngày | Thay đổi | Lý do |
 |---|---|---|---|
-| 1.0 | 2026-12-19 | Bản đầu: trường hợp A và B, BR-SCN-01 → BR-SCN-37, AC-SCN-01 → AC-SCN-50, i18n `scan.*`, cờ `flag_pax_scan_image` | Chọn tính năng ở M2-1, M2-5; phạm vi hai trường hợp theo M2-8 |
+| 1.0 | 2026-12-19 | Bản đầu: trường hợp A và B, BR-SCN-01 → BR-SCN-37, AC-SCN-01 → AC-SCN-50, i18n `scan.*`, cờ `flag_pax_scan_image` | Tôi chọn tính năng và phạm vi hai trường hợp ngày 19/12/2026 |
 | 1.1 | 2026-12-19 | BR-SCN-26, AC-SCN-32: nút xác nhận khoá tới khi người dùng chọn khối trong hộp sai khối | Rà với prototype: thiếu quy định này thì bấm "Xác nhận" ngay sẽ điền vào khối sai loại mà người dùng chưa chọn |
-| 1.2 | 2026-12-20 | Thêm BR-SCN-38 (không ghi ảnh vào thư viện), BR-SCN-39 (đích của Quét lại), BR-SCN-40 (tách từ BR-SCN-26), BR-SCN-41 (khối khác loại ở trường hợp B); AC-SCN-51 → AC-SCN-56; NFR và UI/UX Notes ghi lối thoát theo từng màn; vế hiển thị của BR-SCN-30, BR-SCN-35, BR-SCN-37 chuyển sang UI/UX Notes; BR-SCN-16, BR-SCN-23 tách hai câu; khoá i18n `scan.a11y.startFor`, `scan.a11y.codeRead`, `scan.review.label.gender`; chỉ số chất lượng dữ liệu dùng `originalSource`, `paxIndex` của `pax_field_confirmed`, có đường dự phòng so theo đơn và ghi thiên lệch tự chọn; baseline của TN-2; nhãn RICE; ghi chú vế hậu quả của Pain Anchor; thêm nguồn | Audit độc lập ngày 20/12/2026 (AF-01 → AF-10, trừ AF-05 thuộc overview) và quyết định M2-17 |
-| 1.3 | 2026-12-20 | BR-SCN-40, BR-SCN-41 và AC-SCN-54 dời xuống cuối nhóm; thêm AC-SCN-57 (quét lại vào khối chờ xác nhận), AC-SCN-58 (thay giá trị rồi "Điền trước, kiểm sau"); AC-SCN-33, AC-SCN-34 trích BR-SCN-40; AC-SCN-40 thêm vế cùng loại khách của BR-SCN-41; AC-SCN-38, AC-SCN-44, AC-SCN-49, AC-SCN-56 tách phần thuộc UI/UX Notes; BR-SCN-35, AC-SCN-46 trỏ GBR-PAX-35. Tóm tắt chức năng: tách dòng cảnh báo theo trường hợp A, B; BR-SCN-30 chuyển sang "Cảnh báo, vẫn làm được"; dòng kết quả về ảnh, chữ đọc được và bản ghi khớp BR-SCN-36. Chỉ số "% trường bị sửa hoặc bỏ sau quét" đếm `pax_field_edited`; baseline TN-2; thêm OQ-SCN-08. UI/UX Notes: thẻ bị đẩy theo BR-SCN-31, màn soát mở lại bằng `scan.action.reviewAgain`, viết theo khoá nút thay "lối thoát". Bỏ khoá `scan.review.label.gender`, dùng `pax.label.gender`. Data Model ghi thời gian giữ bản ghi. Thêm nguồn audit nhanh, cập nhật `version_read` | Audit nhanh bản 1.2 (N-01 → N-03, N-05 → N-08, N-10, N-11, N-13, N-14, AF-09 và nhận xét thêm); quyết định M2-18 |
-| 1.3.1 | 2026-12-20 | BR-SCN-35: trường đã có giá trị trùng giá trị đọc được cũng chuyển `confirmed = true`; AC-SCN-57 đổi kết quả theo đó. BR-SCN-36 viết lại: màn mở lại mang giá trị đang có trong khối. Thêm BR-SCN-42 (bỏ giá trị ở màn mở lại xoá giá trị khỏi ô), BR-SCN-43 (cờ ở màn mở lại), BR-SCN-44 (nơi giữ bản ghi); AC-SCN-59 → AC-SCN-61; AC-SCN-48 trích BR-SCN-42. AC-SCN-40 bỏ mệnh đề lý do. Chỉ số "% trường bị sửa hoặc bỏ sau quét" đếm theo khoá (đơn, `paxIndex`, `field`) với mẫu số từ `filledFields`, `clearedFields` mới của `scan_review_action`; giá trị thay qua `pax.action.replace` không tính là bị sửa; chỉ số lỗi giữ chỗ lấy `pax_field_confirmed` cuối của mỗi khoá. Event của overview ghi "Theo overview". UI/UX Notes: điều kiện hiện `scan.review.extraPeople` sau khi đổi khối. Thêm OQ-SCN-09. Tóm tắt chức năng theo BR mới. Thêm nguồn audit nhanh bản 1.3 | Audit nhanh bản 1.3 (N-15 → N-17, N-19, N-20 và nhận xét thêm); quyết định M2-19 |
-| 1.3.3 | 2026-12-20 | Chỉ số lỗi giữ chỗ theo nguồn ghi `originalSource` của trường đã thay mang nguồn của giá trị mới; chỉ số "% trường bị sửa hoặc bỏ sau quét" trỏ OQ-PAX-07 cho trường quét được nói lại; nguồn đọc tới M2-20. Số phiên bản nhảy từ 1.3.1 lên 1.3.3 để khớp bộ tài liệu | Quyết định M2-20; đi cùng tệp tổng quan 1.3.3 |
-| 1.3.4 | 2026-12-20 | BR-SCN-35 câu 2 thu về đúng phạm vi M2-19 (1): quét lại đúng giấy tờ vào khối đang chờ xác nhận sau `scan.action.later`; phần rộng hơn và nguồn của trường trùng thành OQ-SCN-10; Tóm tắt chức năng theo đó. BR-SCN-43 ghi rõ màn mở lại không mang lựa chọn của lượt soát trước. AC-SCN-60 đổi sang G6 (ô Họ đã sửa tay mất cờ `scan.review.checkSurname`). Thêm AC-SCN-62 (giá trị gõ trong lúc chờ được giữ khi xác nhận ở màn mở lại), AC-SCN-63 (lựa chọn "Đúng" của lượt trước không được nhớ); bản đồ phủ BR-SCN-34, BR-SCN-36, BR-SCN-42, BR-SCN-43; AC-SCN-59 trích thêm GBR-PAX-35 cho khớp bản đồ phủ của overview. Chỉ số lỗi giữ chỗ theo nguồn trỏ GBR-PAX-38, OQ-PAX-08; chỉ số "% trường bị sửa hoặc bỏ sau quét" bỏ câu "thay qua `pax.action.replace` không tính", trỏ OQ-PAX-09. Nguồn tới GBR-PAX-38, M2-21, audit nhanh bản 1.3.3. Prototype: màn mở lại không mang lựa chọn của lượt soát đầu (N-22); ghi chú `NOTE.dupOther` cho phương án OQ-SCN-10, trạng thái `rescanPending`. Thêm OQ-SCN-11 (xoá `scanSession` khi một lượt có nhiều khối chờ), OQ-SCN-12 (thời gian mỗi khối khi khối được xác nhận ở màn mở lại); chỉ số "Thời gian mỗi khối" trỏ OQ-SCN-12 | Audit nhanh bản 1.3.3 (mã); quyết định M2-21 |
-| 1.3.5 | 2026-12-21 | Sửa lần 1 trước khi nộp: đồng bộ số phiên bản với bộ tài liệu 1.3.5; `sources` trỏ proposal theo tên file mới (`01-proposal-tu-discovery-den-delivery.html`); không đổi nội dung. Sửa lần 2 trước khi nộp: Pain Anchor ghi bước 3 chỉ báo tên không hợp lệ và chưa biết bên từ chối là hãng hay Vexere; tách nhãn FACT, ASSUMPTION ở định nghĩa trường hợp A và phương án A; phương án D và DL-SCN-01 sửa lý do về chữ số kiểm tra của MRZ; nhãn chỉ số chính tách đơn vị đếm và cửa sổ 24 giờ; guardrail vé xuất dùng δ_vx; guardrail lỗi giữ chỗ quét so với gõ chỉ để phát hiện vấn đề dữ liệu, phép kiểm không kém hơn theo ITT nhóm B so với nhóm A; thêm guardrail độ đúng ở nấc 0, vế kiểm tương ứng của CA-SCN-05 và của bộ ảnh thử; event ghép qua `bookingAttemptId`; câu đồng ý bản B nói ảnh thẻ là dữ liệu nhạy cảm; ảnh gốc trong thư viện giữ nguyên; NFR thêm mã hoá ảnh khi truyền và trỏ quy định không ghi giá trị quét vào danh sách Hành khách đã lưu; bỏ các mã của sổ làm việc không tra được trong bộ nộp; OQ-SCN-02, OQ-SCN-03, OQ-SCN-04 thêm vế; thêm OQ-SCN-13 → OQ-SCN-15 | Rà soát trước khi nộp (P9); đổi tên proposal (P8-3) |
+| 1.2 | 2026-12-20 | Thêm BR-SCN-38 (không ghi ảnh vào thư viện), BR-SCN-39 (đích của Quét lại), BR-SCN-40 (tách từ BR-SCN-26), BR-SCN-41 (khối khác loại ở trường hợp B); AC-SCN-51 → AC-SCN-56; NFR và UI/UX Notes ghi lối thoát theo từng màn; vế hiển thị của BR-SCN-30, BR-SCN-35, BR-SCN-37 chuyển sang UI/UX Notes; BR-SCN-16, BR-SCN-23 tách hai câu; khoá i18n `scan.a11y.startFor`, `scan.a11y.codeRead`, `scan.review.label.gender`; chỉ số chất lượng dữ liệu dùng `originalSource`, `paxIndex` của `pax_field_confirmed`, có đường dự phòng so theo đơn và ghi thiên lệch tự chọn; baseline của TN-2; nhãn RICE; ghi chú vế hậu quả của Pain Anchor; thêm nguồn | Audit độc lập ngày 20/12/2026 (AF-01 → AF-10, trừ AF-05 thuộc overview) và quyết định của tôi ngày 20/12/2026 |
+| 1.3 | 2026-12-20 | BR-SCN-40, BR-SCN-41 và AC-SCN-54 dời xuống cuối nhóm; thêm AC-SCN-57 (quét lại vào khối chờ xác nhận), AC-SCN-58 (thay giá trị rồi "Điền trước, kiểm sau"); AC-SCN-33, AC-SCN-34 trích BR-SCN-40; AC-SCN-40 thêm vế cùng loại khách của BR-SCN-41; AC-SCN-38, AC-SCN-44, AC-SCN-49, AC-SCN-56 tách phần thuộc UI/UX Notes; BR-SCN-35, AC-SCN-46 trỏ GBR-PAX-35. Tóm tắt chức năng: tách dòng cảnh báo theo trường hợp A, B; BR-SCN-30 chuyển sang "Cảnh báo, vẫn làm được"; dòng kết quả về ảnh, chữ đọc được và bản ghi khớp BR-SCN-36. Chỉ số "% trường bị sửa hoặc bỏ sau quét" đếm `pax_field_edited`; baseline TN-2; thêm OQ-SCN-08. UI/UX Notes: thẻ bị đẩy theo BR-SCN-31, màn soát mở lại bằng `scan.action.reviewAgain`, viết theo khoá nút thay "lối thoát". Bỏ khoá `scan.review.label.gender`, dùng `pax.label.gender`. Data Model ghi thời gian giữ bản ghi. Thêm nguồn audit nhanh, cập nhật `version_read` | Audit nhanh bản 1.2 (N-01 → N-03, N-05 → N-08, N-10, N-11, N-13, N-14, AF-09 và nhận xét thêm); quyết định của tôi ngày 20/12/2026 |
+| 1.3.1 | 2026-12-20 | BR-SCN-35: trường đã có giá trị trùng giá trị đọc được cũng chuyển `confirmed = true`; AC-SCN-57 đổi kết quả theo đó. BR-SCN-36 viết lại: màn mở lại mang giá trị đang có trong khối. Thêm BR-SCN-42 (bỏ giá trị ở màn mở lại xoá giá trị khỏi ô), BR-SCN-43 (cờ ở màn mở lại), BR-SCN-44 (nơi giữ bản ghi); AC-SCN-59 → AC-SCN-61; AC-SCN-48 trích BR-SCN-42. AC-SCN-40 bỏ mệnh đề lý do. Chỉ số "% trường bị sửa hoặc bỏ sau quét" đếm theo khoá (đơn, `paxIndex`, `field`) với mẫu số từ `filledFields`, `clearedFields` mới của `scan_review_action`; giá trị thay qua `pax.action.replace` không tính là bị sửa; chỉ số lỗi giữ chỗ lấy `pax_field_confirmed` cuối của mỗi khoá. Event của overview ghi "Theo overview". UI/UX Notes: điều kiện hiện `scan.review.extraPeople` sau khi đổi khối. Thêm OQ-SCN-09. Tóm tắt chức năng theo BR mới. Thêm nguồn audit nhanh bản 1.3 | Audit nhanh bản 1.3 (N-15 → N-17, N-19, N-20 và nhận xét thêm); quyết định của tôi ngày 20/12/2026 |
+| 1.3.3 | 2026-12-20 | Chỉ số lỗi giữ chỗ theo nguồn ghi `originalSource` của trường đã thay mang nguồn của giá trị mới; chỉ số "% trường bị sửa hoặc bỏ sau quét" trỏ OQ-PAX-07 cho trường quét được nói lại. Số phiên bản nhảy từ 1.3.1 lên 1.3.3 để khớp bộ tài liệu | Quyết định của tôi ngày 20/12/2026; đi cùng tệp tổng quan 1.3.3 |
+| 1.3.4 | 2026-12-20 | BR-SCN-35 câu 2 thu về đúng phạm vi quyết định ngày 20/12/2026: quét lại đúng giấy tờ vào khối đang chờ xác nhận sau `scan.action.later`; phần rộng hơn và nguồn của trường trùng thành OQ-SCN-10; Tóm tắt chức năng theo đó. BR-SCN-43 ghi rõ màn mở lại không mang lựa chọn của lượt soát trước. AC-SCN-60 đổi sang G6 (ô Họ đã sửa tay mất cờ `scan.review.checkSurname`). Thêm AC-SCN-62 (giá trị gõ trong lúc chờ được giữ khi xác nhận ở màn mở lại), AC-SCN-63 (lựa chọn "Đúng" của lượt trước không được nhớ); bản đồ phủ BR-SCN-34, BR-SCN-36, BR-SCN-42, BR-SCN-43; AC-SCN-59 trích thêm GBR-PAX-35 cho khớp bản đồ phủ của overview. Chỉ số lỗi giữ chỗ theo nguồn trỏ GBR-PAX-38, OQ-PAX-08; chỉ số "% trường bị sửa hoặc bỏ sau quét" bỏ câu "thay qua `pax.action.replace` không tính", trỏ OQ-PAX-09. Nguồn tới GBR-PAX-38, audit nhanh bản 1.3.3. Prototype: màn mở lại không mang lựa chọn của lượt soát đầu (N-22); ghi chú `NOTE.dupOther` cho phương án OQ-SCN-10, trạng thái `rescanPending`. Thêm OQ-SCN-11 (xoá `scanSession` khi một lượt có nhiều khối chờ), OQ-SCN-12 (thời gian mỗi khối khi khối được xác nhận ở màn mở lại); chỉ số "Thời gian mỗi khối" trỏ OQ-SCN-12 | Audit nhanh bản 1.3.3 (mã); quyết định của tôi ngày 20/12/2026 |
+| 1.3.5 | 2026-12-21 | Sửa lần 1 trước khi nộp: đồng bộ số phiên bản với bộ tài liệu 1.3.5; `sources` trỏ proposal theo tên file mới (`01-proposal-tu-discovery-den-delivery.html`); không đổi nội dung. Sửa lần 2 trước khi nộp: Pain Anchor ghi bước 3 chỉ báo tên không hợp lệ và chưa biết bên từ chối là hãng hay Vexere; tách nhãn FACT, ASSUMPTION ở định nghĩa trường hợp A và phương án A; phương án D và DL-SCN-01 sửa lý do về chữ số kiểm tra của MRZ; nhãn chỉ số chính tách đơn vị đếm và cửa sổ 24 giờ; guardrail vé xuất dùng δ_vx; guardrail lỗi giữ chỗ quét so với gõ chỉ để phát hiện vấn đề dữ liệu, phép kiểm không kém hơn theo ITT nhóm B so với nhóm A; thêm guardrail độ đúng ở nấc 0, vế kiểm tương ứng của CA-SCN-05 và của bộ ảnh thử; event ghép qua `bookingAttemptId`; câu đồng ý bản B nói ảnh thẻ là dữ liệu nhạy cảm; ảnh gốc trong thư viện giữ nguyên; NFR thêm mã hoá ảnh khi truyền và trỏ quy định không ghi giá trị quét vào danh sách Hành khách đã lưu; bỏ các mã không tra được trong bộ nộp; OQ-SCN-02, OQ-SCN-03, OQ-SCN-04 thêm vế; thêm OQ-SCN-13 → OQ-SCN-15 | Rà soát trước khi nộp; đổi tên proposal |
+| 1.3.6 | 2026-12-23 | Bỏ mã quyết định, câu hỏi và bước làm bài không tra được trong bộ nộp; lý do lựa chọn viết lại thành câu của tác giả. Không đổi quy tắc. | Người đọc bài không tra được các mã này |

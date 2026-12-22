@@ -3,16 +3,16 @@ title: "Form nền bước 1: luồng và đặc tả màn hình"
 code: PAX
 prd: "mod-dien-thong-tin-hanh-khach-ai-overview.md"
 status: draft
-version: "1.3.5"
+version: "1.3.6"
 date_created: 2026-12-19
-date_updated: 2026-12-21
+date_updated: 2026-12-23
 ---
 
 # Form nền bước 1: luồng và đặc tả màn hình
 
 > Số hiệu màn mang tiền tố `SCR-PAX`. Rule trích từ `mod-dien-thong-tin-hanh-khach-ai-overview.md`; file này không đặt rule riêng.
 
-> Chuẩn ở `_quy-chuan/san-pham/05-mockup.md`. Mọi chữ giao diện lấy nguyên từ `### i18n` của tệp tổng quan; chữ của nút quét và nút trợ lý lấy từ `### i18n` của PRD-SCN và PRD-VOI.
+> Mọi chữ giao diện lấy nguyên từ `### i18n` của tệp tổng quan; chữ của nút quét và nút trợ lý lấy từ `### i18n` của PRD-SCN và PRD-VOI.
 
 ## 1. Luồng hiện tại
 
@@ -141,7 +141,7 @@ flowchart TD
 | `paxType` | Enum | Có | Không sửa được trên màn | Hệ thống, từ cơ cấu khi tìm chuyến |
 | `fieldSource`, `confirmed` | Enum, Boolean | Có | GBR-PAX-19, GBR-PAX-20 | Hệ thống |
 
-**8. Phi chức năng:** Time-to-task: đo thời gian hoàn tất bước 1 theo số khách, không đặt mục tiêu bằng số (Q-D4) · Độ mới dữ liệu: kiểm khi rời ô; dòng "Tên in trên vé" đổi sau mỗi ký tự · Truy cập: chữ từ 16px, WCAG 2.1 AA, lỗi được đọc bằng VoiceOver và TalkBack khi hiện, trạng thái có chữ và biểu tượng, không dựa riêng vào màu.
+**8. Phi chức năng:** Time-to-task: đo thời gian hoàn tất bước 1 theo số khách, không đặt mục tiêu bằng số · Độ mới dữ liệu: kiểm khi rời ô; dòng "Tên in trên vé" đổi sau mỗi ký tự · Truy cập: chữ từ 16px, WCAG 2.1 AA, lỗi được đọc bằng VoiceOver và TalkBack khi hiện, trạng thái có chữ và biểu tượng, không dựa riêng vào màu.
 
 **9. Acceptance criteria:** AC-PAX-01 → AC-PAX-42, AC-PAX-50 → AC-PAX-61 (tệp tổng quan). AC riêng của màn:
 
@@ -176,14 +176,23 @@ Dữ liệu mẫu (giả): NGUYỄN VĂN MẪU 12/03/1988; TRẦN THỊ MẪU 05
 | Khối đã xong | Không tự gấp `FACT · RA-32` | Gấp thành dòng tóm tắt | RC-3 | GBR-PAX-18 |
 | Chuyển ô | Không có thanh Trước / Sau / Xong `FACT · RA-45` | Có thanh trên bàn phím | RC-3 | UI/UX Notes |
 
-Hai ảnh dưới đây đặt dòng "Tiêu đề khối" của bảng trên cạnh nhau.
+### Ảnh trước / sau và prototype
+
+Prototype bấm được của form nền: [`mockup-nen-c1/form-nen-c1.html`](mockup-nen-c1/form-nen-c1.html) (mở bằng trình duyệt, không cần mạng). Bảng điều khiển bên phải chọn trạng thái của bản đề xuất và của app hiện tại (mô phỏng lại theo ảnh chụp 17/12/2026); gõ thử vào form thì mọi quy tắc ở bảng trên đều chạy.
+
+<img src="mockup-nen-c1/png/10-truoc-sau-hanh-khach-3.png" width="720" alt="Hành khách 3, trước và sau: bên trái khối chỉ ghi Hành khách 3 và không báo gì khi nhập ngày sinh 14 tuổi; bên phải khối ghi Trẻ em 2–11 tuổi và báo lệch ngay dưới ô ngày sinh">
+
+<sub>Cùng một ngày sinh 02/05/2012 (14 tuổi vào ngày bay) ở khối thứ 3, khối dành cho trẻ em. Trái: mô phỏng lại app hiện tại `FACT · R-10, RA-32, RA-48`. Phải: đề xuất C1 (GBR-PAX-02, VR-PAX-05, GBR-PAX-11). Dữ liệu giả.</sub>
 
 <table>
 <tr>
-<td width="50%"><img src="../../image%20UI/App-da-che/5461-tt-hanh-khach-dau-form-hk1-trong.png" width="240" alt="App Vexere hiện tại: khối Hành khách 1 không ghi loại khách"><br><sub>Trước: app Vexere iOS, 12/2026, ảnh đã che thông tin riêng. Khối chỉ ghi "Hành khách 1", không ghi loại khách <code>FACT · RA-32</code></sub></td>
-<td width="50%"><img src="01-quet-giay-to-ai/mockup/png/01-form-nut-quet.png" width="240" alt="Prototype: khối Hành khách 1 ghi Người lớn từ 12 tuổi"><br><sub>Sau: prototype, khung 390px. Tiêu đề khối ghi loại khách và khoảng tuổi (GBR-PAX-02); dòng "Tuổi tính vào ngày bay" ở đầu form (GBR-PAX-06). Nút "Quét giấy tờ" thuộc tính năng quét (PRD-SCN), không thuộc nền C1</sub></td>
+<td width="33%"><img src="mockup-nen-c1/png/02-c1-ten-in-tren-ve.png" width="220" alt="Tên in trên vé và cảnh báo họ lặp"><br><sub>"Tên in trên vé" cập nhật sau mỗi ký tự; họ lặp ở ô Tên đệm và tên là cảnh báo mềm (GBR-PAX-11, GBR-PAX-13)</sub></td>
+<td width="33%"><img src="mockup-nen-c1/png/04-c1-gap-khoi-lien-he.png" width="220" alt="Khối đã xong tự gấp, người liên hệ lấy từ Hành khách 1"><br><sub>Khối đã xong gấp thành một dòng; "Người liên hệ là Hành khách 1" chép họ tên từ khối 1 (GBR-PAX-17, GBR-PAX-18)</sub></td>
+<td width="33%"><img src="mockup-nen-c1/png/09-hien-tai-hop-lech.png" width="220" alt="App hiện tại: hộp Bạn có thay đổi hành khách"><br><sub>Hiện tại: chỉ khi bấm Tiếp tục mới hiện hộp lệch, không nói khối nào `FACT · RA-48`. C1 gỡ hộp này (GBR-PAX-09)</sub></td>
 </tr>
 </table>
+
+Ảnh đủ 10 trạng thái ở `mockup-nen-c1/png/`.
 
 ## 5. Review
 
@@ -216,6 +225,7 @@ Hai ảnh dưới đây đặt dòng "Tiêu đề khối" của bảng trên c�
 | Version | Ngày | Thay đổi | Lý do |
 |---|---|---|---|
 | 0.1 | 2026-12-19 | Bản nháp đầu | Đặc tả màn nền cho hai prototype dùng chung |
-| 1.3 | 2026-12-20 | Luồng: giá trị AI chỉ vào trường trống (GBR-PAX-23). E11 thêm nhãn nhóm `pax.label.gender`; E16 trỏ GBR-PAX-34; ma trận thêm `pax.error.nameNoLetter` và tên liên hệ chưa xác nhận; AC tới AC-PAX-59. Số phiên bản nhảy lên 1.3 để khớp tệp tổng quan | Audit nhanh bản 1.2 (N-01, N-04, N-12, N-13); quyết định M2-18; đi cùng tệp tổng quan 1.3 |
+| 1.3 | 2026-12-20 | Luồng: giá trị AI chỉ vào trường trống (GBR-PAX-23). E11 thêm nhãn nhóm `pax.label.gender`; E16 trỏ GBR-PAX-34; ma trận thêm `pax.error.nameNoLetter` và tên liên hệ chưa xác nhận; AC tới AC-PAX-59. Số phiên bản nhảy lên 1.3 để khớp tệp tổng quan | Audit nhanh bản 1.2 (N-01, N-04, N-12, N-13); quyết định của tôi ngày 20/12/2026; đi cùng tệp tổng quan 1.3 |
 | 1.3.1 | 2026-12-20 | E16 và ma trận trạng thái: bỏ chọn liên hệ theo GBR-PAX-37, khoá `pax.error.unconfirmedContact` cho khối liên hệ; AC tới AC-PAX-61; `title` bỏ gạch dài | Audit nhanh bản 1.3 (N-18 và nhận xét thêm); đi cùng tệp tổng quan 1.3.1 |
-| 1.3.5 | 2026-12-21 | Mục 4: thêm cặp ảnh trước / sau cho dòng "Tiêu đề khối" (ảnh app Vexere đã che, `FACT · RA-32`; ảnh prototype, GBR-PAX-02, GBR-PAX-06). Mục 2: danh mục kiểm của sơ đồ tách mỗi mục một dòng, giữ nguyên chữ. H1 bỏ gạch dài, khớp `title`. Số phiên bản nhảy lên 1.3.5 để khớp bộ tài liệu. Sửa lần 2 trước khi nộp: bảng luồng hiện tại (mục 1) dẫn số ảnh của phụ lục bằng chứng discovery, file 02, mục 10, thay cho số ảnh gốc không có trong bộ nộp | Rà soát trước khi nộp (P9): lần 1, nền C1 chưa có ảnh trước / sau và danh mục kiểm của sơ đồ viết dồn; lần 2, bảng luồng hiện tại dẫn ảnh không có trong bộ nộp |
+| 1.3.5 | 2026-12-21 | Mục 4: thêm cặp ảnh trước / sau cho dòng "Tiêu đề khối" (ảnh app Vexere đã che, `FACT · RA-32`; ảnh prototype, GBR-PAX-02, GBR-PAX-06). Mục 2: danh mục kiểm của sơ đồ tách mỗi mục một dòng, giữ nguyên chữ. H1 bỏ gạch dài, khớp `title`. Số phiên bản nhảy lên 1.3.5 để khớp bộ tài liệu. Sửa lần 2 trước khi nộp: bảng luồng hiện tại (mục 1) dẫn số ảnh của phụ lục bằng chứng discovery, file 02, mục 10, thay cho số ảnh gốc không có trong bộ nộp | Rà soát trước khi nộp: lần 1, nền C1 chưa có ảnh trước / sau và danh mục kiểm của sơ đồ viết dồn; lần 2, bảng luồng hiện tại dẫn ảnh không có trong bộ nộp |
+| 1.3.6 | 2026-12-23 | Bỏ mã quyết định, câu hỏi và bước làm bài không tra được trong bộ nộp; lý do lựa chọn viết lại thành câu của tác giả. Không đổi quy tắc. Mục 4: thay cặp ảnh bằng ảnh trước / sau của Hành khách 3 và ba ảnh từ prototype riêng của form nền (`mockup-nen-c1/`). | Người đọc bài không tra được các mã này |
